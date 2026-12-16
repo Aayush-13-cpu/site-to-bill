@@ -1,0 +1,109 @@
+// Everything the user enters lives in IndexedDB first; the server is only a copy.
+import { createStore, get, keys, set, update } from 'idb-keyval'
+
+const db = createStore('site-app', 'kv')
+
+export const SECTIONS = ['work', 'labour', 'material', 'equipment', 'delay'] as const
+export type Section = (typeof SECTIONS)[number]
+export type Line = { uuid: string } & Record<string, string | number | null>
+export type Photo = { uuid: string; name: string; uploaded: boolean }
+
+export type Draft = {
+  key: string
+  user_id: number // drafts belong to one login, so a shared phone never sends A's work as B
+  uuid: string
+  project_id: number
+  date: string
+  remarks: string
+  work: Line[]
+  labour: Line[]
+  material: Line[]
+  equipment: Line[]
+  delay: Line[]
+  deleted: string[]
+  photos: Photo[]
+  submit: boolean
+  rev: number // bumped on every user edit
+  synced_rev: number // last rev the server confirmed
+  status: 'idle' | 'syncing' | 'failed'
+  message?: string
+  need_login?: boolean
+  server_id?: number
+  server_state?: string
+}
+
+export type Masters = {
+  user: { id: number; name: string; can_submit: boolean }
+  projects: { id: number; name: string }[]
+  locations: { id: number; project_id: number; name: string }[]
+  boq_items: { id: number; project_id: number; code: string; name: string; unit: string; photo_required: boolean }[]
+  products: { id: number; name: string; uom_id: number | false; uom: string }[]
+  equipment: { id: number; name: string }[]
+  trades: [string, string][]
+  delay_causes: [string, string][]
+  logs: { id: number; project_id: number; date: string; state: string }[]
+}
+
+/** RFC 4122 v4 id. crypto.randomUUID only exists on https, so build it from getRandomValues. */
+export function uuid(): string {
+  const b = crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6] & 0x0f) | 0x40
+  b[8] = (b[8] & 0x3f) | 0x80
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}
+
+export const draftKey = (userId: number, projectId: number, date: string) => `draft:${userId}:${projectId}:${date}`
+
+export const newDraft = (userId: number, projectId: number, date: string): Draft => ({
+  key: draftKey(userId, projectId, date), user_id: userId, uuid: uuid(), project_id: projectId, date, remarks: '',
+  work: [], labour: [], material: [], equipment: [], delay: [], deleted: [], photos: [],
+  submit: false, rev: 0, synced_rev: 0, status: 'idle',
+})
+
+export const isDirty = (d: Draft) => d.rev !== d.synced_rev || d.photos.some((p) => !p.uploaded)
+
+// A line is only sent once its required fields are filled; until then it waits on the phone.
+const REQUIRED: Record<Section, string[]> = {
+  work: ['boq_item_id', 'location_id', 'quantity'],
+  labour: ['trade', 'headcount'],
+  material: ['product_id', 'quantity'],
+  equipment: ['equipment_id'],
+  delay: ['cause', 'hours'],
+}
+export const isComplete = (section: Section, line: Line) =>
+  REQUIRED[section].every((f) => {
+    const v = line[f]
+    return v !== null && v !== undefined && v !== '' && !(typeof v === 'number' && !(v > 0))
+  })
+export const incompleteCount = (d: Draft) =>
+  SECTIONS.reduce((n, s) => n + d[s].filter((line) => !isComplete(s, line)).length, 0)
+
+export const getDraft = (key: string) => get<Draft>(key, db)
+export const draftKeys = async (userId: number) =>
+  (await keys(db)).map(String).filter((k) => k.startsWith(`draft:${userId}:`))
+
+/** Atomic read-modify-write, so the sync and the screen never overwrite each other's changes. */
+export async function updateDraft(key: string, fn: (d: Draft) => Draft): Promise<Draft> {
+  let result!: Draft
+  await update<Draft>(key, (stored) => (result = fn(structuredClone(stored!))), db)
+  return result
+}
+export const putDraft = (d: Draft) => set(d.key, d, db)
+
+/** Apply a user edit atomically; creates the day's draft from `fallback` on the first edit. */
+export async function editDraft(fallback: Draft, fn: (d: Draft) => void): Promise<void> {
+  await update<Draft>(fallback.key, (stored) => {
+    const d = structuredClone(stored ?? fallback)
+    fn(d)
+    d.rev += 1
+    return d
+  }, db)
+}
+
+export const getMasters = () => get<Masters>('masters', db)
+export const putMasters = (m: Masters) => set('masters', m, db)
+export const getPhoto = (id: string) => get<Blob>(`photo:${id}`, db)
+export const putPhoto = (id: string, blob: Blob) => set(`photo:${id}`, blob, db)
+export const getPref = <T,>(name: string) => get<T>(`pref:${name}`, db)
+export const putPref = (name: string, value: unknown) => set(`pref:${name}`, value, db)

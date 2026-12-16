@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_cm_boq" name="BOQ" parent="cm_base.menu_cm_root"
+              action="cm_boq_item_action" sequence="15"/>
+</odoo>

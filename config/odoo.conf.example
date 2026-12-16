@@ -1,0 +1,11 @@
+[options]
+; DB host/user/password come from docker-compose env (HOST, USER, PASSWORD).
+addons_path = /mnt/extra-addons
+data_dir = /var/lib/odoo
+; Database manager UI is disabled; databases are created from the CLI (see CLAUDE.md).
+list_db = False
+proxy_mode = False
+; 0.0.0.0 inside the container; docker-compose publishes it on 127.0.0.1 only.
+http_interface = 0.0.0.0
+; Master password (database backup/drop/restore). Real value only in the git-ignored odoo.conf.
+admin_passwd = change-me

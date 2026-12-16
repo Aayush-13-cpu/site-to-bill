@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Measurement Book -->
+    <record id="cm_measurement_view_list" model="ir.ui.view">
+        <field name="name">cm.measurement.list</field>
+        <field name="model">cm.measurement</field>
+        <field name="arch" type="xml">
+            <list string="Measurement Book" decoration-muted="state == 'draft'">
+                <field name="date"/>
+                <field name="date_bs"/>
+                <field name="mb_no"/>
+                <field name="mb_page"/>
+                <field name="project_id" optional="hide"/>
+                <field name="boq_item_id"/>
+                <field name="location_id"/>
+                <field name="quantity" sum="Total"/>
+                <field name="unit"/>
+                <field name="joint_measured" optional="show"/>
+                <field name="state" widget="badge" decoration-success="state == 'approved'"/>
+                <field name="bill_id" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_measurement_view_form" model="ir.ui.view">
+        <field name="name">cm.measurement.form</field>
+        <field name="model">cm.measurement</field>
+        <field name="arch" type="xml">
+            <form string="Measurement">
+                <header>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            invisible="state != 'draft'" groups="cm_base.group_qs"/>
+                    <button name="action_reset_draft" type="object" string="Reset to draft"
+                            invisible="state != 'approved' or bill_id" groups="cm_base.group_qs"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Billed" bg_color="text-bg-success" invisible="not bill_id"/>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="boq_item_id" domain="[('project_id', '=', project_id)]" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="location_id" domain="[('project_id', '=', project_id)]" options="{'no_create': True}"
+                                   readonly="state != 'draft'"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="date_bs"/>
+                            <field name="description" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="mb_no" readonly="state != 'draft'"/>
+                            <field name="mb_page" readonly="state != 'draft'"/>
+                            <field name="joint_measured" readonly="state != 'draft'"/>
+                            <field name="consultant_name" invisible="not joint_measured" readonly="state != 'draft'"/>
+                            <field name="source_work_id" invisible="not source_work_id"/>
+                            <field name="bill_id" invisible="not bill_id"/>
+                            <field name="approved_by_id" invisible="not approved_by_id"/>
+                        </group>
+                    </group>
+                    <group string="Dimensions (leave empty to enter the quantity directly)">
+                        <group>
+                            <field name="nos" readonly="state != 'draft'"/>
+                            <field name="length" readonly="state != 'draft'"/>
+                            <field name="breadth" readonly="state != 'draft'"/>
+                            <field name="depth" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="manual_qty" readonly="state != 'draft'"/>
+                            <label for="quantity"/>
+                            <div class="o_row">
+                                <field name="quantity" class="fw-bold"/> <field name="unit"/>
+                            </div>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_measurement_view_search" model="ir.ui.view">
+        <field name="name">cm.measurement.search</field>
+        <field name="model">cm.measurement</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="boq_item_id"/>
+                <field name="project_id"/>
+                <field name="mb_no"/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="unbilled" string="Approved, not billed" domain="[('state', '=', 'approved'), ('bill_id', '=', False)]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_item" string="BOQ item" context="{'group_by': 'boq_item_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_measurement_action" model="ir.actions.act_window">
+        <field name="name">Measurement Book</field>
+        <field name="res_model">cm.measurement</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No measurements yet</p>
+            <p>Open a project → Billing terms → "Create MB entries from approved site work", or add a measurement here.</p>
+        </field>
+    </record>
+
+    <!-- RA / IPC bills -->
+    <record id="cm_bill_view_list" model="ir.ui.view">
+        <field name="name">cm.bill.list</field>
+        <field name="model">cm.bill</field>
+        <field name="arch" type="xml">
+            <list string="RA / IPC Bills" decoration-danger="is_overdue">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="partner_id" optional="show"/>
+                <field name="date"/>
+                <field name="date_bs" optional="show"/>
+                <field name="period_to" optional="hide"/>
+                <field name="gross_amount" sum="Total" optional="show"/>
+                <field name="net_payable" sum="Total"/>
+                <field name="due_date" optional="show"/>
+                <field name="days_outstanding" optional="show"/>
+                <field name="ageing" optional="show"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-info="state == 'submitted'"
+                       decoration-warning="state == 'certified'" decoration-success="state == 'paid'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_bill_view_form" model="ir.ui.view">
+        <field name="name">cm.bill.form</field>
+        <field name="model">cm.bill</field>
+        <field name="arch" type="xml">
+            <form string="RA / IPC Bill">
+                <header>
+                    <button name="action_compute" type="object" string="Recalculate" invisible="state != 'draft' or not id"
+                            groups="cm_base.group_qs"/>
+                    <button name="action_submit" type="object" string="Submit bill" class="btn-primary"
+                            invisible="state != 'draft' or not id" groups="cm_base.group_qs"/>
+                    <button name="action_reset_draft" type="object" string="Send back" invisible="state != 'submitted'"
+                            groups="cm_base.group_qs"/>
+                    <button name="action_certify" type="object" string="Certify" class="btn-primary"
+                            invisible="state != 'submitted'" groups="cm_base.group_pm"/>
+                    <button name="action_mark_paid" type="object" string="Mark payment received" class="btn-primary"
+                            invisible="state != 'certified'" groups="cm_base.group_pm"/>
+                    <button name="%(action_report_bill)d" type="action" string="Print bill" invisible="not id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="date_bs"/>
+                            <field name="period_to" readonly="state != 'draft'"/>
+                            <field name="period_to_bs"/>
+                        </group>
+                        <group string="Terms (copied from the project)">
+                            <field name="cm_retention_pct" readonly="state != 'draft'"/>
+                            <field name="cm_advance_recovery_pct" readonly="state != 'draft'"/>
+                            <field name="advance_available"/>
+                            <field name="cm_tds_pct" readonly="state != 'draft'"/>
+                            <field name="cm_vat_pct" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="abstract" string="Abstract">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="unit"/>
+                                    <field name="boq_qty" optional="show"/>
+                                    <field name="rate"/>
+                                    <field name="previous_qty"/>
+                                    <field name="current_qty"/>
+                                    <field name="cumulative_qty"/>
+                                    <field name="previous_amount" optional="hide" sum="Total"/>
+                                    <field name="current_amount" sum="Total"/>
+                                    <field name="cumulative_amount" optional="show" sum="Total"/>
+                                    <field name="mb_refs" optional="show"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="previous_amount"/>
+                                <field name="gross_amount"/>
+                                <field name="cumulative_amount"/>
+                                <field name="vat_amount"/>
+                                <field name="retention_amount"/>
+                                <field name="advance_recovery_amount"/>
+                                <field name="tds_amount"/>
+                                <field name="net_payable" class="oe_subtotal_footer_separator"/>
+                                <field name="currency_id" invisible="1"/>
+                            </group>
+                        </page>
+                        <page name="measurements" string="Measurements" invisible="not measurement_ids">
+                            <field name="measurement_ids"/>
+                        </page>
+                        <page name="tracking" string="Approvals &amp; payment">
+                            <group>
+                                <group>
+                                    <field name="submitted_by_id"/>
+                                    <field name="submitted_on"/>
+                                    <field name="certified_by_id"/>
+                                    <field name="certified_on"/>
+                                </group>
+                                <group>
+                                    <field name="partner_id"/>
+                                    <field name="due_date"/>
+                                    <field name="due_date_bs" invisible="not due_date"/>
+                                    <field name="days_outstanding" invisible="state == 'draft'"/>
+                                    <field name="ageing" invisible="not ageing"/>
+                                    <field name="is_overdue" invisible="not is_overdue"/>
+                                    <field name="payment_ref" readonly="state not in ('draft', 'certified')"/>
+                                    <field name="paid_on"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_bill_view_search" model="ir.ui.view">
+        <field name="name">cm.bill.search</field>
+        <field name="model">cm.bill</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="partner_id"/>
+                <filter name="open" string="Not paid" domain="[('state', 'in', ('submitted', 'certified'))]"/>
+                <filter name="overdue" string="Payment overdue" domain="[('is_overdue', '=', True)]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_partner" string="Client" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_bill_action" model="ir.actions.act_window">
+        <field name="name">RA / IPC Bills</field>
+        <field name="res_model">cm.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Prepare the first running bill</p>
+            <p>A bill collects approved, unbilled measurements up to a date and applies the project's
+               retention, advance recovery, TDS and VAT.</p>
+        </field>
+    </record>
+
+    <!-- Project: billing terms -->
+    <record id="project_project_view_form_cm_billing" model="ir.ui.view">
+        <field name="name">project.project.form.cm.billing</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page name="cm_billing" string="Billing terms" groups="cm_base.group_qs">
+                    <group>
+                        <group>
+                            <field name="cm_retention_pct"/>
+                            <field name="cm_advance_amount"/>
+                            <field name="cm_advance_recovery_pct"/>
+                        </group>
+                        <group>
+                            <field name="cm_tds_pct"/>
+                            <field name="cm_vat_pct"/>
+                            <field name="cm_payment_days"/>
+                        </group>
+                    </group>
+                    <button name="action_cm_generate_measurements" type="object" class="btn-secondary"
+                            string="Create MB entries from approved site work" invisible="not id"/>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <menuitem id="menu_cm_billing" name="Billing" parent="cm_base.menu_cm_root" sequence="30"
+              groups="cm_base.group_site_engineer"/>
+    <menuitem id="menu_cm_measurement" name="Measurement Book" parent="menu_cm_billing"
+              action="cm_measurement_action" sequence="10"/>
+    <menuitem id="menu_cm_bill" name="RA / IPC Bills" parent="menu_cm_billing"
+              action="cm_bill_action" sequence="20" groups="cm_base.group_qs"/>
+</odoo>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_cm_root" name="Construction" sequence="25" groups="group_munshi"
+              web_icon="cm_base,static/description/icon.png"/>
+
+    <menuitem id="menu_cm_projects" name="Projects" parent="menu_cm_root"
+              action="project.open_view_project_all" sequence="10"/>
+    <menuitem id="menu_cm_locations" name="Site Locations" parent="menu_cm_root"
+              action="cm_location_action" sequence="20"/>
+
+    <menuitem id="menu_cm_config" name="Configuration" parent="menu_cm_root"
+              sequence="100" groups="group_pm"/>
+    <menuitem id="menu_cm_uom" name="Units of Measure" parent="menu_cm_config"
+              action="uom.product_uom_form_action" sequence="10"/>
+</odoo>

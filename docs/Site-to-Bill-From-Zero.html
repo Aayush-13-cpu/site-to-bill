@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><title>Site-to-Bill From Zero</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; @bottom-center { content: counter(page); font: 9pt sans-serif; } }
+* { box-sizing: border-box } body { color:#17233a; font:11pt/1.55 Georgia, serif; margin:0; }
+h1,h2,h3,h4 { font-family:Arial,sans-serif; color:#0b2447; line-height:1.2 } h1 { font-size:32pt; margin:0 0 14pt } h2 { font-size:21pt; border-bottom:2px solid #18a999; padding-bottom:5pt; margin-top:28pt } h3 { font-size:15pt; margin-top:21pt } h4 { font-size:12pt; margin-bottom:3pt }
+p,li { max-width: 45em } a { color:#007a70 } .cover { min-height:240mm; padding-top:48mm; page-break-after:always; background:linear-gradient(135deg,#f2f9f8,#fff); } .subtitle { font:17pt/1.45 Arial,sans-serif; color:#416078; max-width:28em } .meta { margin-top:42mm; color:#526779 } .chapter { page-break-before:always } .no-break { page-break-inside:avoid } code { font:9pt/1.45 "Liberation Mono",monospace; color:#243a58 } pre { background:#f2f6f8; border-left:4px solid #18a999; padding:11pt; white-space:pre-wrap; font:9pt/1.42 "Liberation Mono",monospace; page-break-inside:avoid } blockquote,.note { background:#f5fbfa; border-left:4px solid #18a999; padding:9pt 12pt; margin:14pt 0 } .warning { background:#fff6e8; border-left-color:#e28b16 } table { width:100%; border-collapse:collapse; margin:12pt 0; font-size:9.5pt } th { background:#0b2447; color:white; font-family:Arial,sans-serif } th,td { text-align:left; padding:7pt; border:1px solid #cbd7df; vertical-align:top } .diagram { font:10pt/1.35 "Liberation Mono",monospace; background:#0b2447; color:#e6f8f5; padding:14pt; white-space:pre-wrap; page-break-inside:avoid } .exercise { border:1px solid #18a999; padding:10pt 14pt; margin:15pt 0; page-break-inside:avoid } .exercise h4 { color:#007a70; margin-top:0 } .toc li { margin:4pt 0 } .small { font-size:9.5pt; color:#526779 } .page { page-break-before:always }
+</style>
+</head>
+<body>
+<section class="cover">
+  <h1>Site-to-Bill<br>From Zero</h1>
+  <p class="subtitle">A beginner’s guide to understanding and rebuilding an offline-first construction-management system with Python, Odoo, TypeScript, React, PostgreSQL, and Docker.</p>
+  <p class="meta">Based on the local Site-to-Bill repository<br>Construction Management · Nepal · November 2026</p>
+  <p class="small">This is an original, practical guide in a technical-book format. It explains the project’s ideas and code; it does not reproduce any third-party book.</p>
+</section>
+
+<section>
+<h2>How to use this book</h2>
+<p>You do not need to know programming to begin. Read in order. Each chapter answers three questions: <em>what is this?</em>, <em>why does this project need it?</em>, and <em>how is it used here?</em>. Type the small examples yourself rather than only reading them.</p>
+<div class="note"><strong>What this product does.</strong> A site engineer records work, labour, materials, equipment, delays, and photos on a phone. The entry works without internet. Once it reaches the office, a quantity surveyor approves measurements; the system can produce a running-account bill; managers can inspect audit warnings.</div>
+<h3>Contents</h3>
+<ol class="toc"><li>The big picture: a construction workflow as software</li><li>Computers, programs, and the web</li><li>Python from the ground up</li><li>Data and relational databases</li><li>Odoo: the backend framework</li><li>The first addon: base roles and site locations</li><li>BOQ and daily progress</li><li>DPR workflow, permissions, and reports</li><li>React and TypeScript for the phone app</li><li>Offline storage and reliable synchronization</li><li>Measurement Book and RA/IPC billing</li><li>Audit trails, testing, Docker, and deployment</li><li>A rebuild curriculum</li></ol>
+</section>
+
+<section class="chapter">
+<h2>1. The big picture</h2>
+<h3>1.1 The real-world problem</h3>
+<p>A contractor normally records work in notebooks, WhatsApp photos, Excel, and memory. The same fact—“18 m³ of concrete at Block B today”—is typed repeatedly into the daily report, measurement book, and bill. Repetition creates delay and disagreement.</p>
+<p>This system treats the daily site log as evidence. Later documents are derived from that evidence. That is the central product idea.</p>
+<div class="diagram">BOQ (contract promise)                 DAILY FACTS
+project + item + quantity + rate          work + labour + material + photos
+              │                                      │
+              └──────────────┬───────────────────────┘
+                             ▼
+                 approved Measurement Book
+                             ▼
+             RA / IPC bill with taxes and deductions
+                             ▼
+                 audit checks and management view</div>
+<h3>1.2 What “full-stack” means</h3>
+<p>A full-stack application has several layers. The <strong>frontend</strong> is what people see and touch. The <strong>backend</strong> validates requests and applies business rules. The <strong>database</strong> preserves facts. An <strong>API</strong> is the agreed language between frontend and backend.</p>
+<table><tr><th>Layer</th><th>Technology here</th><th>Responsibility</th></tr><tr><td>Office interface</td><td>Odoo XML views and OWL</td><td>Forms, lists, dashboard, PDFs</td></tr><tr><td>Phone interface</td><td>React + TypeScript + Vite</td><td>Fast, touch-friendly daily log</td></tr><tr><td>Business backend</td><td>Python + Odoo ORM</td><td>Rules, state, permissions, calculations</td></tr><tr><td>Database</td><td>PostgreSQL</td><td>Durable records and constraints</td></tr><tr><td>Offline store</td><td>IndexedDB</td><td>Phone data before a connection exists</td></tr><tr><td>Operations</td><td>Docker Compose</td><td>Repeatable Odoo + PostgreSQL environment</td></tr></table>
+<h3>1.3 Repository map</h3>
+<pre>addons/cm_base/       shared roles, locations, Nepali units
+addons/cm_boq/        bill-of-quantity records
+addons/cm_dpr/        daily progress report (DPR)
+addons/cm_site_app/   Odoo routes and server sync code
+site-app/             React phone app source
+addons/cm_billing/    measurement book and RA/IPC bills
+addons/cm_audit/      tamper-evident trail and checks
+addons/cm_dashboard/  management overview</pre>
+<div class="exercise"><h4>Checkpoint</h4><p>Explain this aloud: “The BOQ says what the contract allows. The DPR says what happened. The measurement confirms what can be billed.” If those three ideas are clear, the whole project will make sense.</p></div>
+</section>
+
+<section class="chapter">
+<h2>2. Computers, programs, and the web</h2>
+<h3>2.1 What a program is</h3>
+<p>A program is a precise set of instructions. A programming language lets people write those instructions in a readable form. A <strong>runtime</strong> executes them. Python code is executed by Python; TypeScript is checked and transformed into JavaScript, which the browser executes.</p>
+<h3>2.2 Client and server</h3>
+<p>The phone is a <strong>client</strong>. It asks the server for projects and sends a log. The server is the authority: it decides whether the user is allowed, whether values are valid, and what gets stored.</p>
+<pre>browser / phone  -- HTTP request -->  Odoo server  -- SQL --> PostgreSQL
+browser / phone  <-- JSON response -- Odoo server  <-- rows -- PostgreSQL</pre>
+<p>Never trust a browser merely because it hid a button. Anyone can alter browser requests. That is why this project checks roles again in Python methods such as <code>action_approve()</code>.</p>
+<h3>2.3 HTTP, JSON, and APIs</h3>
+<p>HTTP is the web’s message-delivery protocol. A request has a method, address, headers, and optionally a body. JSON is a text format for structured values: objects, lists, strings, numbers, booleans, and null.</p>
+<pre>{
+  "uuid": "8e3…",
+  "project_id": 12,
+  "date": "2026-11-17",
+  "submit": true,
+  "work": [{"uuid":"a1…", "boq_item_id": 42, "location_id": 8, "quantity": 18}]
+}</pre>
+<p>This is not a database row. It is a message. The server must validate it before it becomes data.</p>
+<h3>2.4 Why different languages?</h3>
+<p>Python is chosen for the backend because Odoo is written in Python and it is expressive for business rules. TypeScript is used for the phone app because browsers execute JavaScript and TypeScript catches many mistakes before release. SQL is used internally to query PostgreSQL. XML declares Odoo interface screens and configuration.</p>
+</section>
+
+<section class="chapter">
+<h2>3. Python from the ground up</h2>
+<h3>3.1 Values, names, and functions</h3>
+<pre># A value is information. A variable name points to it.
+quantity = 18.0
+rate = 12500
+amount = quantity * rate
+
+# A function groups a reusable operation.
+def bill_amount(quantity, rate):
+    return quantity * rate</pre>
+<p>Indentation is part of Python syntax. The indented lines belong to the function or conditional directly above them.</p>
+<h3>3.2 Lists, dictionaries, and conditions</h3>
+<pre>work_lines = [{"item": "M20 concrete", "qty": 18}, {"item": "Rebar", "qty": 600}]
+for line in work_lines:
+    if line["qty"] &gt; 0:
+        print(line["item"])</pre>
+<p>A list is an ordered collection. A dictionary maps keys to values. <code>if</code> makes a decision. <code>for</code> repeats work across a collection.</p>
+<h3>3.3 Classes and methods</h3>
+<pre>class DailyLog:
+    def __init__(self, project, date):
+        self.project = project
+        self.date = date
+        self.state = "draft"
+
+    def submit(self):
+        if self.state != "draft":
+            raise ValueError("Only drafts may be submitted")
+        self.state = "submitted"</pre>
+<p>A class describes a kind of object. <code>self</code> means “this particular object.” Odoo models are classes, but Odoo supplies persistence, permissions, search, and field handling.</p>
+<h3>3.4 Exceptions and validation</h3>
+<p>An exception stops an invalid action and explains why. In this project, <code>UserError</code> gives a business-friendly message, <code>ValidationError</code> identifies invalid data, and <code>AccessError</code> rejects unauthorized actions.</p>
+<pre>if m.quantity &lt;= 0:
+    raise UserError("The measured quantity must be greater than zero.")</pre>
+<div class="note"><strong>Read this pattern everywhere:</strong> validate at the boundary, keep calculations small and explicit, and prevent invalid state rather than repairing it later.</div>
+</section>
+
+<section class="chapter">
+<h2>4. Data and relational databases</h2>
+<h3>4.1 Tables and relationships</h3>
+<p>A relational database stores entities in tables. A project has many BOQ items. A BOQ item belongs to one project. That “belongs to” link is a foreign key.</p>
+<div class="diagram">project_project              cm_boq_item
+---------------              --------------------
+id (primary key)  &lt;---------- project_id (foreign key)
+name                           code
+                               quantity
+                               rate</div>
+<h3>4.2 Constraints are guardrails</h3>
+<p>A database constraint is a rule PostgreSQL itself enforces. It protects data even if two users submit at once or a bug bypasses the normal screen. This repository uses unique constraints for one daily log per project per day and one client UUID per synced record.</p>
+<pre>_unique_day = models.Constraint(
+    "UNIQUE(project_id, date)",
+    "This project already has a site log for that date."
+)</pre>
+<p>Use a database constraint for structural rules that must never be broken. Use Python constraints for rules requiring related records or more expressive logic.</p>
+<h3>4.3 Transactions and concurrency</h3>
+<p>A transaction makes a group of changes act as one unit: either all succeed or none do. Concurrency means two people can work at the same time. The bill submission code locks measurement rows before assigning them to a bill, preventing two QS users from billing the same measurement.</p>
+<div class="warning"><strong>Money and quantities.</strong> Use currency rounding for money; use Odoo’s unit rounding utilities for quantities. Never test floating-point quantities with plain <code>==</code> when business rounding matters.</div>
+</section>
+
+<section class="chapter">
+<h2>5. Odoo: the backend framework</h2>
+<h3>5.1 What Odoo provides</h3>
+<p>Odoo is an ERP framework. Instead of manually creating SQL tables, REST endpoints, login pages, forms, permissions, and reports, you define an addon. Odoo combines your models, XML, and configuration into an application.</p>
+<h3>5.2 The addon anatomy</h3>
+<pre>cm_dpr/
+  __manifest__.py      # module metadata and dependencies
+  __init__.py          # loads Python package
+  models/              # Python model logic
+  views/               # XML forms, lists, menus
+  security/            # groups, access CSV, record rules
+  report/              # QWeb PDF templates
+  tests/               # automated behavior checks</pre>
+<p>The manifest says which modules must already exist. For example, daily logs depend on BOQ items, products, and equipment. Dependencies create a deliberate build order.</p>
+<h3>5.3 Models and fields</h3>
+<pre>class CmLocation(models.Model):
+    _name = "cm.location"
+    _description = "Site Location"
+
+    name = fields.Char(required=True)
+    project_id = fields.Many2one("project.project", required=True)
+    parent_id = fields.Many2one("cm.location", ondelete="restrict")
+    child_ids = fields.One2many("cm.location", "parent_id")</pre>
+<p><code>_name</code> is the technical name. <code>Many2one</code> means one location points to one project. <code>One2many</code> is the reverse relationship. A location hierarchy lets “Block B / Floor 2 / Grid C4” be represented naturally.</p>
+<h3>5.4 Computed fields and inheritance</h3>
+<p>Computed fields derive values from other values. In the BOQ, amount equals quantity × rate. Odoo recalculates stored computed values when named dependencies change.</p>
+<pre>@api.depends("quantity", "rate")
+def _compute_amount(self):
+    for item in self:
+        item.amount = item.quantity * item.rate</pre>
+<p><code>_inherit = "project.project"</code> extends an existing Odoo model without editing Odoo core. This is a non-negotiable upgrade practice: custom code lives in custom addons.</p>
+</section>
+
+<section class="chapter">
+<h2>6. First addon: roles and locations</h2>
+<h3>6.1 Why start here?</h3>
+<p>Everything else needs a project, a location, and an authorized person. <code>cm_base</code> is intentionally small and is the best module to study first.</p>
+<h3>6.2 Roles form a hierarchy</h3>
+<div class="diagram">Munshi / Supervisor
+├── Storekeeper
+├── Site Engineer
+│   └── Quantity Surveyor (QS)
+│       └── Project Manager / Owner</div>
+<p>In the security XML, a group’s <code>implied_ids</code> gives it another group’s permissions. This avoids duplicating permissions. A PM can perform QS actions because the PM implies the QS group.</p>
+<h3>6.3 Access rights versus record rules</h3>
+<p>Access rights answer, “May this role create/read/write/delete this kind of record?” Record rules answer, “Which individual records may this user see?” A site engineer should not gain visibility into an unrelated project simply because they can read daily logs.</p>
+<h3>6.4 The location safeguards</h3>
+<p>The location model prevents a location from changing projects, rejects a parent from another project, rejects cycles, and rejects duplicate sibling names. Each restriction protects reporting consistency.</p>
+<div class="exercise"><h4>Build it yourself</h4><p>Create a tiny addon named <code>cm_training</code>. Make a <code>training.site</code> model with <code>name</code>, <code>project_id</code>, and <code>active</code>. Add a form and list view. Then add a uniqueness constraint for site names per project.</p></div>
+</section>
+
+<section class="chapter">
+<h2>7. BOQ and daily progress</h2>
+<h3>7.1 The BOQ is the contractual baseline</h3>
+<p>A Bill of Quantities contains item code, description, unit, contractual quantity, and rate. In this repository, <code>cm.boq.item</code> owns those facts. The amount is calculated, not typed.</p>
+<pre>amount = quantity × rate
+progress % = approved work quantity ÷ BOQ quantity × 100</pre>
+<h3>7.2 Unit aliases</h3>
+<p>Contractors write units inconsistently: <code>cum</code>, <code>m3</code>, and <code>m³</code> mean the same thing. The BOQ module normalizes these spelling variants to Odoo UoM records. Unknown units are deliberately not guessed; a human must choose one. That is safer than silently billing in the wrong unit.</p>
+<h3>7.3 The DPR model</h3>
+<p>A <code>cm.site.log</code> has child collections: work, labour, material, equipment, delay, and photos. The work line links a BOQ item and a location to a quantity.</p>
+<div class="diagram">cm.site.log (one project, one date)
+ ├─ cm.site.log.work      → BOQ item + location + quantity
+ ├─ cm.site.log.labour    → trade + headcount + overtime
+ ├─ cm.site.log.material  → product + quantity + UoM
+ ├─ cm.site.log.equipment → hours + idle hours + fuel
+ ├─ cm.site.log.delay     → cause + hours + note
+ └─ ir.attachment         → photographs</div>
+<h3>7.4 Business rules belong near the data</h3>
+<p>A work line checks that its BOQ item and location belong to the same project as the parent log. A log can contain only one item/location combination. A photo-required BOQ item blocks submission without evidence. These checks are backend rules because both office users and the phone app must obey them.</p>
+</section>
+
+<section class="chapter">
+<h2>8. Workflow, permissions, views, and reports</h2>
+<h3>8.1 State machines</h3>
+<p>A state machine lists permitted states and transitions. It makes a business process explicit.</p>
+<div class="diagram">draft -- engineer submits --> submitted -- QS approves --> approved
+  ▲                                │                         │
+  └-------- send back -------------┴------ PM reopens -------┘</div>
+<p>The model’s <code>write()</code> method rejects arbitrary writes to <code>state</code>. Only action methods may change it. This prevents someone from sending an RPC request that jumps from draft to approved.</p>
+<pre>def action_approve(self):
+    self._require_group("cm_base.group_qs")
+    if any(log.state != "submitted" for log in self):
+        raise UserError("Only submitted logs can be approved.")
+    self.sudo().write({"state": "approved", "approved_by_id": self.env.user.id})</pre>
+<p><code>sudo()</code> here is narrow and intentional: normal users cannot write protected workflow fields, but the authorized workflow operation can. It must never be used casually because it bypasses ordinary access checks.</p>
+<h3>8.2 Odoo XML views</h3>
+<p>Python describes data and behavior; XML declares how users work with it. The DPR form has a header with workflow buttons, a status bar, tabs for each type of site data, and chatter history. The button can be hidden for a role, but the Python method still checks the role.</p>
+<h3>8.3 Reports</h3>
+<p>Odoo QWeb reports render a structured document, normally to PDF. A report should show immutable or approved facts, have clear dates and project identifiers, and be tested. A printable DPR is evidence for signatures and later billing—not merely a prettier screen.</p>
+<div class="exercise"><h4>Build it yourself</h4><p>Add <code>draft</code> and <code>submitted</code> states to your training model. Create a button that calls <code>action_submit</code>. Make direct writing to the state fail. Write a test for both the success and failure paths.</p></div>
+</section>
+
+<section class="chapter">
+<h2>9. React and TypeScript for the phone app</h2>
+<h3>9.1 Why a separate phone app?</h3>
+<p>Odoo’s office interface is excellent for ERP work, but an offline, low-bandwidth, touch-first daily log has different needs. The React app is compiled by Vite and then served by Odoo on the same domain. Same origin avoids a separate CORS and login system.</p>
+<h3>9.2 React in one page</h3>
+<p>A React component is a function that returns UI. <code>useState</code> stores changing screen state. When state changes, React renders the affected view again.</p>
+<pre>const [date, setDate] = useState(today())
+&lt;input value={date} onChange={(e) =&gt; setDate(e.target.value)} /&gt;</pre>
+<p>The expression in braces is JavaScript. The markup resembles HTML but is JSX. A component receives data through properties, called props.</p>
+<h3>9.3 Why TypeScript?</h3>
+<p>JavaScript accepts nearly anything at runtime. TypeScript adds a type checker before the app ships. The project’s <code>Draft</code> type documents every saved field: project, date, work lines, revisions, photos, server status, and more. This catches mistakes such as treating a nullable quantity as a number.</p>
+<h3>9.4 Component responsibilities</h3>
+<table><tr><th>File</th><th>Job</th></tr><tr><td>App.tsx</td><td>Screen state, form controls, online/offline events</td></tr><tr><td>store.ts</td><td>Draft schema and IndexedDB reads/writes</td></tr><tr><td>api.ts</td><td>JSON-RPC transport and error classification</td></tr><tr><td>sync.ts</td><td>Safe retry and merge behavior</td></tr><tr><td>photo.ts</td><td>Photo compression before transport</td></tr><tr><td>styles.css</td><td>Touch-friendly visual rules</td></tr></table>
+</section>
+
+<section class="chapter">
+<h2>10. Offline storage and reliable synchronization</h2>
+<h3>10.1 Offline-first means local data is primary while disconnected</h3>
+<p>On an unreliable connection, a form must not depend on a server response after every keystroke. The phone app writes to IndexedDB first. The server is synchronized later. This is why the comment in <code>store.ts</code> says, “Everything the user enters lives in IndexedDB first; the server is only a copy.”</p>
+<h3>10.2 UUIDs and idempotency</h3>
+<p>A UUID is a practically unique identifier created on the phone. <strong>Idempotent</strong> means repeating the same request has the same effect as performing it once. If a weak connection loses the response, the phone can resend the log UUID without creating a duplicate.</p>
+<pre>phone draft UUID ──push──&gt; server finds client_uuid
+                             ├─ found: update/reconfirm it
+                             └─ absent: create it once</pre>
+<h3>10.3 The revision-number solution</h3>
+<p>What if sync begins and the engineer keeps typing? The app stores a revision counter. Sync remembers the revision it sent. When its response arrives, it only considers that old revision confirmed; a newer local edit remains dirty and will sync later. This avoids the classic bug where a response overwrites newer typing.</p>
+<h3>10.4 Sync algorithm</h3>
+<ol><li>Read the stored draft. Stop if absent or already clean.</li><li>Mark it syncing, but do not delete it.</li><li>Send only complete lines and deletion UUIDs.</li><li>On server confirmation, upload unsent photos.</li><li>Merge the result into the latest local draft.</li><li>On offline failure, keep the draft idle and retry later.</li><li>On a server validation failure, keep the draft and show the reason.</li></ol>
+<h3>10.5 Boundary validation</h3>
+<p>The server whitelist named sections and allowed fields. It converts types, rejects invalid UUIDs and future dates, limits strings, limits photo size, and checks image bytes rather than trusting a claimed MIME type. APIs are security boundaries, not convenience methods.</p>
+<div class="exercise"><h4>Build it yourself</h4><p>Create a tiny browser app that saves a note and UUID in IndexedDB. Add a “sync” button that posts it to a small endpoint. Make the endpoint accept the same UUID twice without creating two records.</p></div>
+</section>
+
+<section class="chapter">
+<h2>11. Measurement Book and RA / IPC billing</h2>
+<h3>11.1 Why measurement is a separate stage</h3>
+<p>A DPR records the contractor’s claim of work done. A Measurement Book (MB) records the quantity surveyor’s approved measurement. Keeping them separate respects the real approval process and makes later disagreement traceable.</p>
+<h3>11.2 Quantity calculation</h3>
+<p>A measurement can be entered as a direct quantity or computed from dimensions:</p>
+<pre>quantity = Nos × Length × Breadth × Depth
+
+# If no dimensions exist, manual_qty is used.</pre>
+<p>Only positive, approved measurements that have not yet been billed are eligible for a bill.</p>
+<h3>11.3 Bill calculation</h3>
+<pre>gross              = sum(current bill line amounts)
+retention          = gross × retention percentage
+advance recovery   = min(gross × recovery percentage, advance remaining)
+VAT                = gross × VAT percentage
+TDS                = gross × TDS percentage
+net payable        = gross + VAT − retention − advance recovery − TDS</pre>
+<p>The bill module also carries previous, current, and cumulative quantities. It blocks billing beyond the BOQ quantity and uses a database row lock before attaching measurements to a bill.</p>
+<h3>11.4 Important design lesson</h3>
+<p>Bill lines are not user-created. They are generated from approved measurements. This is a powerful pattern: for financially sensitive data, derive outputs from controlled source records whenever possible.</p>
+</section>
+
+<section class="chapter">
+<h2>12. Audit, tests, Docker, and deployment</h2>
+<h3>12.1 Audit trail</h3>
+<p>The audit addon records changes and creates a hash chain: each entry includes the previous hash. If an old entry is altered or removed outside the application, later hashes no longer verify. The module also runs construction checks: BOQ overruns, missing logs, late logs, reopened approvals, unreasonable fuel use, high idle time, and missing photos.</p>
+<h3>12.2 Testing is executable specification</h3>
+<p>The repository has Odoo tests for module rules and Vitest tests for synchronization. A useful test follows Arrange, Act, Assert:</p>
+<pre># Arrange: create a draft log
+# Act: submit it as the site engineer
+# Assert: it is submitted and cannot be edited directly</pre>
+<p>Write a test whenever you introduce a business rule. A test protects the rule during future changes.</p>
+<h3>12.3 Docker</h3>
+<p>Docker packages software and its dependencies in containers. <code>docker-compose.yml</code> starts PostgreSQL 16 and Odoo 19 together. Your custom <code>addons/</code> directory is mounted into Odoo, so code changes are available to the server.</p>
+<pre>docker compose up -d
+docker compose logs -f odoo
+docker compose run --rm odoo -- -d cm_test -i cm_dpr --test-enable --stop-after-init
+cd site-app &amp;&amp; npm test &amp;&amp; npm run build</pre>
+<h3>12.4 Production principles</h3>
+<ul><li>Use HTTPS; service workers and safe phone storage depend on it.</li><li>Back up PostgreSQL and Odoo’s filestore together; attachment records without image files are incomplete.</li><li>Use a separate database per customer when appropriate.</li><li>Monitor disk space: photos grow quickly.</li><li>Pin Odoo versions and upgrade custom addons with automated tests.</li></ul>
+</section>
+
+<section class="chapter">
+<h2>13. Your rebuild curriculum</h2>
+<p>Do not try to copy all modules first. Recreate increasingly realistic slices. Each stage should have a working screen and tests before the next begins.</p>
+<table><tr><th>Stage</th><th>Build</th><th>You will learn</th></tr><tr><td>1</td><td>Python command-line quantity calculator</td><td>Variables, functions, conditionals, tests</td></tr><tr><td>2</td><td>Odoo addon with project sites</td><td>Models, fields, views, manifests</td></tr><tr><td>3</td><td>BOQ items and progress</td><td>Relations, computed fields, constraints</td></tr><tr><td>4</td><td>Daily log with draft/submitted/approved state</td><td>Workflow methods, groups, record locks</td></tr><tr><td>5</td><td>PDF DPR</td><td>QWeb templates and report testing</td></tr><tr><td>6</td><td>React daily-log form online only</td><td>Components, state, TypeScript, fetch</td></tr><tr><td>7</td><td>IndexedDB draft storage</td><td>Offline UI and local persistence</td></tr><tr><td>8</td><td>Idempotent sync with UUIDs</td><td>APIs, retries, race conditions</td></tr><tr><td>9</td><td>Measurements and one bill</td><td>Derived financial data and rounding</td></tr><tr><td>10</td><td>Audit check and dashboard card</td><td>Background rules, aggregation, reporting</td></tr></table>
+<h3>Before you call a feature complete</h3>
+<ol><li>Write the workflow in plain language.</li><li>Identify the source-of-truth record.</li><li>List invalid states and enforce them on the server.</li><li>Give every important rule a test.</li><li>Handle permission and concurrency deliberately.</li><li>Make failure visible; never silently discard field data.</li></ol>
+<div class="note"><strong>Your first assignment.</strong> Start with Stage 2. Create <code>cm_training</code>, add a site-location model, install it, create two locations, and write one test that forbids two locations with the same name in the same project. Then move to a BOQ model. Small, verified steps are how this complete system was built.</div>
+<h3>Glossary</h3>
+<table><tr><th>Term</th><th>Meaning</th></tr><tr><td>Addon</td><td>A self-contained Odoo extension module.</td></tr><tr><td>BOQ</td><td>Bill of Quantities: contract items, quantities, and rates.</td></tr><tr><td>DPR</td><td>Daily Progress Report / Daily Site Log.</td></tr><tr><td>MB</td><td>Measurement Book: approved measurement evidence.</td></tr><tr><td>RA / IPC</td><td>Running Account / Interim Payment Certificate bill.</td></tr><tr><td>ORM</td><td>Object-relational mapper: code-based access to database records.</td></tr><tr><td>Idempotent</td><td>Safe to repeat without duplicating the result.</td></tr><tr><td>PWA</td><td>Progressive Web App: installable web app with offline capabilities.</td></tr><tr><td>IndexedDB</td><td>Browser database for durable local data.</td></tr><tr><td>Record rule</td><td>An Odoo filter controlling which records a user can access.</td></tr></table>
+</section>
+<section class="chapter">
+<h2>14. System engineering: from code to a dependable service</h2>
+<p>Application development asks how to make a feature. System engineering asks how people, phones, networks, servers, data, support, and recovery work together. This product is only successful if a field engineer can use it on a weak connection, a QS can trust the resulting bill, and the organization can recover after a failure.</p>
+<h3>14.1 Model the whole system</h3>
+<table><tr><th>Element</th><th>Example here</th><th>Question</th></tr><tr><td>Actors</td><td>Engineer, QS, PM, auditor, administrator</td><td>What task and authority does each have?</td></tr><tr><td>Inputs</td><td>Quantities, photos, rates, dates</td><td>Who produces them, and how can they be wrong?</td></tr><tr><td>Process</td><td>Submit → approve → measure → bill</td><td>Which state changes are legitimate?</td></tr><tr><td>Constraints</td><td>Weak internet, shared phones, low training time</td><td>What conditions must it survive?</td></tr><tr><td>Failures</td><td>Lost phone, duplicate request, outage</td><td>How are data and work recovered?</td></tr></table>
+<h3>14.2 Functional requirements are not enough</h3>
+<pre>Functional:     A QS can make a bill from approved measurements.
+Correctness:    One measurement cannot enter two bills.
+Security:       A user cannot see a project they are not assigned to.
+Availability:   A site user can record work without a network.
+Recovery:       An outage or deleted database has a tested restore path.
+Usability:      A normal DPR can be entered with minimal typing.</pre>
+<p>These non-functional requirements create the architecture. Offline work requires IndexedDB, UUIDs, retries, and an explicit conflict policy. Financial correctness requires server calculations, workflow locks, database transactions, and tests.</p>
+<div class="exercise"><h4>Exercise</h4><p>For a lost-phone scenario, write the impact, prevention, detection, and recovery. Include account/session controls, local-draft behavior, sync, and support—not only “take a backup.”</p></div>
+</section>
+
+<section class="chapter">
+<h2>15. Designing for real construction sites</h2>
+<h3>15.1 Discover before you build</h3>
+<p>Shadow the people who create and use a DPR. Collect a real BOQ spreadsheet, Measurement Book, RA bill, approval signature, delay register, and photo folder. Ask when each fact is first known, who checks it, what is copied later, and what happens when the network, power, or responsible person is unavailable.</p>
+<h3>15.2 Turn stories into acceptance criteria</h3>
+<p>“Make reporting easy” cannot be tested. Better: “With no network, an engineer can add work, labour, and two photos. After reconnecting twice, exactly one server log exists. A photo-required BOQ item without a photo cannot be submitted.”</p>
+<h3>15.3 Architecture decision records</h3>
+<p>Record meaningful decisions with context, alternatives, consequences, and date. Examples in this project: store source dates in AD and display BS; use a React PWA for offline entry; never modify Odoo core; serve the PWA through Odoo for same-origin login.</p>
+<h3>15.4 Pilot deliberately</h3>
+<p>Start with one live project. Measure same-day DPR rate, sync failures, rejection reasons, and time to produce a bill. Do not build every adjacent ERP feature before pilot evidence shows it is needed.</p>
+</section>
+
+<section class="chapter">
+<h2>16. Architecture and trust boundaries</h2>
+<div class="diagram">Engineer phone: React PWA + IndexedDB
+                  │ HTTPS / JSON-RPC
+                  ▼
+          Odoo application + custom addons
+                  │ SQL / attachment storage
+                  ▼
+          PostgreSQL + filestore + backups
+
+QS, PM, and auditors use Odoo in their browsers.</div>
+<h3>16.1 One source of truth per fact</h3>
+<p>The BOQ owns contract quantities and rates. The DPR owns field claims. The MB owns QS-approved measurements. The bill is derived from approved, unbilled measurements. Dashboards are derived views. Avoid storing competing editable copies of the same fact.</p>
+<h3>16.2 Trust boundaries</h3>
+<table><tr><th>Boundary</th><th>Risk</th><th>Control</th></tr><tr><td>Phone → API</td><td>Lost response or retry</td><td>UUID and idempotent update/create</td></tr><tr><td>Browser → server</td><td>Altered input</td><td>Whitelist fields, types, ranges, permissions</td></tr><tr><td>User → project</td><td>Data leakage</td><td>Groups, access rights, record rules</td></tr><tr><td>Measurement → bill</td><td>Double billing</td><td>Unbilled filter and row lock</td></tr><tr><td>History → audit</td><td>Undetected alteration</td><td>Chatter, audit log, hash chain</td></tr></table>
+<p>Offline creates two temporary copies: phone and server. Define conflict behavior. Here, the server accepts edits only while the log is draft; a changed local copy after office submission is preserved locally and refused with a human-readable reason.</p>
+</section>
+
+<section class="chapter">
+<h2>17. Security and privacy engineering</h2>
+<h3>17.1 Authentication is not authorization</h3>
+<p>Authentication answers “who are you?” Authorization answers “what may you do and which records may you see?” Login supplies the first; Odoo groups, access CSV, and record rules supply the second. Hiding a frontend button never replaces a backend authorization check.</p>
+<h3>17.2 Validate at boundaries</h3>
+<p>Validate format, type, range, size, relationships, and permission. The sync endpoint accepts only declared fields, converts types, rejects invalid UUIDs and future dates, limits strings and photo size, and verifies image bytes rather than trusting a declared file type. Work lines additionally verify that the BOQ item and location are from the log’s project.</p>
+<h3>17.3 Least privilege</h3>
+<p>Give each role only the power it needs. Elevate narrowly for a verified workflow operation; avoid casual <code>sudo()</code>, because it can bypass ordinary record rules. Use HTTPS, screen locks on shared phones, a logout path, and a policy for deactivating departed users.</p>
+<h3>17.4 Privacy and retention</h3>
+<p>Decide how long to retain photos, local drafts, audit records, and backups. Define who may delete data, where backups live, and how customers are informed. Confirm contractual and legal requirements with the relevant professionals; requirements vary by organization and project.</p>
+</section>
+
+<section class="chapter">
+<h2>18. Reliability, monitoring, backups, and recovery</h2>
+<h3>18.1 Useful vocabulary</h3>
+<p><strong>Availability</strong> means usable when needed. <strong>Durability</strong> means acknowledged data survives failure. <strong>RPO</strong> is maximum acceptable data loss in time; <strong>RTO</strong> is maximum acceptable time to restore service. Define both with the customer.</p>
+<h3>18.2 Back up the complete Odoo system</h3>
+<p>Odoo needs PostgreSQL and its filestore together. A sound routine creates a timestamped database dump, snapshots the matching filestore, encrypts it, copies it to separate storage, alerts on failure, and regularly restores it to an isolated test environment. Open a DPR with photos and generate a report during the drill. A backup never restored is only a hope.</p>
+<h3>18.3 Observe user impact</h3>
+<pre>Operational signals
+• DPRs expected today versus submitted today
+• average delay between work date and first submission
+• sync failures by app version and network
+• submitted logs awaiting approval
+• backup success, database health, disk use, application errors
+• BOQ overrun, missing-photo, and late-log findings</pre>
+<h3>18.4 Incident runbook</h3>
+<p>Prepare procedures before incidents. For a sync issue: preserve the phone draft, verify connectivity and login, retry, then inspect server response. For suspected loss: stop destructive actions, identify last known good time, restore an isolated copy first, validate it, then execute the authorized production recovery. Record cause and prevention after every incident.</p>
+</section>
+
+<section class="chapter">
+<h2>19. Delivery engineering: tests, environments, and releases</h2>
+<h3>19.1 Separate environments</h3>
+<table><tr><th>Environment</th><th>Purpose</th><th>Data rule</th></tr><tr><td>Local</td><td>Developer experimentation</td><td>Demo/disposable database</td></tr><tr><td>CI test</td><td>Repeatable automated validation</td><td>Fresh throwaway database</td></tr><tr><td>Staging</td><td>Upgrade and workflow rehearsal</td><td>Sanitized copy where permitted</td></tr><tr><td>Production</td><td>Live construction operations</td><td>Restricted, backed up, monitored</td></tr></table>
+<h3>19.2 Test layers</h3>
+<p>Use model tests for rules and calculations, API tests for idempotency and validation, frontend tests for offline and edited-while-syncing behavior, integration tests for module installation and reports, field tests on real phones/networks, and restore drills for disaster recovery.</p>
+<h3>19.3 A practical pipeline</h3>
+<pre>Every change: format/lint → build TypeScript → frontend tests
+              → clean Odoo database → install addon → Odoo tests
+
+Release candidate: build artifact → upgrade staging → smoke test login,
+DPR, sync, photos, report, measurement, bill → approve deployment
+
+After deployment: verify real-role workflows, watch errors, preserve rollback path</pre>
+<p>Rehearse schema and addon upgrades on a production copy. Take verified backups first. Keep Odoo core unmodified and custom behavior inside addons; this is a major upgrade-safety decision.</p>
+</section>
+
+<section class="chapter">
+<h2>20. Real-life rollout and operations</h2>
+<h3>20.1 Before go-live</h3>
+<ol><li>Choose one pilot project and product owner.</li><li>Configure users, roles, projects, locations, visibility, and bill terms.</li><li>Import a real BOQ and reconcile totals against its spreadsheet.</li><li>Test DPR, offline sync, photos, approval, MB, and bill with realistic data.</li><li>Set up HTTPS, monitoring, backups, support channel, and incident owners.</li><li>Check real field phones: browser, storage, camera, battery, and connectivity.</li></ol>
+<h3>20.2 Train by role</h3>
+<p>An engineer practices an offline DPR and a photo-required item. A QS practices approval, measurement, and bill generation. A PM practices approvals, dashboard interpretation, and reopening policy. Use short job aids in the language people actually use, and make a super-user available on site during the first days.</p>
+<h3>20.3 Operating cadence</h3>
+<pre>Daily:   DPR entry, sync review, pending-approval review.
+Weekly:  Missing logs, late entries, progress, and audit findings.
+Monthly: Bill reconciliation, storage/access review, backup review.
+Quarterly: Restore drill, security review, user-feedback workshop, roadmap choice.</pre>
+<h3>20.4 Support tiers</h3>
+<p>Level 1 is a project super-user for standard workflow and training. Level 2 is implementation support for configuration, imports, and approved data correction. Level 3 is engineering for defects, security, performance, and upgrades. Define response expectations and escalation paths before the first urgent call.</p>
+<div class="note"><strong>Mastery statement.</strong> You understand this project when you can build an Odoo addon, enforce state and permissions on the server, make a typed React form, persist it offline, synchronize it idempotently, derive a bill safely, and operate the service with backups, monitoring, releases, training, and support.</div>
+</section>
+</body></html>

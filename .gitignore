@@ -1,0 +1,23 @@
+# Upstream Odoo source (reference checkout, not ours)
+/odoo/
+# Secrets
+.env
+# Python
+__pycache__/
+*.py[cod]
+# Node / PWA
+node_modules/
+site-app/dist/
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+# Local Odoo config (holds the master password); template: config/odoo.conf.example
+/config/odoo.conf
+# Generated preview copy of the phone app (has its own git repo)
+/.sites/
+# Database and file backups (private data)
+*.dump
+*.tar
+# Book build temp file
+/docs/book/book.html

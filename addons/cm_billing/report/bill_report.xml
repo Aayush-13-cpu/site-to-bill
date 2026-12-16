@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_bill" model="ir.actions.report">
+        <field name="name">Running Account Bill</field>
+        <field name="model">cm.bill</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cm_billing.report_bill</field>
+        <field name="report_file">cm_billing.report_bill</field>
+        <field name="print_report_name">'%s - %s' % (object.name, object.project_id.name)</field>
+        <field name="binding_model_id" ref="model_cm_bill"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_bill">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="bill">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mb-1">Running Account Bill <span t-out="bill.name"/></h2>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Project:</strong> <span t-out="bill.project_id.name"/></div>
+                            <div class="col-3"><strong>Bill date:</strong> <span t-field="bill.date"/><br/><small>BS <span t-out="bill.date_bs"/></small></div>
+                            <div class="col-3"><strong>Work up to:</strong> <span t-field="bill.period_to"/><br/><small>BS <span t-out="bill.period_to_bs"/></small></div>
+                        </div>
+                        <p><strong>Status:</strong> <span t-field="bill.state"/></p>
+
+                        <h5>Abstract of work</h5>
+                        <table class="table table-sm table-bordered" style="font-size: 0.8rem;">
+                            <thead>
+                                <tr>
+                                    <th>Item</th><th>Description</th><th>Unit</th><th class="text-end">BOQ qty</th>
+                                    <th class="text-end">Rate</th><th class="text-end">Prev. qty</th><th class="text-end">This qty</th>
+                                    <th class="text-end">Cum. qty</th><th class="text-end">Prev. amount</th>
+                                    <th class="text-end">This amount</th><th class="text-end">Cum. amount</th><th>MB ref.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="bill.line_ids" t-as="line">
+                                    <td><span t-out="line.code"/></td>
+                                    <td><span t-out="line.name"/></td>
+                                    <td><span t-out="line.unit"/></td>
+                                    <td class="text-end"><span t-field="line.boq_qty"/></td>
+                                    <td class="text-end"><span t-field="line.rate"/></td>
+                                    <td class="text-end"><span t-field="line.previous_qty"/></td>
+                                    <td class="text-end"><span t-field="line.current_qty"/></td>
+                                    <td class="text-end"><span t-field="line.cumulative_qty"/></td>
+                                    <td class="text-end"><span t-field="line.previous_amount"/></td>
+                                    <td class="text-end"><span t-field="line.current_amount"/></td>
+                                    <td class="text-end"><span t-field="line.cumulative_amount"/></td>
+                                    <td><span t-out="line.mb_refs"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row">
+                            <div class="col-6 offset-6">
+                                <table class="table table-sm">
+                                    <tr><td>Work value up to previous bill</td><td class="text-end"><span t-field="bill.previous_amount"/></td></tr>
+                                    <tr><td><strong>Work value this bill</strong></td><td class="text-end"><strong><span t-field="bill.gross_amount"/></strong></td></tr>
+                                    <tr><td>Cumulative work value</td><td class="text-end"><span t-field="bill.cumulative_amount"/></td></tr>
+                                    <tr><td>Add: VAT @ <span t-out="bill.cm_vat_pct"/>%</td><td class="text-end"><span t-field="bill.vat_amount"/></td></tr>
+                                    <tr><td>Less: Retention @ <span t-out="bill.cm_retention_pct"/>%</td><td class="text-end">(<span t-field="bill.retention_amount"/>)</td></tr>
+                                    <tr><td>Less: Advance recovery @ <span t-out="bill.cm_advance_recovery_pct"/>%</td><td class="text-end">(<span t-field="bill.advance_recovery_amount"/>)</td></tr>
+                                    <tr><td>Less: TDS @ <span t-out="bill.cm_tds_pct"/>%</td><td class="text-end">(<span t-field="bill.tds_amount"/>)</td></tr>
+                                    <tr class="border-top border-dark"><td><strong>Net payable</strong></td><td class="text-end"><strong><span t-field="bill.net_payable"/></strong></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div t-if="bill.measurement_ids" style="page-break-before: always;">
+                            <h5>Measurement sheet</h5>
+                            <table class="table table-sm table-bordered" style="font-size: 0.8rem;">
+                                <thead>
+                                    <tr><th>Date</th><th>MB No.</th><th>Page</th><th>Item</th><th>Location</th><th>Description</th>
+                                        <th class="text-end">Nos</th><th class="text-end">L</th><th class="text-end">B</th>
+                                        <th class="text-end">D/H</th><th class="text-end">Qty</th><th>Joint</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="bill.measurement_ids.sorted('date')" t-as="m">
+                                        <td><span t-field="m.date"/><br/><small><span t-out="m.date_bs"/></small></td>
+                                        <td><span t-out="m.mb_no"/></td>
+                                        <td><span t-out="m.mb_page"/></td>
+                                        <td><span t-out="m.boq_item_id.code"/></td>
+                                        <td><span t-out="m.location_id.complete_name"/></td>
+                                        <td><span t-out="m.description"/></td>
+                                        <td class="text-end"><span t-if="m.nos" t-field="m.nos"/></td>
+                                        <td class="text-end"><span t-if="m.length" t-field="m.length"/></td>
+                                        <td class="text-end"><span t-if="m.breadth" t-field="m.breadth"/></td>
+                                        <td class="text-end"><span t-if="m.depth" t-field="m.depth"/></td>
+                                        <td class="text-end"><span t-field="m.quantity"/> <span t-out="m.unit"/></td>
+                                        <td><span t-if="m.joint_measured">Yes – <span t-out="m.consultant_name"/></span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <table class="table table-bordered mt-4" style="page-break-inside: avoid;">
+                            <tr class="text-center">
+                                <th style="width: 33%;">Contractor</th><th style="width: 33%;">Consultant / Engineer</th><th>Client</th>
+                            </tr>
+                            <tr class="text-center" style="height: 56px;">
+                                <td class="align-bottom"><span t-out="bill.submitted_by_id.name"/></td><td/>
+                                <td class="align-bottom"><span t-out="bill.certified_by_id.name"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

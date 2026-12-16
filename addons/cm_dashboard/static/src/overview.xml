@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cm_dashboard.Overview">
+        <div class="o_action o_cm_dash h-100 overflow-auto">
+            <t t-set="d" t-value="state.data"/>
+            <header class="o_cm_dash_head">
+                <div>
+                    <h1>Construction Overview</h1>
+                    <p class="o_cm_sub"><t t-out="d.kpis.projects"/> projects · <t t-out="d.today_bs"/> BS (<t t-out="d.today"/>)</p>
+                </div>
+                <div class="o_cm_dash_actions">
+                    <button class="btn btn-primary" t-on-click="() => this.newRecord('cm.site.log')">
+                        <i class="fa fa-plus me-1" aria-hidden="true"/>New daily log
+                    </button>
+                    <button t-if="d.user.is_auditor" class="btn btn-secondary" t-on-click="() => this.newRecord('cm.audit.run')">
+                        <i class="fa fa-shield me-1" aria-hidden="true"/>Run audit
+                    </button>
+                    <button class="btn btn-light" t-on-click="() => this.load()" aria-label="Refresh" title="Refresh">
+                        <i class="fa fa-refresh" aria-hidden="true"/>
+                    </button>
+                </div>
+            </header>
+
+            <section class="o_cm_kpis" aria-label="Key figures">
+                <button class="o_cm_kpi" t-on-click="openTodayLogs">
+                    <span class="o_cm_kpi_label"><i class="fa fa-book me-1" aria-hidden="true"/>Daily logs today</span>
+                    <span class="o_cm_kpi_value"><t t-out="d.kpis.logs_today"/><small> / <t t-out="d.kpis.projects"/></small></span>
+                </button>
+                <button t-attf-class="o_cm_kpi {{ d.kpis.to_approve ? 'warn' : '' }}" t-on-click="openToApprove">
+                    <span class="o_cm_kpi_label"><i class="fa fa-check-square-o me-1" aria-hidden="true"/>Waiting for approval</span>
+                    <span class="o_cm_kpi_value" t-out="d.kpis.to_approve"/>
+                </button>
+                <button class="o_cm_kpi" t-on-click="openTodayLogs">
+                    <span class="o_cm_kpi_label"><i class="fa fa-users me-1" aria-hidden="true"/>Workers on site today</span>
+                    <span class="o_cm_kpi_value" t-out="d.kpis.workers_today"/>
+                </button>
+                <button t-attf-class="o_cm_kpi {{ d.kpis.delay_week ? 'warn' : '' }}" t-on-click="openDelays">
+                    <span class="o_cm_kpi_label"><i class="fa fa-clock-o me-1" aria-hidden="true"/>Delay hours (7 days)</span>
+                    <span class="o_cm_kpi_value"><t t-out="d.kpis.delay_week"/><small> h</small></span>
+                </button>
+                <div t-attf-class="o_cm_kpi {{ d.kpis.findings.high ? 'danger' : '' }}">
+                    <button class="o_cm_kpi_link" t-on-click="() => this.openFindings()">
+                        <span class="o_cm_kpi_label"><i class="fa fa-shield me-1" aria-hidden="true"/>Open audit findings</span>
+                        <span class="o_cm_kpi_value" t-out="d.kpis.findings.high + d.kpis.findings.medium + d.kpis.findings.low"/>
+                    </button>
+                    <div class="o_cm_risks">
+                        <button class="o_cm_chip danger" t-on-click="() => this.openFindings('high')"><t t-out="d.kpis.findings.high"/> High</button>
+                        <button class="o_cm_chip warn" t-on-click="() => this.openFindings('medium')"><t t-out="d.kpis.findings.medium"/> Medium</button>
+                        <button class="o_cm_chip info" t-on-click="() => this.openFindings('low')"><t t-out="d.kpis.findings.low"/> Low</button>
+                    </div>
+                </div>
+                <button t-attf-class="o_cm_kpi {{ d.kpis.overdue ? 'danger' : '' }}" t-on-click="openOverdue">
+                    <span class="o_cm_kpi_label"><i class="fa fa-hourglass-end me-1" aria-hidden="true"/>Overdue findings</span>
+                    <span class="o_cm_kpi_value" t-out="d.kpis.overdue"/>
+                </button>
+                <button t-if="d.kpis.show_billing" t-attf-class="o_cm_kpi {{ d.kpis.overdue_bills ? 'danger' : '' }}"
+                        t-on-click="() => this.openBills()">
+                    <span class="o_cm_kpi_label"><i class="fa fa-money me-1" aria-hidden="true"/>Unpaid bills</span>
+                    <span class="o_cm_kpi_value" t-out="money(d.kpis.receivable)"/>
+                    <span t-if="d.kpis.overdue_bills" class="o_cm_kpi_note">
+                        <t t-out="d.kpis.overdue_bills"/> overdue · <t t-out="money(d.kpis.overdue_amount)"/>
+                    </span>
+                </button>
+            </section>
+
+            <div class="o_cm_grid">
+                <section class="o_cm_projects" aria-label="Projects">
+                    <h2>Projects</h2>
+                    <p t-if="!d.projects.length" class="o_cm_empty">No construction projects yet. Create a project and import its BOQ.</p>
+                    <article t-foreach="d.projects" t-as="p" t-key="p.id" class="o_cm_card">
+                        <div class="o_cm_card_head">
+                            <h3 t-out="p.name"/>
+                            <span t-if="p.high_findings" class="o_cm_chip danger">
+                                <i class="fa fa-exclamation-triangle" aria-hidden="true"/> <t t-out="p.high_findings"/> high risk
+                            </span>
+                        </div>
+                        <div class="o_cm_progress" role="progressbar" t-att-aria-valuenow="p.progress"
+                             aria-valuemin="0" aria-valuemax="100" t-att-aria-label="'Progress ' + p.progress + '%'">
+                            <div class="o_cm_progress_bar" t-att-style="barWidth(p.progress)"/>
+                        </div>
+                        <p class="o_cm_progress_text">
+                            <strong><t t-out="p.progress"/>% done</strong> · <t t-out="money(p.done_value)"/> of <t t-out="money(p.boq_value)"/>
+                        </p>
+                        <div class="o_cm_week" role="group" aria-label="Daily logs, last 7 days">
+                            <button t-foreach="p.days" t-as="day" t-key="day.date" t-attf-class="o_cm_day {{ day.state }}"
+                                    t-att-title="day.bs + ' BS (' + day.date + '): ' + dayState[day.state].label"
+                                    t-att-aria-label="day.weekday + ' ' + day.bs + ' BS: ' + dayState[day.state].label"
+                                    t-on-click="() => this.openDay(p, day)">
+                                <span t-out="day.weekday"/>
+                                <i t-attf-class="fa {{ dayState[day.state].icon }}" aria-hidden="true"/>
+                            </button>
+                        </div>
+                        <div class="o_cm_card_foot">
+                            <button class="btn btn-link" t-on-click="() => this.openProjectLogs(p)">Daily logs</button>
+                            <button class="btn btn-link" t-on-click="() => this.openProjectBoq(p)">BOQ (<t t-out="p.items"/>)</button>
+                            <button class="btn btn-link" t-on-click="() => this.openProjectFindings(p)">Findings (<t t-out="p.open_findings"/>)</button>
+                        </div>
+                    </article>
+                </section>
+
+                <aside class="o_cm_attention" aria-label="Needs attention">
+                    <h2>Needs attention</h2>
+                    <p t-if="!d.attention.length" class="o_cm_empty"><i class="fa fa-check-circle me-1" aria-hidden="true"/>All clear.</p>
+                    <ul>
+                        <li t-foreach="d.attention" t-as="a" t-key="a.kind + '-' + a.res_id">
+                            <button t-attf-class="o_cm_alert {{ a.risk }}" t-on-click="() => this.openAttention(a)">
+                                <i t-attf-class="fa {{ alertIcon[a.kind] }}" aria-hidden="true"/>
+                                <span>
+                                    <span class="o_cm_alert_title" t-out="a.title"/>
+                                    <span class="o_cm_alert_meta" t-out="a.meta"/>
+                                </span>
+                            </button>
+                        </li>
+                    </ul>
+                </aside>
+            </div>
+
+            <section t-if="d.receivables.length" class="o_cm_receivables" aria-label="Receivables by client">
+                <h2>Receivables by client</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th scope="col">Client</th>
+                                <th t-foreach="ageing" t-as="a" t-key="a.key" scope="col" class="text-end" t-out="a.label"/>
+                                <th scope="col" class="text-end">Total unpaid</th>
+                                <th scope="col" class="text-end">Retention held</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="d.receivables" t-as="r" t-key="r.partner_id || 0">
+                                <th scope="row">
+                                    <button class="btn btn-link" t-on-click="() => this.openBills(r)" t-out="r.name"/>
+                                    <span t-if="r.overdue" class="o_cm_chip danger ms-2">
+                                        <i class="fa fa-exclamation-triangle" aria-hidden="true"/> <t t-out="money(r.overdue)"/> overdue
+                                    </span>
+                                </th>
+                                <td t-foreach="ageing" t-as="a" t-key="a.key"
+                                    t-attf-class="text-end {{ a.key === '90+' &amp;&amp; r.buckets[a.key] ? 'o_cm_late' : '' }}"
+                                    t-out="r.buckets[a.key] ? money(r.buckets[a.key]) : '–'"/>
+                                <td class="text-end fw-bold" t-out="money(r.total)"/>
+                                <td class="text-end" t-out="r.retention ? money(r.retention) : '–'"/>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="o_cm_sub">Age counts days since each bill was submitted. Retention held is all retention withheld on submitted bills.</p>
+            </section>
+        </div>
+    </t>
+</templates>

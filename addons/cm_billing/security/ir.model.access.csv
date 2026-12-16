@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cm_measurement_engineer,cm.measurement engineer,model_cm_measurement,cm_base.group_site_engineer,1,0,0,0
+access_cm_measurement_qs,cm.measurement qs,model_cm_measurement,cm_base.group_qs,1,1,1,1
+access_cm_bill_qs,cm.bill qs,model_cm_bill,cm_base.group_qs,1,1,1,1
+access_cm_bill_line_qs,cm.bill.line qs,model_cm_bill_line,cm_base.group_qs,1,0,0,0

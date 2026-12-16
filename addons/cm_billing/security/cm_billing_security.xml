@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Same visibility as the rest of the app: company + Odoo project privacy; PM sees all projects of its companies. -->
+    <record id="cm_measurement_rule" model="ir.rule">
+        <field name="name">Measurement: visible projects</field>
+        <field name="model_id" ref="model_cm_measurement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False]), '|',
+            ('project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_site_engineer'))]"/>
+    </record>
+    <record id="cm_measurement_pm_rule" model="ir.rule">
+        <field name="name">Measurement: PM all projects</field>
+        <field name="model_id" ref="model_cm_measurement"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+
+    <record id="cm_bill_rule" model="ir.rule">
+        <field name="name">Bill: visible projects</field>
+        <field name="model_id" ref="model_cm_bill"/>
+        <field name="domain_force">[('company_id', 'in', company_ids), '|',
+            ('project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_qs'))]"/>
+    </record>
+    <record id="cm_bill_pm_rule" model="ir.rule">
+        <field name="name">Bill: PM all projects</field>
+        <field name="model_id" ref="model_cm_bill"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+
+    <record id="cm_bill_line_rule" model="ir.rule">
+        <field name="name">Bill line: visible projects</field>
+        <field name="model_id" ref="model_cm_bill_line"/>
+        <field name="domain_force">[('bill_id.company_id', 'in', company_ids), '|',
+            ('bill_id.project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('bill_id.project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_qs'))]"/>
+    </record>
+    <record id="cm_bill_line_pm_rule" model="ir.rule">
+        <field name="name">Bill line: PM all projects</field>
+        <field name="model_id" ref="model_cm_bill_line"/>
+        <field name="domain_force">[('bill_id.company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+</odoo>

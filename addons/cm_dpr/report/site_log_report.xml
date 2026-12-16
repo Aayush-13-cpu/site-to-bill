@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_site_log" model="ir.actions.report">
+        <field name="name">Daily Progress Report</field>
+        <field name="model">cm.site.log</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cm_dpr.report_site_log</field>
+        <field name="report_file">cm_dpr.report_site_log</field>
+        <field name="print_report_name">'DPR - %s - %s' % (object.project_id.name, object.date)</field>
+        <field name="binding_model_id" ref="model_cm_site_log"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_site_log">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="log">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mb-1">Daily Progress Report</h2>
+                        <div class="row mb-3">
+                            <div class="col-6"><strong>Project:</strong> <span t-field="log.project_id"/></div>
+                            <div class="col-3"><strong>Date:</strong> <span t-field="log.date"/><br/><strong>BS:</strong> <span t-out="log.date_bs"/></div>
+                            <div class="col-3"><strong>Status:</strong> <span t-field="log.state"/></div>
+                        </div>
+
+                        <h5 class="mt-3">Work done</h5>
+                        <table class="table table-sm o_main_table" t-if="log.work_ids">
+                            <thead><tr>
+                                <th>Item No.</th><th>Description</th><th>Location</th>
+                                <th class="text-end">Quantity</th><th>Unit</th><th>Remarks</th>
+                            </tr></thead>
+                            <tbody>
+                                <tr t-foreach="log.work_ids" t-as="w">
+                                    <td><span t-out="w.boq_item_id.code"/></td>
+                                    <td><span t-out="w.boq_item_id.name"/></td>
+                                    <td><span t-out="w.location_id.complete_name"/></td>
+                                    <td class="text-end"><span t-field="w.quantity"/></td>
+                                    <td><span t-out="w.unit"/></td>
+                                    <td><span t-out="w.note"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-else="" class="text-muted">No work recorded.</p>
+
+                        <t t-if="log.labour_ids">
+                            <h5 class="mt-3">Labour (<t t-out="log.labour_total"/> workers)</h5>
+                            <table class="table table-sm">
+                                <thead><tr><th>Trade</th><th>Gang / Mistri</th><th class="text-end">Workers</th><th class="text-end">OT (h)</th><th>Remarks</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="log.labour_ids" t-as="l">
+                                        <td><span t-field="l.trade"/></td><td><span t-out="l.gang"/></td>
+                                        <td class="text-end"><span t-out="l.headcount"/></td><td class="text-end"><span t-field="l.ot_hours"/></td>
+                                        <td><span t-out="l.note"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <t t-if="log.material_ids">
+                            <h5 class="mt-3">Materials used</h5>
+                            <table class="table table-sm">
+                                <thead><tr><th>Material</th><th class="text-end">Quantity</th><th>Unit</th><th>Remarks</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="log.material_ids" t-as="m">
+                                        <td><span t-out="m.product_id.display_name"/></td>
+                                        <td class="text-end"><span t-field="m.quantity"/></td>
+                                        <td><span t-out="m.uom_id.name"/></td><td><span t-out="m.note"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <t t-if="log.equipment_ids">
+                            <h5 class="mt-3">Equipment</h5>
+                            <table class="table table-sm">
+                                <thead><tr><th>Equipment</th><th class="text-end">Worked (h)</th><th class="text-end">Idle (h)</th><th class="text-end">Fuel (L)</th><th>Remarks</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="log.equipment_ids" t-as="e">
+                                        <td><span t-out="e.equipment_id.name"/></td>
+                                        <td class="text-end"><span t-field="e.hours_worked"/></td>
+                                        <td class="text-end"><span t-field="e.idle_hours"/></td>
+                                        <td class="text-end"><span t-field="e.fuel_litres"/></td>
+                                        <td><span t-out="e.note"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <t t-if="log.delay_ids">
+                            <h5 class="mt-3">Delays (<t t-out="log.delay_hours"/> h)</h5>
+                            <table class="table table-sm">
+                                <thead><tr><th>Cause</th><th>Location</th><th class="text-end">Hours</th><th>Note</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="log.delay_ids" t-as="d">
+                                        <td><span t-field="d.cause"/></td><td><span t-out="d.location_id.complete_name"/></td>
+                                        <td class="text-end"><span t-field="d.hours"/></td><td><span t-out="d.note"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <t t-set="images" t-value="log.photo_ids.filtered(lambda p: (p.mimetype or '').startswith('image/'))"/>
+                        <div t-if="images" style="page-break-inside: avoid;">
+                            <h5 class="mt-3">Photos</h5>
+                            <div class="row">
+                                <div class="col-4 mb-2" t-foreach="images" t-as="p">
+                                    <img t-att-src="image_data_uri(p.datas)" style="max-width: 100%; max-height: 200px;"/>
+                                    <div class="small text-muted" t-out="p.name"/>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p t-if="log.remarks" class="mt-3"><strong>Remarks:</strong> <span t-field="log.remarks"/></p>
+
+                        <table class="table table-sm table-bordered mt-3 mb-0" style="page-break-inside: avoid;">
+                            <tr class="text-center">
+                                <th style="width: 33%;">Prepared by</th><th style="width: 33%;">Checked by</th><th>Approved by</th>
+                            </tr>
+                            <tr class="text-center" style="height: 48px;">
+                                <td class="align-bottom"><span t-out="log.prepared_by_id.name"/></td>
+                                <td class="align-bottom"><span t-out="log.checked_by_id.name"/></td>
+                                <td class="align-bottom"><span t-out="log.approved_by_id.name"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

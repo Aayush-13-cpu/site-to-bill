@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_boq_item_view_list_dpr" model="ir.ui.view">
+        <field name="name">cm.boq.item.list.dpr</field>
+        <field name="model">cm.boq.item</field>
+        <field name="inherit_id" ref="cm_boq.cm_boq_item_view_list"/>
+        <field name="arch" type="xml">
+            <field name="amount" position="after">
+                <field name="done_quantity"/>
+                <field name="progress" widget="progressbar"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="cm_boq_item_view_form_dpr" model="ir.ui.view">
+        <field name="name">cm.boq.item.form.dpr</field>
+        <field name="model">cm.boq.item</field>
+        <field name="inherit_id" ref="cm_boq.cm_boq_item_view_form"/>
+        <field name="arch" type="xml">
+            <field name="is_extra" position="after">
+                <field name="photo_required"/>
+                <field name="done_quantity"/>
+                <field name="progress" widget="progressbar"/>
+            </field>
+        </field>
+    </record>
+</odoo>

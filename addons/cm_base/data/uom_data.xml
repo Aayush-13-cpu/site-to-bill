@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Odoo 19 already has m, ft (rft), m², ft² (sq ft), m³, ft³ (cft), kg, Ton, Units (nos).
+         Only the Nepal site units it lacks are added here. -->
+    <record id="uom_bag" model="uom.uom">
+        <field name="name">Bag (50 kg)</field>
+        <field name="relative_factor">50</field>
+        <field name="relative_uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+
+    <record id="uom_quintal" model="uom.uom">
+        <field name="name">Quintal</field>
+        <field name="relative_factor">100</field>
+        <field name="relative_uom_id" ref="uom.product_uom_kgm"/>
+    </record>
+
+    <record id="uom_lump_sum" model="uom.uom">
+        <field name="name">LS (Lump Sum)</field>
+        <field name="relative_factor">1</field>
+    </record>
+</odoo>

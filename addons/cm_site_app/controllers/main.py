@@ -1,0 +1,22 @@
+from odoo import http
+from odoo.http import request
+
+# Contract: docs/api/sync.md. Logic lives in cm.site.log._cm_sync_* and runs as the logged-in user.
+
+
+class SiteApp(http.Controller):
+    @http.route("/site", type="http", auth="public", sitemap=False)
+    def site(self, **kwargs):
+        return request.redirect("/cm_site_app/static/app/index.html")
+
+    @http.route("/cm/api/v1/masters", type="jsonrpc", auth="user")
+    def masters(self):
+        return request.env["cm.site.log"]._cm_sync_masters()
+
+    @http.route("/cm/api/v1/logs/push", type="jsonrpc", auth="user")
+    def push_log(self, log):
+        return request.env["cm.site.log"]._cm_sync_push(log)
+
+    @http.route("/cm/api/v1/photos/push", type="jsonrpc", auth="user")
+    def push_photo(self, log_id, uuid, name, mimetype, data):
+        return request.env["cm.site.log"]._cm_sync_photo(log_id, uuid, name, mimetype, data)

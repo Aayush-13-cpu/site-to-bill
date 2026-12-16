@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cm_boq_item_munshi,cm.boq.item munshi,model_cm_boq_item,cm_base.group_munshi,1,0,0,0
+access_cm_boq_item_qs,cm.boq.item qs,model_cm_boq_item,cm_base.group_qs,1,1,1,0
+access_cm_boq_item_pm,cm.boq.item project manager,model_cm_boq_item,cm_base.group_pm,1,1,1,1

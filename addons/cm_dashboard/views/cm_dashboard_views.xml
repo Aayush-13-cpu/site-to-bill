@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_dashboard_action" model="ir.actions.client">
+        <field name="name">Construction Overview</field>
+        <field name="tag">cm_dashboard.overview</field>
+    </record>
+
+    <!-- Sequence 1: the Construction app opens on the overview. -->
+    <menuitem id="menu_cm_overview" name="Overview" parent="cm_base.menu_cm_root"
+              action="cm_dashboard_action" sequence="1"/>
+</odoo>

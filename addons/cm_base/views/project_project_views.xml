@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_project_view_form_cm" model="ir.ui.view">
+        <field name="name">project.project.form.cm</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook/page[@name='description']" position="after">
+                <page name="cm_locations" string="Site Locations" groups="cm_base.group_munshi">
+                    <field name="cm_location_ids" context="{'default_project_id': id}">
+                        <list editable="bottom">
+                            <field name="complete_name" string="Location" readonly="1"/>
+                            <field name="name"/>
+                            <field name="parent_id" domain="[('project_id', '=', parent.id)]" options="{'no_create': True}"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

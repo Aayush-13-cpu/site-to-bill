@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cm_location_munshi,cm.location munshi,model_cm_location,group_munshi,1,0,0,0
+access_cm_location_engineer,cm.location site engineer,model_cm_location,group_site_engineer,1,1,1,0
+access_cm_location_pm,cm.location project manager,model_cm_location,group_pm,1,1,1,1

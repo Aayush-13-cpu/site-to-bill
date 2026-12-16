@@ -1,0 +1,291 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Findings -->
+    <record id="cm_audit_finding_view_list" model="ir.ui.view">
+        <field name="name">cm.audit.finding.list</field>
+        <field name="model">cm.audit.finding</field>
+        <field name="arch" type="xml">
+            <list string="Audit Findings" create="0" decoration-muted="state == 'closed'">
+                <field name="risk" widget="badge" decoration-danger="risk == 'high'" decoration-warning="risk == 'medium'"
+                       decoration-info="risk == 'low'"/>
+                <field name="name"/>
+                <field name="check_code" optional="show"/>
+                <field name="project_id" optional="show"/>
+                <field name="responsible_id" widget="many2one_avatar_user"/>
+                <field name="due_date" decoration-danger="is_overdue"/>
+                <field name="due_date_bs" optional="show"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="amount" sum="Total" optional="show"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" widget="badge" decoration-success="state == 'closed'" decoration-info="state == 'resolved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_audit_finding_view_form" model="ir.ui.view">
+        <field name="name">cm.audit.finding.form</field>
+        <field name="model">cm.audit.finding</field>
+        <field name="arch" type="xml">
+            <form string="Audit Finding">
+                <header>
+                    <button name="action_resolve" type="object" string="Mark resolved" class="btn-primary" invisible="state != 'open'"/>
+                    <button name="action_close" type="object" string="Sign off &amp; close" class="btn-primary"
+                            invisible="state != 'resolved'" groups="cm_audit.group_auditor"/>
+                    <button name="action_reopen" type="object" string="Reopen" invisible="state == 'open'"
+                            groups="cm_audit.group_auditor"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_evidence" type="object" class="oe_stat_button" icon="fa-search"
+                                string="Evidence" invisible="not res_id"/>
+                    </div>
+                    <widget name="web_ribbon" title="Overdue" bg_color="text-bg-danger" invisible="not is_overdue"/>
+                    <div class="oe_title"><h1><field name="name" readonly="check_code != 'manual' or state == 'closed'"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="risk" readonly="state == 'closed'"/>
+                            <field name="check_code" readonly="id"/>
+                            <field name="project_id" readonly="check_code != 'manual' or state == 'closed'"/>
+                            <field name="evidence_name" invisible="not evidence_name"/>
+                            <field name="detail_date" invisible="not detail_date"/>
+                            <field name="detail_date_bs" invisible="not detail_date"/>
+                            <field name="quantity" invisible="not quantity"/>
+                            <field name="amount" invisible="not amount"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="res_id" invisible="1"/>
+                            <field name="is_overdue" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="responsible_id" widget="many2one_avatar_user" readonly="state == 'closed'"/>
+                            <field name="due_date" readonly="state == 'closed'"/>
+                            <field name="due_date_bs" invisible="not due_date"/>
+                            <field name="resolved_on" invisible="not resolved_on"/>
+                            <field name="closed_by_id" invisible="not closed_by_id"/>
+                            <field name="closed_on" invisible="not closed_on"/>
+                            <field name="run_ids" widget="many2many_tags" invisible="not run_ids"/>
+                        </group>
+                    </group>
+                    <field name="detail" invisible="not detail" class="text-muted"/>
+                    <separator string="Corrective action"/>
+                    <field name="corrective_action" readonly="state == 'closed'"
+                           placeholder="What was done to correct it, with references (variation no., revised MB page, ...)"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_audit_finding_view_search" model="ir.ui.view">
+        <field name="name">cm.audit.finding.search</field>
+        <field name="model">cm.audit.finding</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="responsible_id"/>
+                <filter name="not_closed" string="Not closed" domain="[('state', '!=', 'closed')]"/>
+                <filter name="overdue" string="Overdue" domain="[('is_overdue', '=', True)]"/>
+                <filter name="mine" string="Assigned to me" domain="[('responsible_id', '=', uid)]"/>
+                <separator/>
+                <filter name="high" string="High risk" domain="[('risk', '=', 'high')]"/>
+                <group>
+                    <filter name="group_risk" string="Risk" context="{'group_by': 'risk'}"/>
+                    <filter name="group_check" string="Check" context="{'group_by': 'check_code'}"/>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_audit_finding_action" model="ir.actions.act_window">
+        <field name="name">Audit Findings</field>
+        <field name="res_model">cm.audit.finding</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_not_closed': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No open findings</p>
+            <p>Run an audit to check the project data, or wait for findings assigned to you.</p>
+        </field>
+    </record>
+
+    <!-- Runs -->
+    <record id="cm_audit_run_view_list" model="ir.ui.view">
+        <field name="name">cm.audit.run.list</field>
+        <field name="model">cm.audit.run</field>
+        <field name="arch" type="xml">
+            <list string="Audit Runs">
+                <field name="name"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="run_by_id" widget="many2one_avatar_user"/>
+                <field name="count_high" string="High"/>
+                <field name="count_medium" string="Medium"/>
+                <field name="count_low" string="Low"/>
+                <field name="trail_ok" widget="boolean"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_audit_run_view_form" model="ir.ui.view">
+        <field name="name">cm.audit.run.form</field>
+        <field name="model">cm.audit.run</field>
+        <field name="arch" type="xml">
+            <form string="Audit Run">
+                <header>
+                    <button name="action_run" type="object" string="Run audit" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="%(action_report_audit_run)d" type="action" string="Print report" invisible="state != 'done'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="date_from" readonly="state == 'done'"/>
+                            <field name="date_to" readonly="state == 'done'"/>
+                            <field name="date_from_bs"/>
+                            <field name="date_to_bs"/>
+                            <field name="project_ids" widget="many2many_tags" readonly="state == 'done'"
+                                   placeholder="All projects with site data"/>
+                        </group>
+                        <group invisible="state != 'done'">
+                            <field name="run_by_id"/>
+                            <field name="run_on"/>
+                            <field name="trail_ok"/>
+                            <field name="trail_checked"/>
+                            <field name="trail_last_hash"/>
+                        </group>
+                    </group>
+                    <group invisible="state != 'done'" col="3">
+                        <field name="count_high"/>
+                        <field name="count_medium"/>
+                        <field name="count_low"/>
+                    </group>
+                    <field name="line_ids" invisible="state != 'done'">
+                        <list>
+                            <field name="risk" widget="badge" decoration-danger="risk == 'high'"
+                                   decoration-warning="risk == 'medium'" decoration-info="risk == 'low'"/>
+                            <field name="check_code"/>
+                            <field name="name"/>
+                            <field name="quantity"/>
+                            <field name="amount"/>
+                            <field name="currency_id" column_invisible="1"/>
+                            <field name="finding_id"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_audit_run_action" model="ir.actions.act_window">
+        <field name="name">Audit Runs</field>
+        <field name="res_model">cm.audit.run</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Run your first audit</p>
+            <p>Pick a period and projects. Every exception becomes a finding linked to its evidence.</p>
+        </field>
+    </record>
+
+    <!-- Trail (read-only) -->
+    <record id="cm_audit_log_view_list" model="ir.ui.view">
+        <field name="name">cm.audit.log.list</field>
+        <field name="model">cm.audit.log</field>
+        <field name="arch" type="xml">
+            <list string="Audit Trail" create="0" edit="0" delete="0">
+                <field name="sequence" string="#"/>
+                <field name="logged_at"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="operation" widget="badge" decoration-danger="operation == 'unlink'"/>
+                <field name="model"/>
+                <field name="record_name"/>
+                <field name="changes"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_audit_log_view_form" model="ir.ui.view">
+        <field name="name">cm.audit.log.form</field>
+        <field name="model">cm.audit.log</field>
+        <field name="arch" type="xml">
+            <form string="Audit Trail Entry" create="0" edit="0" delete="0">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="logged_at"/>
+                            <field name="user_id"/>
+                            <field name="operation"/>
+                        </group>
+                        <group>
+                            <field name="model"/>
+                            <field name="res_id"/>
+                            <field name="record_name"/>
+                        </group>
+                    </group>
+                    <separator string="Changes (old → new)"/>
+                    <field name="changes"/>
+                    <group>
+                        <field name="prev_hash"/>
+                        <field name="hash"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_audit_log_view_search" model="ir.ui.view">
+        <field name="name">cm.audit.log.search</field>
+        <field name="model">cm.audit.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="record_name"/>
+                <field name="model"/>
+                <field name="user_id"/>
+                <filter name="deleted" string="Deletions" domain="[('operation', '=', 'unlink')]"/>
+                <group>
+                    <filter name="group_model" string="Model" context="{'group_by': 'model'}"/>
+                    <filter name="group_user" string="User" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_audit_log_action" model="ir.actions.act_window">
+        <field name="name">Audit Trail</field>
+        <field name="res_model">cm.audit.log</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="cm_audit_verify_action" model="ir.actions.server">
+        <field name="name">Verify audit trail</field>
+        <field name="model_id" ref="model_cm_audit_log"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_verify_integrity()</field>
+    </record>
+
+    <!-- Equipment: fuel limit used by the audit -->
+    <record id="maintenance_equipment_view_form_cm_audit" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.cm.audit</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <field name="category_id" position="after">
+                <field name="cm_max_fuel_per_hour"/>
+            </field>
+        </field>
+    </record>
+
+    <menuitem id="menu_cm_audit" name="Audit" parent="cm_base.menu_cm_root" sequence="40"/>
+    <menuitem id="menu_cm_audit_findings" name="Findings" parent="menu_cm_audit" action="cm_audit_finding_action" sequence="10"/>
+    <menuitem id="menu_cm_audit_runs" name="Audit Runs" parent="menu_cm_audit" action="cm_audit_run_action"
+              sequence="20" groups="group_auditor"/>
+    <menuitem id="menu_cm_audit_trail" name="Audit Trail" parent="menu_cm_audit" action="cm_audit_log_action"
+              sequence="30" groups="group_auditor"/>
+    <menuitem id="menu_cm_audit_verify" name="Verify Integrity" parent="menu_cm_audit" action="cm_audit_verify_action"
+              sequence="40" groups="group_auditor"/>
+</odoo>

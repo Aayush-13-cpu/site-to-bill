@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_site_log_view_list" model="ir.ui.view">
+        <field name="name">cm.site.log.list</field>
+        <field name="model">cm.site.log</field>
+        <field name="arch" type="xml">
+            <list string="Daily Site Logs" decoration-muted="state == 'draft'">
+                <field name="date"/>
+                <field name="date_bs"/>
+                <field name="project_id"/>
+                <field name="prepared_by_id" widget="many2one_avatar_user"/>
+                <field name="labour_total" sum="Workers"/>
+                <field name="delay_hours" sum="Delay hours"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'submitted'" decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_site_log_view_form" model="ir.ui.view">
+        <field name="name">cm.site.log.form</field>
+        <field name="model">cm.site.log</field>
+        <field name="arch" type="xml">
+            <form string="Daily Site Log">
+                <header>
+                    <button name="action_submit" type="object" string="Submit" class="btn-primary"
+                            invisible="state != 'draft'" groups="cm_base.group_site_engineer"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            invisible="state != 'submitted'" groups="cm_base.group_qs"/>
+                    <button name="action_reset_draft" type="object" string="Send back"
+                            invisible="state != 'submitted'" groups="cm_base.group_site_engineer"/>
+                    <button name="action_reset_draft" type="object" string="Reopen"
+                            invisible="state != 'approved'" groups="cm_base.group_pm"
+                            confirm="Reopen this approved log for editing? This is recorded in the history."/>
+                    <button name="%(action_report_site_log)d" type="action" string="Print DPR" invisible="not id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Approved" bg_color="text-bg-success" invisible="state != 'approved'"/>
+                    <div class="oe_title">
+                        <label for="date"/>
+                        <h1><field name="date" readonly="state != 'draft'"/></h1>
+                        <div class="text-muted fs-5"><field name="date_bs"/> BS</div>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="id" options="{'no_create': True}"/>
+                            <field name="prepared_by_id" widget="many2one_avatar_user" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="checked_by_id" widget="many2one_avatar_user" invisible="not checked_by_id"/>
+                            <field name="approved_by_id" widget="many2one_avatar_user" invisible="not approved_by_id"/>
+                            <field name="labour_total"/>
+                            <field name="delay_hours"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page name="work" string="Work Done">
+                            <field name="work_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="boq_item_id" domain="[('project_id', '=', parent.project_id)]" options="{'no_create': True}"/>
+                                    <field name="location_id" domain="[('project_id', '=', parent.project_id)]" options="{'no_create': True}"/>
+                                    <field name="quantity"/>
+                                    <field name="unit"/>
+                                    <field name="note" string="Remarks"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="labour" string="Labour">
+                            <field name="labour_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="trade"/>
+                                    <field name="gang"/>
+                                    <field name="headcount" sum="Workers"/>
+                                    <field name="ot_hours" sum="OT"/>
+                                    <field name="note" string="Remarks"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="materials" string="Materials">
+                            <field name="material_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="quantity"/>
+                                    <field name="uom_id" options="{'no_create': True}"/>
+                                    <field name="note" string="Remarks"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="equipment" string="Equipment">
+                            <field name="equipment_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="equipment_id"/>
+                                    <field name="hours_worked" sum="Worked"/>
+                                    <field name="idle_hours" sum="Idle"/>
+                                    <field name="fuel_litres" sum="Fuel"/>
+                                    <field name="note" string="Remarks"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="delays" string="Delays">
+                            <field name="delay_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="cause"/>
+                                    <field name="hours" sum="Hours"/>
+                                    <field name="location_id" domain="[('project_id', '=', parent.project_id)]" options="{'no_create': True}"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page name="photos" string="Photos">
+                            <field name="photo_ids" widget="many2many_binary" readonly="state != 'draft'"/>
+                        </page>
+                        <page name="remarks" string="Remarks">
+                            <field name="remarks" readonly="state != 'draft'" placeholder="Site instructions, visitors, anything else worth recording"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_site_log_view_calendar" model="ir.ui.view">
+        <field name="name">cm.site.log.calendar</field>
+        <field name="model">cm.site.log</field>
+        <field name="arch" type="xml">
+            <calendar string="Daily Site Logs" date_start="date" mode="month" color="project_id" quick_create="0">
+                <field name="project_id" filters="1"/>
+                <field name="state"/>
+                <field name="labour_total"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="cm_site_log_view_search" model="ir.ui.view">
+        <field name="name">cm.site.log.search</field>
+        <field name="model">cm.site.log</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="project_id"/>
+                <field name="prepared_by_id"/>
+                <filter name="today" string="Today" domain="[('date', '=', context_today().strftime('%Y-%m-%d'))]"/>
+                <filter name="mine" string="Prepared by me" domain="[('prepared_by_id', '=', uid)]"/>
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="to_approve" string="Waiting for approval" domain="[('state', '=', 'submitted')]"/>
+                <filter name="approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_site_log_action" model="ir.actions.act_window">
+        <field name="name">Daily Site Logs</field>
+        <field name="res_model">cm.site.log</field>
+        <field name="view_mode">list,form,calendar</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Record today's site work</p>
+            <p>Work done against the BOQ, labour, materials, equipment, delays and photos.
+               Submit it, get it approved, print the DPR.</p>
+        </field>
+    </record>
+</odoo>

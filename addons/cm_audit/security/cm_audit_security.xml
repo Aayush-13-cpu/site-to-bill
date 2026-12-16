@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Auditing is a role of its own (a QS or engineer can also be an auditor), so it has its own privilege. -->
+    <record id="privilege_construction_audit" model="res.groups.privilege">
+        <field name="name">Construction Audit</field>
+        <field name="sequence">5</field>
+        <field name="category_id" ref="base.module_category_services"/>
+    </record>
+
+    <record id="group_auditor" model="res.groups">
+        <field name="name">Auditor</field>
+        <field name="comment">Runs audits, reads the audit trail, assigns and signs off findings.</field>
+        <field name="privilege_id" ref="privilege_construction_audit"/>
+        <field name="implied_ids" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+
+    <record id="cm_base.group_pm" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_auditor'))]"/>
+    </record>
+
+    <!-- Findings: auditors see their companies' findings; anyone else only the ones assigned to them. -->
+    <record id="cm_audit_finding_responsible_rule" model="ir.rule">
+        <field name="name">Audit Finding: assigned to me</field>
+        <field name="model_id" ref="model_cm_audit_finding"/>
+        <field name="domain_force">[('responsible_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+    <record id="cm_audit_finding_auditor_rule" model="ir.rule">
+        <field name="name">Audit Finding: auditor, own companies</field>
+        <field name="model_id" ref="model_cm_audit_finding"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_auditor'))]"/>
+    </record>
+    <record id="cm_audit_run_rule" model="ir.rule">
+        <field name="name">Audit Run: own companies</field>
+        <field name="model_id" ref="model_cm_audit_run"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>

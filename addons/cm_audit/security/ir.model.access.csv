@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cm_audit_log_auditor,cm.audit.log auditor,model_cm_audit_log,group_auditor,1,0,0,0
+access_cm_audit_run_auditor,cm.audit.run auditor,model_cm_audit_run,group_auditor,1,1,1,1
+access_cm_audit_run_line_auditor,cm.audit.run.line auditor,model_cm_audit_run_line,group_auditor,1,0,0,0
+access_cm_audit_finding_munshi,cm.audit.finding responsible,model_cm_audit_finding,cm_base.group_munshi,1,1,0,0
+access_cm_audit_finding_auditor,cm.audit.finding auditor,model_cm_audit_finding,group_auditor,1,1,1,0

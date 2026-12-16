@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- PM maintains the material and equipment lists the site picks from. -->
+    <record id="cm_base.group_pm" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('product.group_product_manager')), (4, ref('maintenance.group_equipment_manager'))]"/>
+    </record>
+
+    <!-- Visibility = same company + Odoo's project privacy; PM sees every project in its companies. -->
+    <record id="cm_site_log_rule" model="ir.rule">
+        <field name="name">Site Log: visible projects</field>
+        <field name="model_id" ref="model_cm_site_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False]), '|',
+            ('project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+    <record id="cm_site_log_pm_rule" model="ir.rule">
+        <field name="name">Site Log: PM all projects</field>
+        <field name="model_id" ref="model_cm_site_log"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+
+    <record id="cm_site_log_work_rule" model="ir.rule">
+        <field name="name">Site Log Work: visible projects</field>
+        <field name="model_id" ref="model_cm_site_log_work"/>
+        <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False]), '|',
+            ('log_id.project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('log_id.project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+    <record id="cm_site_log_work_pm_rule" model="ir.rule">
+        <field name="name">Site Log Work: PM all projects</field>
+        <field name="model_id" ref="model_cm_site_log_work"/>
+        <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+
+    <record id="cm_site_log_labour_rule" model="ir.rule">
+        <field name="name">Site Log Labour: visible projects</field>
+        <field name="model_id" ref="model_cm_site_log_labour"/>
+        <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False]), '|',
+            ('log_id.project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('log_id.project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+    <record id="cm_site_log_labour_pm_rule" model="ir.rule">
+        <field name="name">Site Log Labour: PM all projects</field>
+        <field name="model_id" ref="model_cm_site_log_labour"/>
+        <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+
+    <record id="cm_site_log_material_rule" model="ir.rule">
+        <field name="name">Site Log Material: visible projects</field>
+        <field name="model_id" ref="model_cm_site_log_material"/>
+        <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False]), '|',
+            ('log_id.project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('log_id.project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+    <record id="cm_site_log_material_pm_rule" model="ir.rule">
+        <field name="name">Site Log Material: PM all projects</field>
+        <field name="model_id" ref="model_cm_site_log_material"/>
+        <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+
+    <record id="cm_site_log_equipment_rule" model="ir.rule">
+        <field name="name">Site Log Equipment: visible projects</field>
+        <field name="model_id" ref="model_cm_site_log_equipment"/>
+        <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False]), '|',
+            ('log_id.project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('log_id.project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+    <record id="cm_site_log_equipment_pm_rule" model="ir.rule">
+        <field name="name">Site Log Equipment: PM all projects</field>
+        <field name="model_id" ref="model_cm_site_log_equipment"/>
+        <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+
+    <record id="cm_site_log_delay_rule" model="ir.rule">
+        <field name="name">Site Log Delay: visible projects</field>
+        <field name="model_id" ref="model_cm_site_log_delay"/>
+        <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False]), '|',
+            ('log_id.project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('log_id.project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+    <record id="cm_site_log_delay_pm_rule" model="ir.rule">
+        <field name="name">Site Log Delay: PM all projects</field>
+        <field name="model_id" ref="model_cm_site_log_delay"/>
+        <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+</odoo>

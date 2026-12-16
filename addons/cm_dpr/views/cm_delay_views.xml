@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- EOT evidence pack -->
+    <record id="cm_eot_pack_wizard_view_form" model="ir.ui.view">
+        <field name="name">cm.eot.pack.wizard.form</field>
+        <field name="model">cm.eot.pack.wizard</field>
+        <field name="arch" type="xml">
+            <form string="EOT Evidence Pack">
+                <p class="text-muted">Collects the delays on approved daily logs, grouped by cause, with that day's
+                    photos. Attach the PDF to an extension-of-time claim.</p>
+                <group>
+                    <group>
+                        <field name="project_id" options="{'no_create': True}"/>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="hours_per_day"/>
+                        <field name="include_contractor"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_print" type="object" string="Print evidence pack" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_eot_pack_wizard_action" model="ir.actions.act_window">
+        <field name="name">EOT Evidence Pack</field>
+        <field name="res_model">cm.eot.pack.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <!-- Delay register: read-only, delays are entered on the daily log -->
+    <record id="cm_site_log_delay_view_list" model="ir.ui.view">
+        <field name="name">cm.site.log.delay.list</field>
+        <field name="model">cm.site.log.delay</field>
+        <field name="arch" type="xml">
+            <list string="Delay Register" create="0" edit="0" delete="0" default_order="date desc">
+                <header>
+                    <button name="%(cm_eot_pack_wizard_action)d" type="action" string="EOT evidence pack" display="always"/>
+                </header>
+                <field name="date"/>
+                <field name="date_bs" optional="show"/>
+                <field name="project_id"/>
+                <field name="location_id" optional="show"/>
+                <field name="cause"/>
+                <field name="hours" sum="Total"/>
+                <field name="note"/>
+                <field name="log_state" widget="badge" decoration-success="log_state == 'approved'"
+                       decoration-info="log_state == 'submitted'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_site_log_delay_view_pivot" model="ir.ui.view">
+        <field name="name">cm.site.log.delay.pivot</field>
+        <field name="model">cm.site.log.delay</field>
+        <field name="arch" type="xml">
+            <pivot string="Delay hours">
+                <field name="cause" type="row"/>
+                <field name="date" interval="month" type="col"/>
+                <field name="hours" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="cm_site_log_delay_view_search" model="ir.ui.view">
+        <field name="name">cm.site.log.delay.search</field>
+        <field name="model">cm.site.log.delay</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="project_id"/>
+                <field name="note"/>
+                <filter name="approved" string="Approved logs" domain="[('log_id.state', '=', 'approved')]"/>
+                <filter name="claimable" string="Not contractor-side"
+                        domain="[('cause', 'not in', ('material', 'equipment', 'labour'))]"/>
+                <separator/>
+                <filter name="date" string="Date" date="date"/>
+                <group>
+                    <filter name="group_cause" string="Cause" context="{'group_by': 'cause'}"/>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_site_log_delay_action" model="ir.actions.act_window">
+        <field name="name">Delay Register</field>
+        <field name="res_model">cm.site.log.delay</field>
+        <field name="view_mode">list,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No delays recorded</p>
+            <p>Delays are entered on the daily site log and collected here.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cm_delays" name="Delays" parent="cm_base.menu_cm_root" sequence="7"
+              groups="cm_base.group_site_engineer"/>
+    <menuitem id="menu_cm_delay_register" name="Delay Register" parent="menu_cm_delays"
+              action="cm_site_log_delay_action" sequence="10"/>
+    <menuitem id="menu_cm_eot_pack" name="EOT Evidence Pack" parent="menu_cm_delays"
+              action="cm_eot_pack_wizard_action" sequence="20"/>
+</odoo>

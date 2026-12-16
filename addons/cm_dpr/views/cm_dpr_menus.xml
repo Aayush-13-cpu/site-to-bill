@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sequence 5: the Construction app opens on the daily logs. -->
+    <menuitem id="menu_cm_site_log" name="Daily Site Logs" parent="cm_base.menu_cm_root"
+              action="cm_site_log_action" sequence="5"/>
+
+    <menuitem id="menu_cm_materials" name="Materials" parent="cm_base.menu_cm_config"
+              action="product.product_template_action_all" sequence="20"/>
+    <menuitem id="menu_cm_equipment" name="Equipment" parent="cm_base.menu_cm_config"
+              action="maintenance.hr_equipment_action" sequence="30"/>
+</odoo>

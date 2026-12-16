@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_project_view_form_cm_boq" model="ir.ui.view">
+        <field name="name">project.project.form.cm.boq</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <!-- search_default + default: opens this project's BOQ, and new/imported rows land in it. -->
+                <button name="%(cm_boq.cm_boq_item_action)d" type="action" class="oe_stat_button"
+                        icon="fa-list-ol" string="BOQ" groups="cm_base.group_munshi"
+                        context="{'search_default_project_id': id, 'default_project_id': id, 'search_default_group_section': 1, 'search_default_group_project': 0}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

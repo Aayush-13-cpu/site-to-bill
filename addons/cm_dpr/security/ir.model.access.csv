@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cm_site_log_munshi,cm.site.log munshi,model_cm_site_log,cm_base.group_munshi,1,1,1,0
+access_cm_site_log_pm,cm.site.log pm,model_cm_site_log,cm_base.group_pm,1,1,1,1
+access_cm_site_log_work_munshi,cm.site.log.work munshi,model_cm_site_log_work,cm_base.group_munshi,1,1,1,1
+access_cm_site_log_labour_munshi,cm.site.log.labour munshi,model_cm_site_log_labour,cm_base.group_munshi,1,1,1,1
+access_cm_site_log_material_munshi,cm.site.log.material munshi,model_cm_site_log_material,cm_base.group_munshi,1,1,1,1
+access_cm_site_log_equipment_munshi,cm.site.log.equipment munshi,model_cm_site_log_equipment,cm_base.group_munshi,1,1,1,1
+access_cm_site_log_delay_munshi,cm.site.log.delay munshi,model_cm_site_log_delay,cm_base.group_munshi,1,1,1,1
+access_cm_eot_pack_wizard_engineer,cm.eot.pack.wizard engineer,model_cm_eot_pack_wizard,cm_base.group_site_engineer,1,1,1,0

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_eot_pack" model="ir.actions.report">
+        <field name="name">EOT Evidence Pack</field>
+        <field name="model">cm.eot.pack.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cm_dpr.report_eot_pack</field>
+        <field name="report_file">cm_dpr.report_eot_pack</field>
+        <field name="print_report_name">'EOT evidence - %s - %s to %s' % (object.project_id.name, object.date_from, object.date_to)</field>
+    </record>
+
+    <template id="report_eot_pack">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="pack">
+                <t t-set="data" t-value="pack._cm_eot_data()"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mb-1">Extension of Time: Delay Evidence</h2>
+                        <div class="row mb-2">
+                            <div class="col-6">
+                                <strong>Project:</strong> <span t-field="pack.project_id"/><br/>
+                                <strong>Client:</strong> <span t-out="pack.project_id.partner_id.display_name or '-'"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Period:</strong> <span t-field="pack.date_from"/> to <span t-field="pack.date_to"/><br/>
+                                <strong>BS:</strong> <span t-out="data['from_bs']"/> to <span t-out="data['to_bs']"/>
+                            </div>
+                        </div>
+                        <p class="small text-muted">
+                            Source: approved daily progress reports only. Contractor-side causes (material, equipment,
+                            labour) are <t t-if="pack.include_contractor">included</t><t t-else="">not included</t>.
+                            Whether an event entitles an extension depends on the contract's extension-of-time clause.
+                        </p>
+
+                        <p t-if="not data['causes']">No matching delays on approved daily logs in this period.</p>
+                        <t t-else="">
+                            <h5 class="mt-3">Summary</h5>
+                            <table class="table table-sm o_main_table">
+                                <thead><tr>
+                                    <th>Cause</th><th class="text-end">Events</th><th class="text-end">Days affected</th>
+                                    <th class="text-end">Hours lost</th><th class="text-end">Equivalent working days</th>
+                                </tr></thead>
+                                <tbody>
+                                    <tr t-foreach="data['causes']" t-as="c">
+                                        <td><span t-out="c['label']"/></td>
+                                        <td class="text-end"><span t-out="len(c['events'])"/></td>
+                                        <td class="text-end"><span t-out="c['days']"/></td>
+                                        <td class="text-end"><span t-out="'%g' % c['hours']"/></td>
+                                        <td class="text-end"><span t-out="'%g' % c['equivalent_days']"/></td>
+                                    </tr>
+                                    <tr class="fw-bold">
+                                        <td>Total</td>
+                                        <td class="text-end"><span t-out="sum(len(c['events']) for c in data['causes'])"/></td>
+                                        <td class="text-end"><span t-out="data['total_days']"/></td>
+                                        <td class="text-end"><span t-out="'%g' % data['total_hours']"/></td>
+                                        <td class="text-end"><span t-out="'%g' % data['total_equivalent_days']"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <p class="small text-muted">
+                                Equivalent working days = hours lost / <span t-out="'%g' % pack.hours_per_day"/> working hours per day.
+                                A day with two causes counts once in the total.
+                            </p>
+
+                            <t t-foreach="data['causes']" t-as="c">
+                                <h5 class="mt-3"><span t-out="c['label']"/></h5>
+                                <table class="table table-sm">
+                                    <thead><tr>
+                                        <th>Date</th><th>Date (BS)</th><th>Location</th>
+                                        <th class="text-end">Hours</th><th>Details</th><th>Approved by</th>
+                                    </tr></thead>
+                                    <tbody>
+                                        <tr t-foreach="c['events']" t-as="e">
+                                            <td><span t-field="e.date"/></td>
+                                            <td><span t-out="e.date_bs"/></td>
+                                            <td><span t-out="e.location_id.complete_name"/></td>
+                                            <td class="text-end"><span t-field="e.hours"/></td>
+                                            <td><span t-out="e.note"/></td>
+                                            <td><span t-out="e.log_id.approved_by_id.name"/></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </t>
+
+                            <t t-if="data['photos']">
+                                <h5 class="mt-3">Photos from the daily logs</h5>
+                                <div t-foreach="data['photos']" t-as="day" style="page-break-inside: avoid;">
+                                    <strong><span t-out="day['date_bs']"/> BS (<span t-out="day['date']"/>)</strong>
+                                    <div class="row">
+                                        <div class="col-4 mb-2" t-foreach="day['attachments']" t-as="p">
+                                            <img t-att-src="image_data_uri(p.datas)" style="max-width: 100%; max-height: 200px;"/>
+                                            <div class="small text-muted" t-out="p.name"/>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+                        </t>
+
+                        <table class="table table-sm table-bordered mt-3 mb-0" style="page-break-inside: avoid;">
+                            <tr class="text-center">
+                                <th style="width: 50%;">Prepared by (contractor)</th><th>Received by (client / consultant)</th>
+                            </tr>
+                            <tr style="height: 64px;"><td/><td/></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

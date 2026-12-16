@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_audit_run" model="ir.actions.report">
+        <field name="name">Audit Report</field>
+        <field name="model">cm.audit.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">cm_audit.report_audit_run</field>
+        <field name="report_file">cm_audit.report_audit_run</field>
+        <field name="print_report_name">'Audit - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_cm_audit_run"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_audit_run">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="run">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="mb-1">Audit Report <span t-out="run.name"/></h2>
+                        <div class="row mb-2">
+                            <div class="col-6"><strong>Period:</strong> <span t-field="run.date_from"/> – <span t-field="run.date_to"/><br/><small>BS <span t-out="run.date_from_bs"/> – <span t-out="run.date_to_bs"/></small></div>
+                            <div class="col-6"><strong>Run by:</strong> <span t-out="run.run_by_id.name"/> on <span t-field="run.run_on"/></div>
+                        </div>
+                        <p><strong>Projects:</strong> <span t-out="', '.join(run.project_ids.mapped('display_name')) or 'All projects with site data'"/></p>
+
+                        <table class="table table-sm table-bordered">
+                            <tr><th>High</th><th>Medium</th><th>Low</th><th>Audit trail</th></tr>
+                            <tr>
+                                <td><span t-out="run.count_high"/></td><td><span t-out="run.count_medium"/></td>
+                                <td><span t-out="run.count_low"/></td>
+                                <td>
+                                    <span t-if="run.trail_ok">Intact – <span t-out="run.trail_checked"/> entries verified</span>
+                                    <strong t-else="">BROKEN – see high-risk finding</strong>
+                                </td>
+                            </tr>
+                        </table>
+                        <p class="small text-muted">Trail fingerprint at run time: <span t-out="run.trail_last_hash"/></p>
+
+                        <table class="table table-sm o_main_table" t-if="run.line_ids">
+                            <thead><tr><th>Risk</th><th>Check</th><th>Finding</th><th>Evidence</th>
+                                <th class="text-end">Qty</th><th class="text-end">Amount</th></tr></thead>
+                            <tbody>
+                                <t t-foreach="run.line_ids" t-as="line">
+                                    <tr>
+                                        <td><span t-field="line.risk"/></td>
+                                        <td><span t-field="line.check_code"/></td>
+                                        <td><span t-out="line.name"/></td>
+                                        <td><span t-out="line.evidence_name"/></td>
+                                        <td class="text-end"><span t-if="line.quantity" t-field="line.quantity"/></td>
+                                        <td class="text-end"><span t-if="line.amount" t-field="line.amount"/></td>
+                                    </tr>
+                                    <tr t-if="line.detail"><td/><td colspan="5" class="small text-muted"><span t-out="line.detail"/></td></tr>
+                                </t>
+                            </tbody>
+                        </table>
+                        <p t-else="">No exceptions found for this period.</p>
+
+                        <table class="table table-sm table-bordered mt-3" style="page-break-inside: avoid;">
+                            <tr class="text-center"><th style="width: 50%;">Auditor</th><th>Management</th></tr>
+                            <tr class="text-center" style="height: 48px;">
+                                <td class="align-bottom"><span t-out="run.run_by_id.name"/></td><td/>
+                            </tr>
+                        </table>
+                        <p class="small text-muted">Internal project audit. It does not replace a statutory audit.</p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

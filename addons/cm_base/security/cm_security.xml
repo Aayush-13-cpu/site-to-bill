@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Roles: who records what on site (see nepal-construction skill). -->
+    <record id="privilege_construction" model="res.groups.privilege">
+        <field name="name">Construction</field>
+        <field name="sequence">4</field>
+        <field name="category_id" ref="base.module_category_services"/>
+    </record>
+
+    <record id="group_munshi" model="res.groups">
+        <field name="name">Munshi / Supervisor</field>
+        <field name="comment">Records attendance, gangs, equipment status and site facts.</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_construction"/>
+        <!-- Not project.group_project_user: that can delete tasks and edit global task stages.
+             (3, ...) also removes the link from databases installed before this change. -->
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (3, ref('project.group_project_user'))]"/>
+    </record>
+
+    <record id="group_storekeeper" model="res.groups">
+        <field name="name">Storekeeper</field>
+        <field name="comment">Controls material receipt, issue, transfer and stock count.</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_construction"/>
+        <field name="implied_ids" eval="[(4, ref('group_munshi'))]"/>
+    </record>
+
+    <record id="group_site_engineer" model="res.groups">
+        <field name="name">Site Engineer</field>
+        <field name="comment">Records work quantities and locations; checks and submits the DPR.</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="privilege_construction"/>
+        <field name="implied_ids" eval="[(4, ref('group_munshi'))]"/>
+    </record>
+
+    <record id="group_qs" model="res.groups">
+        <field name="name">Quantity Surveyor</field>
+        <field name="comment">Checks measurements, MB and bills.</field>
+        <field name="sequence">40</field>
+        <field name="privilege_id" ref="privilege_construction"/>
+        <field name="implied_ids" eval="[(4, ref('group_site_engineer'))]"/>
+    </record>
+
+    <record id="group_pm" model="res.groups">
+        <field name="name">Project Manager / Owner</field>
+        <field name="comment">Approves exceptions, rates, bills and payments. Sees all projects.</field>
+        <field name="sequence">50</field>
+        <field name="privilege_id" ref="privilege_construction"/>
+        <field name="implied_ids" eval="[(4, ref('group_qs')), (4, ref('group_storekeeper')), (4, ref('project.group_project_manager'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+    <!-- Location visibility mirrors Odoo's own project privacy (project_public_members_rule). -->
+    <record id="cm_location_company_rule" model="ir.rule">
+        <field name="name">Site Location: multi-company</field>
+        <field name="model_id" ref="model_cm_location"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+
+    <record id="cm_location_project_visibility_rule" model="ir.rule">
+        <field name="name">Site Location: only projects the user can see</field>
+        <field name="model_id" ref="model_cm_location"/>
+        <field name="domain_force">['|',
+            ('project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('group_munshi'))]"/>
+    </record>
+
+    <record id="cm_location_pm_rule" model="ir.rule">
+        <field name="name">Site Location: project manager sees all</field>
+        <field name="model_id" ref="model_cm_location"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_pm'))]"/>
+    </record>
+</odoo>
