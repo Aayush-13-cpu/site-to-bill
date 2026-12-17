@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_procurement" model="res.groups">
+        <field name="name">Procurement Officer</field>
+        <field name="comment">Collects quotes and prepares purchase orders. The manager approves them.</field>
+        <field name="sequence">44</field>
+        <field name="privilege_id" ref="cm_base.privilege_construction"/>
+        <field name="implied_ids" eval="[(4, ref('cm_base.group_munshi')), (4, ref('purchase.group_purchase_user'))]"/>
+    </record>
+    <record id="cm_base.group_pm" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_procurement')), (4, ref('purchase.group_purchase_manager'))]"/>
+    </record>
+    <record id="rule_requisition_visible" model="ir.rule">
+        <field name="name">Material request: visible projects</field>
+        <field name="model_id" ref="model_cm_requisition"/>
+        <field name="domain_force">['|', ('project_id.privacy_visibility', 'in', ['employees', 'portal']), ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+    <record id="rule_requisition_office" model="ir.rule">
+        <field name="name">Material request: procurement sees all sites</field>
+        <field name="model_id" ref="model_cm_requisition"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+        <field name="groups" eval="[(4, ref('group_procurement'))]"/>
+    </record>
+    <record id="rule_requisition_line_visible" model="ir.rule">
+        <field name="name">Material request line: visible projects</field>
+        <field name="model_id" ref="model_cm_requisition_line"/>
+        <field name="domain_force">['|', ('project_id.privacy_visibility', 'in', ['employees', 'portal']), ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+    <record id="rule_requisition_line_office" model="ir.rule">
+        <field name="name">Material request line: procurement sees all sites</field>
+        <field name="model_id" ref="model_cm_requisition_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('group_procurement'))]"/>
+    </record>
+</odoo>

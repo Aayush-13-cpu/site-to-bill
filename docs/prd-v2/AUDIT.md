@@ -7,9 +7,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 35 |
-| partial | 38 |
-| missing | 77 |
+| complete | 45 |
+| partial | 39 |
+| missing | 66 |
 | incompatible | 0 |
 | **total** | **150** |
 
@@ -62,16 +62,16 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M04 Procurement — B / P1 [C2,12,16–20; M6]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M04-01 | Requisition by work item, needed-by, priority, multi-line, note | missing | — |
-| M04-02 | Approval sees qty, price, budget left | missing | — |
-| M04-03 | Own crusher first; per-line routing transfer vs purchase | missing | mixed-routing test mandatory |
+| M04-01 | Requisition by work item, needed-by, priority, multi-line, note | complete | office form and phone sync handler; `addons/cm_procurement/models/requisition.py` |
+| M04-02 | Approval sees qty, price, budget left | complete | shows item, quantity, price, budget left; "not available" while no budget rate is set; `addons/cm_procurement/models/approval.py, addons/cm_procurement/models/product.py (_cm_budget_left)` |
+| M04-03 | Own crusher first; per-line routing transfer vs purchase | complete | creates a draft transfer for A's stores; moves nothing itself; `addons/cm_procurement/models/requisition.py (_cm_route), addons/cm_procurement/models/stock_location.py` |
 | M04-04 | Vendor master | partial | `res.partner` |
-| M04-05 | Three-quote comparison, chosen vendor + reason | missing | `purchase` not installed |
-| M04-06 | PO, approvals, lead times | missing | — |
-| M04-07 | Reorder and seasonal stockpile flags | missing | — |
-| M04-08 | Price history latest/lowest/average, price-jump alert | missing | — |
-| M04-09 | Required vs purchased vs issued; wastage warnings | missing | — |
-| M04-10 | Three-way match blocks payment approval | missing | — |
+| M04-05 | Three-quote comparison, chosen vendor + reason | complete | reason always required; fewer than three quotes is recorded on the order; `addons/cm_procurement/models/purchase_order.py (cm_choose)` |
+| M04-06 | PO, approvals, lead times | complete | every construction order needs the manager until limits are configured (Q1); `addons/cm_procurement/models/purchase_order.py, addons/cm_procurement/models/material_plan.py (lead_days)` |
+| M04-07 | Reorder and seasonal stockpile flags | complete | only when daily use, lead time or stockpile date is configured (Q9); `addons/cm_procurement/models/material_plan.py` |
+| M04-08 | Price history latest/lowest/average, price-jump alert | complete | alert threshold is a company setting, empty by default; `addons/cm_procurement/models/product.py` |
+| M04-09 | Required vs purchased vs issued; wastage warnings | complete | issued quantity comes from A's material cost events; `addons/cm_procurement/models/material_plan.py` |
+| M04-10 | Three-way match blocks payment approval | complete | blocks approval and every way of paying the bill; `addons/cm_procurement/models/vendor_bill.py` |
 
 ## M05 Stores and inventory — A / P1 [C4,12,17,19–20; M1–3]
 | ID | Requirement | Status | Evidence / gap |
@@ -128,7 +128,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
 | M09-01 | Subcontract work orders, measurement, bills, retention, payments | missing | — |
-| M09-02 | Vendor bills, three-way match, payable status | missing | — |
+| M09-02 | Vendor bills, three-way match, payable status | complete | Odoo vendor bills and payments; `addons/cm_procurement/models/vendor_bill.py` |
 
 ## M10 Finance and accounting — B / P1–3 [C2,10,12–14,19]
 | ID | Requirement | Status | Evidence / gap |
@@ -182,7 +182,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | X-07 | Nepali/English field labels | partial | Nepali on mockup tiles not yet built; A3 Nepali language pending |
 | X-08 | BS/AD dates, verified conversion | complete | `cm_base/bikram_sambat.py:31-70`, `test_bikram_sambat.py`, `site-app/src/bs.test.ts` |
 | X-09 | Shrawan–Ashadh fiscal year | complete | derived from the verified BS calendar, not a fixed AD date; `addons/cm_base/bikram_sambat.py (fiscal_year)` |
-| X-10 | Managers approve POs and payments on phone | missing | B (M04/M10) |
+| X-10 | Managers approve POs and payments on phone | partial | server side done; phone screen in P2; `addons/cm_procurement/models/approval.py` |
 | X-11 | Role-specific homes with 5–6 actions | missing | PWA is one DPR screen |
 | X-12 | ≤ 3 taps, dropdowns, favourites, last-used defaults, minimal mandatory fields | partial | dropdowns/pref store `store.ts:108`; no favourites |
 | X-13 | Barcode/QR where possible | missing | — |
