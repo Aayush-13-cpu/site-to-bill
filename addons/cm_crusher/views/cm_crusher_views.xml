@@ -142,10 +142,11 @@
         <field name="name">cm.crusher.grade.stock.tree</field>
         <field name="model">cm.crusher.grade.stock</field>
         <field name="arch" type="xml">
-            <list>
+            <list editable="bottom">
                 <field name="location_id"/>
                 <field name="grade"/>
-                <field name="qty_on_hand"/>
+                <field name="product_id"/>
+                <field name="qty_on_hand" readonly="1"/>
             </list>
         </field>
     </record>

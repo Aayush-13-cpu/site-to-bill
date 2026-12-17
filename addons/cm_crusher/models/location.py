@@ -6,6 +6,13 @@ class CmLocation(models.Model):
 
     _inherit = "cm.location"
 
+    def _cm_store(self):
+        """The store linked to this site or crusher (cm_store), or to the top-level site it is in."""
+        top = self
+        while top.parent_id:
+            top = top.parent_id
+        return self.env["stock.warehouse"].sudo().search([("cm_location_id", "=", top.id)], limit=1) if top else self.env["stock.warehouse"]
+
     permit_number = fields.Char("Extraction permit No.")
     permit_expiry = fields.Date("Permit expiry date")
     royalty_rate = fields.Monetary("Royalty rate (NPR/t)", currency_field="company_currency_id",
