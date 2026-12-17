@@ -21,5 +21,6 @@ site-app/dist/
 *.tar
 # Book build temp file
 /docs/book/book.html
+# Local copy of the PRD package and the unfinished book
 /Construction_Development_Package_v2*
 /docs/book/
