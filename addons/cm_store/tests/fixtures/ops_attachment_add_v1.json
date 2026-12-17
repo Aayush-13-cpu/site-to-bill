@@ -1,0 +1,12 @@
+{
+  "_doc": "Contract fixture for ops/push action attachment.add (docs/api/sync.md §5, contract 1.2.0): a file for a record created by an earlier op (res_model + res_uuid), checked by content hash. The phone stores only 'blob' (IndexedDB key) and fills 'data' when sending.",
+  "request": {"ops": [{
+    "op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000501", "action": "attachment.add",
+    "payload": {"uuid": "5a0e8a2c-1b1d-4f7e-9c3a-0000000005a1", "res_model": "stock.move", "res_uuid": "@receipt_uuid",
+                "name": "challan-CH-77310.png", "mimetype": "image/png",
+                "sha256": "@sha256", "data": "@png"}
+  }]},
+  "response": {"contract": "1.2.0", "results": [
+    {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000501", "status": "applied", "result": {"id": 71}}
+  ]}
+}

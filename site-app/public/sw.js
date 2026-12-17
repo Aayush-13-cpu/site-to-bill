@@ -1,6 +1,6 @@
 // Offline shell: the app's own files are cached; API calls always go to the network
 // (the app keeps unsent data in IndexedDB, not here). Bump CACHE on each release.
-const CACHE = 'site-app-v2'
+const CACHE = 'site-app-v3'
 
 self.addEventListener('install', (event) => {
   self.skipWaiting()

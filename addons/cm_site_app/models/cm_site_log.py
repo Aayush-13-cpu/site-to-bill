@@ -60,6 +60,24 @@ def _differs(record, vals):
     return False
 
 
+def _check_image(env, mimetype, data):
+    """Validate a base64 photo; trust the bytes, not the declared type. Returns the raw bytes."""
+    if mimetype not in PHOTO_TYPES:
+        raise UserError(env._("Only JPEG, PNG or WebP photos can be uploaded."))
+    if not isinstance(data, str) or len(data) > MAX_PHOTO_B64:
+        raise UserError(env._("Photo is too large (max 6 MB)."))
+    try:
+        raw = base64.b64decode(data, validate=True)
+    except (binascii.Error, ValueError):
+        raise UserError(env._("Photo data is not valid.")) from None
+    magic_ok = raw.startswith(b"\xff\xd8\xff") if mimetype == "image/jpeg" else \
+        raw.startswith(b"\x89PNG\r\n\x1a\n") if mimetype == "image/png" else \
+        raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
+    if not magic_ok:
+        raise UserError(env._("Photo data is not a valid image."))
+    return raw
+
+
 class CmSiteLog(models.Model):
     _inherit = "cm.site.log"
 
@@ -71,7 +89,7 @@ class CmSiteLog(models.Model):
         locations = self.env["cm.location"].search_read([("project_id", "in", pids)],
                                                         ["complete_name", "project_id", "site_type"])
         items = self.env["cm.boq.item"].search_read(
-            [("project_id", "in", pids)], ["project_id", "code", "name", "unit", "photo_required", "cost_code_id"],
+            [("project_id", "in", pids)], ["project_id", "code", "name", "unit", "quantity", "photo_required", "cost_code_id"],
             order="project_id, sequence, id",
         )
         cost_codes = self.env["cm.cost.code"].search_read([("project_id", "in", pids)], ["project_id", "code", "name"])
@@ -88,12 +106,12 @@ class CmSiteLog(models.Model):
         return {
             "contract": CONTRACT_VERSION,
             "user": {"id": user.id, "name": user.name, "can_submit": user.has_group("cm_base.group_site_engineer"),
-                     "site_ids": site_ids},
+                     "site_ids": site_ids, "can_store": user.has_group("cm_base.group_storekeeper")},
             "projects": [{"id": p.id, "name": p.display_name} for p in projects],
             "locations": [{"id": r["id"], "project_id": r["project_id"][0], "name": r["complete_name"],
                            "site_type": r["site_type"]} for r in locations],
             "boq_items": [{"id": r["id"], "project_id": r["project_id"][0], "code": r["code"], "name": r["name"],
-                           "unit": r["unit"], "photo_required": r["photo_required"],
+                           "unit": r["unit"], "quantity": r["quantity"], "photo_required": r["photo_required"],
                            "cost_code_id": r["cost_code_id"] and r["cost_code_id"][0]} for r in items],
             "cost_codes": [{"id": r["id"], "project_id": r["project_id"][0], "code": r["code"], "name": r["name"]}
                            for r in cost_codes],
@@ -210,20 +228,7 @@ class CmSiteLog(models.Model):
             raise UserError(_("Site log not found."))
         log.check_access("write")
         uuid = _uuid(self.env, uuid)
-        if mimetype not in PHOTO_TYPES:
-            raise UserError(_("Only JPEG, PNG or WebP photos can be uploaded."))
-        if not isinstance(data, str) or len(data) > MAX_PHOTO_B64:
-            raise UserError(_("Photo is too large (max 6 MB)."))
-        try:
-            raw = base64.b64decode(data, validate=True)
-        except (binascii.Error, ValueError):
-            raise UserError(_("Photo data is not valid.")) from None
-        # Trust the bytes, not the declared type.
-        magic_ok = raw.startswith(b"\xff\xd8\xff") if mimetype == "image/jpeg" else \
-            raw.startswith(b"\x89PNG\r\n\x1a\n") if mimetype == "image/png" else \
-            raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
-        if not magic_ok:
-            raise UserError(_("Photo data is not a valid image."))
+        _check_image(self.env, mimetype, data)
         marker = f"cm-sync:{uuid}"
         Attachment = self.env["ir.attachment"]
         existing = Attachment.search([("res_model", "=", self._name), ("res_id", "=", log.id),

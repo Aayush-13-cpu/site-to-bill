@@ -1,0 +1,17 @@
+# Concurrent two-device issue, real HTTP (2026-12-17, demo DB cm_store_demo, threaded Odoo on :8070)
+Rebar on hand before: 2040 kg. Two sessions each POST stock.issue 1500 kg at the same time.
+device a:
+{"jsonrpc": "2.0", "id": null, "result": {"contract": "1.2.0", "results": [{"op_id": "conc-a", "status": "applied", "result": {"id": 8, "state": "done", "cost_code_id": 1, "plan": {"status": "exceeded", "allowance": 5200.0, "issued_before": 4300.0, "issued_after": 5800.0}, "stock_left": 540.0}}]}}
+device b:
+{"jsonrpc": "2.0", "id": null, "result": {"contract": "1.2.0", "results": [{"op_id": "conc-b", "status": "retry", "error": {"code": "retry", "message": "Busy, will retry."}}]}}
+device b re-sends the same op after retry:
+{"jsonrpc": "2.0", "id": null, "result": {"contract": "1.2.0", "results": [{"op_id": "conc-b", "status": "rejected", "error": {"code": "validation", "message": "Only 540.0 kg of Rebar 16 mm, Fe500 in STA/Stock."}}]}}
+Rebar on hand after: 540 kg (never negative).
+
+# Offline issue in headless Chrome at 360 px (CDP network emulation)
+offline pill: Offline · will sync | notice:  Issue saved on phone: 600 kg Rebar 16 mm, Fe500
+after reload offline, issued card: 1Received today2Issued today+1 waiting to sync
+online events 0
+navigator.onLine true pill Waiting to sync
+online pill: Synced | today: 1Received today3Issued today
+inputs 3

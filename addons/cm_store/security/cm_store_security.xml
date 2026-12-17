@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Storekeepers work in Odoo Inventory (receive, issue, transfer, count); PM applies counts (stock manager).
+         Approval thresholds are business configuration, not set (PROGRESS.md Q1). -->
+    <record id="cm_base.group_storekeeper" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
+    </record>
+    <record id="cm_base.group_pm" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('stock.group_stock_manager'))]"/>
+    </record>
+</odoo>

@@ -89,3 +89,9 @@ class TestOps(SyncCommon):
     def test_masters_announce_contract_version(self):
         m = self.env["cm.site.log"].with_user(self.munshi)._cm_sync_masters()
         self.assertEqual(m["contract"], FIXTURE["response"]["contract"])
+
+    def test_attachment_only_for_registered_models(self):
+        op = {"op_id": "op-att", "action": "attachment.add",
+              "payload": {"uuid": "f-1", "res_model": "res.partner", "res_uuid": "x", "mimetype": "image/png", "data": ""}}
+        res = self.ops(self.munshi, [op])["results"][0]
+        self.assertEqual((res["status"], res["error"]["code"]), ("rejected", "validation"))
