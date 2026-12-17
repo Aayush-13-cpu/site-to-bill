@@ -2,6 +2,15 @@ from odoo import _, api, fields, models
 from odoo.exceptions import ValidationError
 
 
+class CmBoqItem(models.Model):
+    _name = "cm.boq.item"
+    _inherit = ["cm.boq.item", "cm.button.only.mixin"]
+    _cm_button_only = ("cm_variation_approved",)
+
+    cm_variation_approved = fields.Boolean("Variation approved", readonly=True, copy=False, tracking=True,
+                                           help="Set by an approved variation. Extra items cannot be billed before that.")
+
+
 class ProjectProject(models.Model):
     _inherit = "project.project"
 

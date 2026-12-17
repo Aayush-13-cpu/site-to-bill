@@ -100,5 +100,22 @@ if "cm.site.expense" in env:
     expense.action_submit()
     expense.action_post()
     env["cm.loan"].create({"name": "Excavator loan", "partner_id": env["res.partner"].create({"name": "Demo Bank"}).id, "principal": 8000000, "annual_rate": 11, "months": 48, "first_due": today + timedelta(days=12)}).action_plan()
+# Tender demo: a bid with rate analysis, the bridge contract, a guarantee about to expire, a variation and an extension.
+if "cm.tender" in env:
+    bank = env["res.partner"].search([("name", "=", "Demo Bank")], limit=1)
+    contract = env["cm.contract"].create({"name": "RD-12/2083", "project_id": project.id, "partner_id": client.id, "amount": 15680000, "signed_on": today - timedelta(days=20),
+                                          "start": today - timedelta(days=10), "completion": today + timedelta(days=200)})
+    env["cm.guarantee"].create([{"name": "PG-4471", "kind": "performance", "partner_id": bank.id, "contract_id": contract.id, "amount": 784000, "issue_date": today - timedelta(days=20), "expiry": today + timedelta(days=12)},
+                                {"name": "CAR-220", "kind": "insurance", "partner_id": env["res.partner"].create({"name": "Demo Insurance"}).id, "contract_id": contract.id, "amount": 15680000,
+                                 "issue_date": today - timedelta(days=20), "expiry": today + timedelta(days=345)}])
+    variation = env["cm.variation"].create({"contract_id": contract.id, "name": "Retaining wall at abutment A1", "code": "V1", "unit": "cum", "quantity": 40, "rate": 16200, "instruction_ref": "SI-14"})
+    variation.action_submit()
+    env["cm.claim"].create({"contract_id": contract.id, "name": "Late handover of site", "days_claimed": 18, "instruction_ref": "DoR/318"}).action_submit()
+    tender = env["cm.tender"].create({"name": "Karnali approach road, 4.2 km", "partner_id": client.id, "reference": "EGP-2083-0177", "deadline": fields.Datetime.now() + timedelta(days=5), "client_estimate": 98000000})
+    env["cm.estimate"].create({"name": "Karnali road, first estimate", "tender_id": tender.id, "overhead_pct": 8, "profit_pct": 12, "line_ids": [
+        (0, 0, {"code": "1.1", "name": "Excavation in ordinary soil", "unit": "cum", "quantity": 18500, "cost_ids": [
+            (0, 0, {"kind": "equipment", "name": "Excavator", "quantity": 0.02, "unit": "hour", "rate": 3800}), (0, 0, {"kind": "labour", "name": "Helper", "quantity": 0.05, "unit": "day", "rate": 950})]}),
+        (0, 0, {"code": "1.2", "name": "Sub-base, crushed aggregate", "unit": "cum", "quantity": 6200, "cost_ids": [
+            (0, 0, {"kind": "material", "name": "Aggregate", "quantity": 1.28, "unit": "cum", "rate": 1650}), (0, 0, {"kind": "equipment", "name": "Roller and grader", "quantity": 0.04, "unit": "hour", "rate": 4200})]})]})
 env.cr.commit()
 print(password)

@@ -23,7 +23,7 @@ def _bucket(days):
 class CmBill(models.Model):
     _name = "cm.bill"
     _description = "Running Account Bill (RA / IPC)"
-    _inherit = ["mail.thread", "mail.activity.mixin", "cm.audit.mixin"]
+    _inherit = ["cm.draft.mixin", "mail.thread", "mail.activity.mixin", "cm.audit.mixin"]
     _order = "date desc, id desc"
 
     name = fields.Char(default="Draft", readonly=True, copy=False, tracking=True)
@@ -196,7 +196,8 @@ class CmBill(models.Model):
         self.ensure_one()
         measurements = self.env["cm.measurement"].sudo().search([
             ("project_id", "=", self.project_id.id), ("state", "=", "approved"), ("bill_id", "=", False),
-            ("date", "<=", self.period_to), ("boq_item_id.is_extra", "=", False),  # variations are billed separately
+            ("date", "<=", self.period_to),
+            "|", ("boq_item_id.is_extra", "=", False), ("boq_item_id.cm_variation_approved", "=", True),  # no billing before approval
         ])
         previous_bills = self.sudo().search([("project_id", "=", self.project_id.id), ("state", "!=", "draft"),
                                              ("id", "!=", self.id)])
