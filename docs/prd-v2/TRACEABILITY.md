@@ -38,16 +38,16 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M03-08 | B | P2 | — | — | missing |
 | M03-09 | B | P2 | site-app/src/store.ts:95, sync.test.ts | site-app/src/sync.test.ts | complete |
 | M03-10 | B | P2 | cm_site_app/models/cm_site_log.py:_cm_sync_photo | test_sync.py (photo tests) | complete |
-| M04-01 | B | P1 | — | — | missing |
-| M04-02 | B | P1 | — | — | missing |
-| M04-03 | B | P1 | — | — | missing |
+| M04-01 | B | P1 | addons/cm_procurement/models/requisition.py | cm_procurement/tests/test_procurement.py::test_mixed_request_routes_each_line_on_its_own, ::test_request_checks_project_and_unit, ::test_phone_request_is_idempotent_and_locked_after_sending | complete |
+| M04-02 | B | P1 | addons/cm_procurement/models/approval.py, addons/cm_procurement/models/product.py (_cm_budget_left) | cm_procurement/tests/test_procurement.py::test_manager_decides_from_the_phone, ::test_budget_left_counts_orders_once | complete |
+| M04-03 | B | P1 | addons/cm_procurement/models/requisition.py (_cm_route), addons/cm_procurement/models/stock_location.py | cm_procurement/tests/test_procurement.py::test_mixed_request_routes_each_line_on_its_own, ::test_crusher_gives_what_it_has_and_the_rest_is_bought, ::test_issue_request_uses_the_site_store_first | complete |
 | M04-04 | B | P1 | — | — | partial |
-| M04-05 | B | P1 | — | — | missing |
-| M04-06 | B | P1 | — | — | missing |
-| M04-07 | B | P1 | — | — | missing |
-| M04-08 | B | P1 | — | — | missing |
-| M04-09 | B | P1 | — | — | missing |
-| M04-10 | B | P1 | — | — | missing |
+| M04-05 | B | P1 | addons/cm_procurement/models/purchase_order.py (cm_choose) | cm_procurement/tests/test_procurement.py::test_three_quotes_chosen_vendor_and_reason | complete |
+| M04-06 | B | P1 | addons/cm_procurement/models/purchase_order.py, addons/cm_procurement/models/material_plan.py (lead_days) | cm_procurement/tests/test_procurement.py::test_three_quotes_chosen_vendor_and_reason, ::test_partial_receipt_leaves_the_order_balance_open | complete |
+| M04-07 | B | P1 | addons/cm_procurement/models/material_plan.py | cm_procurement/tests/test_procurement.py::test_material_plan_compares_required_ordered_received_issued | complete |
+| M04-08 | B | P1 | addons/cm_procurement/models/product.py | cm_procurement/tests/test_procurement.py::test_price_history_and_jump_alert | complete |
+| M04-09 | B | P1 | addons/cm_procurement/models/material_plan.py | cm_procurement/tests/test_procurement.py::test_material_plan_compares_required_ordered_received_issued | complete |
+| M04-10 | B | P1 | addons/cm_procurement/models/vendor_bill.py | cm_procurement/tests/test_three_way_match.py | complete |
 | M05-01 | A | P1 | — | — | missing |
 | M05-02 | A | P1 | cm_site_log_lines.py:88 | — | missing |
 | M05-03 | A | P1 | — | — | missing |
@@ -84,7 +84,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M08-03 | B | P1–P2 | — | — | missing |
 | M08-04 | B | P1–P2 | cm_site_app/models/cm_site_log.py:142 | test_sync.py::test_push_is_idempotent_and_updates_by_uuid | partial |
 | M09-01 | B | P1–P3 | — | — | missing |
-| M09-02 | B | P1–P3 | — | — | missing |
+| M09-02 | B | P1–P3 | addons/cm_procurement/models/vendor_bill.py | cm_procurement/tests/test_three_way_match.py::test_matching_bill_is_approved_then_paid, ::test_billed_more_than_received_blocks_until_resolved, ::test_two_bills_cannot_claim_the_same_receipt | complete |
 | M10-01 | B | P1–P3 | addons/cm_ledger/models/cost_line.py, docs/adr/0004-reuse-odoo-ledgers.md | cm_ledger/tests/test_cost_ledger.py::test_same_event_posts_once_and_changed_values_are_refused, ::test_reversal_not_deletion, ::test_direct_bill_cost_reaches_the_same_ledger | partial |
 | M10-02 | B | P1–P3 | cm_billing/models/cm_bill.py:23, test_billing.py | cm_billing/tests/test_billing.py | complete |
 | M10-03 | B | P1–P3 | cm_billing/models/project_project.py, cm_billing/models/cm_bill.py, cm_billing/migrations/19.0.1.1.0/post-migrate.py | test_billing.py::test_billing_terms_have_no_invented_defaults, ::test_submit_requires_confirmed_billing_terms | complete |
@@ -118,7 +118,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | X-07 | shared | all | — | — | partial |
 | X-08 | shared | all | cm_base/bikram_sambat.py:31-70, test_bikram_sambat.py, site-app/src/bs.test.ts | cm_base/tests/test_bikram_sambat.py; site-app/src/bs.test.ts | complete |
 | X-09 | shared | all | addons/cm_base/bikram_sambat.py (fiscal_year) | cm_ledger/tests/test_cost_ledger.py::test_nepali_fiscal_year | complete |
-| X-10 | B | all | — | — | missing |
+| X-10 | B | all | addons/cm_procurement/models/approval.py | cm_procurement/tests/test_procurement.py::test_manager_decides_from_the_phone | partial |
 | X-11 | A/B | all | — | — | missing |
 | X-12 | shared | all | store.ts:108 | — | partial |
 | X-13 | shared | all | — | — | missing |

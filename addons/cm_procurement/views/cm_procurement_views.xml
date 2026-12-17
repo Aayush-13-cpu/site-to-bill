@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_requisition_view_list" model="ir.ui.view">
+        <field name="name">cm.requisition.list</field>
+        <field name="model">cm.requisition</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state in ('rejected', 'done')">
+                <field name="name"/><field name="project_id"/><field name="boq_item_id"/><field name="needed_by"/>
+                <field name="needed_by_bs" optional="show"/>
+                <field name="priority" widget="badge" decoration-danger="priority == 'urgent'"/><field name="requested_by_id" optional="show"/>
+                <field name="order_count" string="Quotes"/>
+                <field name="state" widget="badge" decoration-info="state == 'submitted'" decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"/>
+            </list>
+        </field>
+    </record>
+    <record id="cm_requisition_view_form" model="ir.ui.view">
+        <field name="name">cm.requisition.form</field>
+        <field name="model">cm.requisition</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" type="object" string="Send for approval" class="btn-primary" invisible="state not in ('draft', 'rejected') or not id"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary" invisible="state != 'submitted'" groups="cm_base.group_pm"/>
+                    <button name="action_reject" type="object" string="Reject" invisible="state != 'submitted'" groups="cm_base.group_pm"/>
+                    <button name="action_new_quote" type="object" string="Ask for quotes" class="btn-primary" invisible="state != 'approved'" groups="cm_procurement.group_procurement"/>
+                    <button name="action_mark_done" type="object" string="Close request" invisible="state != 'approved'" groups="cm_procurement.group_procurement"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,done"/>
+                </header>
+                <sheet>
+                    <div name="button_box" class="oe_button_box">
+                        <button name="action_open_orders" type="object" class="oe_stat_button" icon="fa-balance-scale" invisible="not order_count" groups="cm_procurement.group_procurement">
+                            <field name="order_count" widget="statinfo" string="Quotes"/>
+                        </button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'rejected'">Rejected: <field name="reject_reason" class="d-inline"/></div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                            <field name="boq_item_id" readonly="state not in ('draft', 'rejected')" options="{'no_create': True}"/>
+                            <field name="cost_code_id"/>
+                            <field name="kind" widget="radio" options="{'horizontal': true}" readonly="state not in ('draft', 'rejected')"/>
+                        </group>
+                        <group>
+                            <field name="needed_by" readonly="state not in ('draft', 'rejected')"/><field name="needed_by_bs"/>
+                            <field name="priority" widget="radio" options="{'horizontal': true}" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="estimated_cost"/><field name="currency_id" invisible="1"/><field name="budget_known" invisible="1"/>
+                            <field name="budget_left" invisible="not budget_known" decoration-danger="budget_left &lt; 0"/>
+                            <span class="text-muted" colspan="2" invisible="budget_known">Budget left: not available until the work item has a budget rate.</span>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state not in ('draft', 'rejected')">
+                        <list editable="bottom">
+                            <field name="product_id" options="{'no_create': True}"/><field name="quantity"/><field name="uom_id"/><field name="on_site_qty"/>
+                            <field name="route" widget="badge" decoration-info="route == 'purchase'" decoration-success="route in ('crusher', 'store')" decoration-warning="route == 'mixed'"/>
+                            <field name="qty_store" optional="hide"/><field name="qty_crusher" optional="show"/><field name="qty_purchase" optional="show"/>
+                            <field name="picking_id" optional="hide" groups="stock.group_stock_user"/>
+                        </list>
+                    </field>
+                    <field name="note" placeholder="Note for approver (optional)" readonly="state not in ('draft', 'rejected')"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="cm_requisition_view_search" model="ir.ui.view">
+        <field name="name">cm.requisition.search</field>
+        <field name="model">cm.requisition</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/><field name="project_id"/><field name="boq_item_id"/>
+                <filter name="waiting" string="Waiting for approval" domain="[('state', '=', 'submitted')]"/>
+                <filter name="to_buy" string="Approved, to buy" domain="[('state', '=', 'approved'), ('line_ids.qty_purchase', '>', 0)]"/>
+                <filter name="urgent" string="Urgent" domain="[('priority', '=', 'urgent')]"/>
+                <group><filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/></group>
+            </search>
+        </field>
+    </record>
+    <record id="cm_requisition_action" model="ir.actions.act_window">
+        <field name="name">Material Requests</field>
+        <field name="res_model">cm.requisition</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">No material requests yet</p>
+            <p>Site engineers send requests from the phone. Approved items come from the crusher first, then go to purchasing.</p></field>
+    </record>
+
+    <!-- Quote comparison: every vendor for one request on one screen -->
+    <record id="quote_compare_list" model="ir.ui.view">
+        <field name="name">purchase.order.quote.compare</field>
+        <field name="model">purchase.order</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list default_order="amount_untaxed" create="0" decoration-success="cm_chosen" decoration-muted="state == 'cancel'">
+                <field name="partner_id"/><field name="name"/><field name="date_planned" string="Delivery"/>
+                <field name="amount_untaxed"/><field name="amount_total"/><field name="currency_id" column_invisible="1"/>
+                <field name="cm_price_warning" widget="boolean"/><field name="cm_chosen"/><field name="cm_choice_reason"/><field name="state" widget="badge"/>
+                <button name="action_choose" type="object" string="Choose" icon="fa-check" invisible="cm_chosen or state not in ('draft', 'sent')"/>
+            </list>
+        </field>
+    </record>
+    <record id="purchase_order_form_cm" model="ir.ui.view">
+        <field name="name">purchase.order.form.cm</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_choose" type="object" string="Choose this quote" invisible="not cm_requisition_id or cm_chosen or state not in ('draft', 'sent')"/>
+                <button name="action_reject" type="object" string="Reject" invisible="state != 'to approve' or not cm_project_id" groups="cm_base.group_pm"/>
+            </xpath>
+            <field name="partner_id" position="after">
+                <field name="cm_project_id" readonly="state not in ('draft', 'sent')" options="{'no_create': True}"/>
+                <field name="cm_requisition_id" invisible="not cm_requisition_id"/>
+                <field name="cm_chosen" invisible="not cm_requisition_id"/>
+                <field name="cm_choice_reason" invisible="not cm_choice_reason"/>
+            </field>
+            <xpath expr="//field[@name='order_line']/list/field[@name='price_unit']" position="after">
+                <field name="cm_boq_item_id" optional="show" domain="[('project_id', '=', parent.cm_project_id)]"/>
+                <field name="cm_cost_type" optional="hide"/>
+                <field name="cm_last_price" optional="show"/><field name="cm_low_price" optional="hide"/><field name="cm_avg_price" optional="hide"/>
+                <field name="cm_price_jump" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="account_move_form_cm" model="ir.ui.view">
+        <field name="name">account.move.form.cm</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_cm_approve_payment" type="object" string="Approve payment" class="btn-primary" groups="cm_base.group_pm"
+                        invisible="not cm_is_construction or state != 'posted' or cm_pay_approved_by_id or payment_state in ('paid', 'in_payment')"/>
+            </xpath>
+            <xpath expr="//sheet" position="before">
+                <field name="cm_is_construction" invisible="1"/>
+                <div class="alert alert-danger" role="alert" invisible="cm_match_state != 'mismatch'">
+                    <strong>Order, receipt and bill do not match.</strong> <field name="cm_match_note" nolabel="1" readonly="1"/></div>
+                <div class="alert alert-info" role="status" invisible="not cm_is_construction or state != 'posted' or cm_pay_approved_by_id or cm_match_state == 'mismatch'">
+                    Waiting for the project manager to approve payment.</div>
+            </xpath>
+            <field name="ref" position="after"><field name="cm_match_state" invisible="move_type != 'in_invoice'"/>
+                <field name="cm_pay_approved_by_id" invisible="not cm_pay_approved_by_id"/></field>
+            <xpath expr="//field[@name='invoice_line_ids']/list/field[@name='price_unit']" position="after">
+                <field name="cm_project_id" optional="hide"/><field name="cm_boq_item_id" optional="hide"/><field name="cm_cost_type" optional="hide"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="cm_material_plan_view_list" model="ir.ui.view">
+        <field name="name">cm.material.plan.list</field>
+        <field name="model">cm.material.plan</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" decoration-warning="alert">
+                <field name="project_id"/><field name="product_id"/><field name="uom_id"/><field name="required_qty"/><field name="purchased_qty"/>
+                <field name="received_qty"/><field name="issued_qty"/><field name="on_hand"/><field name="daily_use"/><field name="lead_days"/>
+                <field name="days_known" column_invisible="1"/><field name="days_left" invisible="not days_known"/><field name="stockpile_by" optional="show"/><field name="alert"/>
+            </list>
+        </field>
+    </record>
+    <record id="cm_material_plan_view_search" model="ir.ui.view">
+        <field name="name">cm.material.plan.search</field>
+        <field name="model">cm.material.plan</field>
+        <field name="arch" type="xml"><search><field name="project_id"/><field name="product_id"/>
+            <group><filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/></group></search></field>
+    </record>
+    <record id="cm_material_plan_action" model="ir.actions.act_window">
+        <field name="name">Material Plan</field>
+        <field name="res_model">cm.material.plan</field>
+        <field name="view_mode">list</field>
+        <field name="context">{'search_default_group_project': 1}</field>
+    </record>
+    <record id="cm_material_plan_open" model="ir.actions.server">
+        <field name="name">Material Plan</field>
+        <field name="model_id" ref="model_cm_material_plan"/>
+        <field name="state">code</field>
+        <field name="code">action = model.action_open()</field>
+    </record>
+
+    <record id="cm_rfq_wizard_form" model="ir.ui.view">
+        <field name="name">cm.rfq.wizard.form</field>
+        <field name="model">cm.rfq.wizard</field>
+        <field name="arch" type="xml"><form><group><field name="requisition_id" invisible="1"/><field name="vendor_ids" widget="many2many_tags"/></group>
+            <footer><button name="action_create" type="object" string="Create quotes" class="btn-primary"/><button special="cancel" string="Cancel"/></footer></form></field>
+    </record>
+    <record id="cm_reason_wizard_form" model="ir.ui.view">
+        <field name="name">cm.reason.wizard.form</field>
+        <field name="model">cm.reason.wizard</field>
+        <field name="arch" type="xml"><form><group><field name="reason"/></group>
+            <field name="res_model" invisible="1"/><field name="res_id" invisible="1"/><field name="method" invisible="1"/>
+            <footer><button name="action_confirm" type="object" string="Confirm" class="btn-primary"/><button special="cancel" string="Cancel"/></footer></form></field>
+    </record>
+
+    <record id="cm_order_action" model="ir.actions.act_window">
+        <field name="name">Purchase Orders</field>
+        <field name="res_model">purchase.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('cm_project_id', '!=', False)]</field>
+    </record>
+    <record id="cm_vendor_bill_action" model="ir.actions.act_window">
+        <field name="name">Vendor Bills</field>
+        <field name="res_model">account.move</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('move_type', 'in', ('in_invoice', 'in_refund'))]</field>
+        <field name="context">{'default_move_type': 'in_invoice'}</field>
+    </record>
+    <menuitem id="menu_cm_procurement" name="Procurement" parent="cm_base.menu_cm_root" sequence="20" groups="cm_base.group_site_engineer,group_procurement"/>
+    <menuitem id="menu_cm_requisition" name="Material Requests" parent="menu_cm_procurement" action="cm_requisition_action" sequence="10"/>
+    <menuitem id="menu_cm_orders" name="Purchase Orders" parent="menu_cm_procurement" action="cm_order_action" sequence="20" groups="group_procurement"/>
+    <menuitem id="menu_cm_material_plan" name="Material Plan" parent="menu_cm_procurement" action="cm_material_plan_open" sequence="30"/>
+    <menuitem id="menu_cm_vendor_bills" name="Vendor Bills" parent="cm_ledger.menu_cm_finance" action="cm_vendor_bill_action" sequence="20" groups="cm_ledger.group_accountant"/>
+</odoo>

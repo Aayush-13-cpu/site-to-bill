@@ -1,0 +1,12 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_requisition_munshi,cm.requisition munshi,model_cm_requisition,cm_base.group_munshi,1,0,0,0
+access_requisition_engineer,cm.requisition engineer,model_cm_requisition,cm_base.group_site_engineer,1,1,1,1
+access_requisition_procurement,cm.requisition procurement,model_cm_requisition,group_procurement,1,1,1,0
+access_requisition_line_munshi,cm.requisition.line munshi,model_cm_requisition_line,cm_base.group_munshi,1,0,0,0
+access_requisition_line_engineer,cm.requisition.line engineer,model_cm_requisition_line,cm_base.group_site_engineer,1,1,1,1
+access_requisition_line_procurement,cm.requisition.line procurement,model_cm_requisition_line,group_procurement,1,1,1,0
+access_material_plan_munshi,cm.material.plan munshi,model_cm_material_plan,cm_base.group_munshi,1,0,0,0
+access_material_plan_procurement,cm.material.plan procurement,model_cm_material_plan,group_procurement,1,1,1,1
+access_material_plan_qs,cm.material.plan qs,model_cm_material_plan,cm_base.group_qs,1,1,1,1
+access_rfq_wizard,cm.rfq.wizard procurement,model_cm_rfq_wizard,group_procurement,1,1,1,1
+access_reason_wizard,cm.reason.wizard munshi,model_cm_reason_wizard,cm_base.group_munshi,1,1,1,1
