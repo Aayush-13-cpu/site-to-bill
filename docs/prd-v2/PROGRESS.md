@@ -101,3 +101,11 @@ Joint exit gate (with B): Request → PO → partial receipt → issue → match
    interface for B (receipt updates PO received qty; issue posts cost with source id + posting version).
 6. Evidence: screenshots of M1–M3 at mockup aspect ratio + small screen + Nepali labels; update AUDIT/TRACEABILITY;
    PR per branch with requirement IDs, tests, migration notes, offline behaviour, known gaps.
+
+### 2026-12-17 — Incompatibilities resolved (Developer A, owner instruction)
+- M10-03: removed invented VAT 13 % / TDS 1.5 % / retention 5 % / 42-day defaults; `Billing terms confirmed` gates
+  bill submission; migration 19.0.1.1.0 confirms projects with submitted bills (verified on a cm_dev copy seeded with
+  P0 code: billed project → confirmed, unbilled → must confirm). M10 is B's module: minimal change, B to extend.
+- X-17 / DES-02: CLAUDE.md scope, git workflow and theme lines + MASTER.md tokens aligned with PRD v2.
+- X-15 was fixed in parallel on this branch (commit 3082dca).
+- Tests: `-d cm_test_a2 -i cm_billing,cm_dashboard` → 0 failed of 26. All four incompatibilities now closed (0 left).

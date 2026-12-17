@@ -87,7 +87,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M09-02 | B | P1–P3 | — | — | missing |
 | M10-01 | B | P1–P3 | — | — | missing |
 | M10-02 | B | P1–P3 | cm_billing/models/cm_bill.py:23, test_billing.py | cm_billing/tests/test_billing.py | complete |
-| M10-03 | B | P1–P3 | cm_billing/models/project_project.py:9-14 | cm_billing/tests/test_billing.py | incompatible |
+| M10-03 | B | P1–P3 | cm_billing/models/project_project.py, cm_billing/models/cm_bill.py, cm_billing/migrations/19.0.1.1.0/post-migrate.py | test_billing.py::test_billing_terms_have_no_invented_defaults, ::test_submit_requires_confirmed_billing_terms | complete |
 | M10-04 | B | P1–P3 | cm_bill.py:66-73, test_receivables.py | cm_billing/tests/test_receivables.py | complete |
 | M10-05 | B | P1–P3 | — | — | missing |
 | M10-06 | B | P1–P3 | — | — | missing |
@@ -125,7 +125,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | X-14 | shared | all | — | — | missing |
 | X-15 | shared | all | cm_site_log_lines.py HOURS | cm_dpr/tests/test_site_log.py::test_hours_and_fuel_are_decimal_not_float | complete |
 | X-16 | shared | all | addons/cm_site_app/tests/fixtures/ops_push_v1.json | test_ops.py::test_contract_fixture_round_trip; outbox.test.ts::round-trips the shared contract fixture | complete |
-| X-17 | owner | all | — | — | incompatible |
+| X-17 | owner | all | CLAUDE.md | — (doc) | complete |
 | SYNC-01 | A | P0 | App.tsx:78 | test_sync.py::test_masters_respect_visibility_and_roles | complete |
 | SYNC-02 | A | P0 | — | — | missing |
 | SYNC-03 | A | P0 | site-app/src/outbox.ts: enqueue, outbox.test.ts | outbox.test.ts::is durable before success… | complete (P0) |
@@ -145,7 +145,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | SYNC-17 | A | P0 | store.ts:56, outbox.ts: opsFor | outbox.test.ts::is durable before success… (per-user) | complete |
 | SYNC-18 | A | P0 | api.ts | — | partial |
 | DES-01 | A | P0 | site-app/src/styles.css :root | — (visual regression pending P1) | complete (P0) |
-| DES-02 | A | P0 | — | — | incompatible |
+| DES-02 | A | P0 | design-system/site-to-bill/MASTER.md, site-app/src/styles.css | — (doc/visual) | complete |
 | DES-03 | A | P1 | — | — | missing |
 | DES-04 | A | P1 | — | — | missing |
 | DES-05 | A | P1 | — | — | missing |

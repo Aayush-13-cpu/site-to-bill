@@ -7,10 +7,10 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 28 |
+| complete | 31 |
 | partial | 38 |
 | missing | 81 |
-| incompatible | 3 |
+| incompatible | 0 |
 | **total** | **150** |
 
 ## M01 Master data — A / P0–P1 [C12–13]
@@ -135,7 +135,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 |---|---|---|---|
 | M10-01 | Ledger via existing Odoo accounting, no parallel ledger | missing | `account` not installed |
 | M10-02 | RA bill, payment certificate | complete | `cm_billing/models/cm_bill.py:23`, `test_billing.py` |
-| M10-03 | Retention, mobilisation advance/recovery, VAT/TDS using **approved policy** | incompatible | computed correctly but hardcoded defaults VAT 13 %, TDS 1.5 %, retention 5 % (`cm_billing/models/project_project.py:9-14`) are not an approved policy record; must become explicit unset config |
+| M10-03 | Retention, mobilisation advance/recovery, VAT/TDS using **approved policy** | complete | no invented defaults; `cm_billing_terms_confirmed` gates submit (`cm_billing/models/cm_bill.py` action_submit); migration `cm_billing/migrations/19.0.1.1.0/post-migrate.py`; tests `test_billing.py::test_billing_terms_have_no_invented_defaults`, `::test_submit_requires_confirmed_billing_terms`; rates themselves remain business config (Q5) |
 | M10-04 | Receivables, due dates, ageing | complete | `cm_bill.py:66-73`, `test_receivables.py` |
 | M10-05 | Site daily expense/payable note | missing | — |
 | M10-06 | Project costing / P&L, cost-code totals reconcile | missing | — |
@@ -189,7 +189,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | X-14 | Short in-app tips | missing | — |
 | X-15 | Decimal quantities and money (no float) | complete | P1: hour/fuel/OT/delay floats get `digits=(16, 2)` → numeric (`cm_site_log_lines.py` `HOURS`); `test_hours_and_fuel_are_decimal_not_float` |
 | X-16 | Sample PDF values only in fixtures/demo | complete | P0 fixture `addons/cm_site_app/tests/fixtures/ops_push_v1.json` |
-| X-17 | Phase-1 scope rule in CLAUDE.md ("no accounting/HR/payroll") | incompatible | PRD v2 P1 includes accounting + payroll; PRD wins (ADR 0001) — CLAUDE.md needs owner update |
+| X-17 | Phase-1 scope rule in CLAUDE.md ("no accounting/HR/payroll") | complete | CLAUDE.md rule 3 now = PRD v2 M01–M13 scope per ROADMAP (commit 34eb084) |
 
 ## SYNC Offline-first protocol (CONTRACT.md 1–6, PWA rules) — A / P0
 | ID | Requirement | Status | Evidence / gap |
@@ -217,7 +217,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
 | DES-01 | Theme tokens from mockup | complete (P0) | `site-app/src/styles.css :root`, ADR 0003 |
-| DES-02 | Previous theme (MASTER.md navy/amber) | incompatible | replaced in P0 for PWA + office brand var; MASTER.md marked superseded |
+| DES-02 | Previous theme (MASTER.md navy/amber) | complete | MASTER.md colour tokens rewritten to mockup theme; CLAUDE.md design-system line updated (commit 34eb084) |
 | DES-03 | M1 Store home | missing | P1 |
 | DES-04 | M2 Receive material | missing | P1 |
 | DES-05 | M3 Issue material | missing | P1 |
