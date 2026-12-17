@@ -56,7 +56,7 @@ export function LineBox({ label, incomplete, onRemove, children }: {
     <div className="line" role="group" aria-label={label}>
       {children}
       <div className="line-foot">
-        {incomplete ? <span className="hint warn">Incomplete – not sent yet</span> : <span />}
+        {incomplete ? <span className="hint warn">{t('Incomplete – not sent yet')}</span> : <span />}
         <button className="icon-btn" aria-label={`Remove ${label}`} onClick={onRemove}><Trash2 size={20} aria-hidden /></button>
       </div>
     </div>
@@ -70,12 +70,12 @@ export function Select({ label, value, options, onChange }: {
 }) {
   return (
     <label className="field">
-      <span>{label}</span>
+      <span>{t(label)}</span>
       <select value={value ?? ''} onChange={(e) => {
         const raw = e.target.value
         onChange(raw === '' ? null : typeof options[0]?.[0] === 'number' ? Number(raw) : raw)
       }}>
-        <option value="">Choose…</option>
+        <option value="">{t('Choose…')}</option>
         {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
       </select>
     </label>
@@ -85,7 +85,7 @@ export function Select({ label, value, options, onChange }: {
 export function Num({ label, unit, value, onChange }: { label: string; unit?: string; value: Value; onChange: (v: number | null) => void }) {
   return (
     <label className="field">
-      <span>{label}{unit ? ` (${unit})` : ''}</span>
+      <span>{t(label)}{unit ? ` (${unit})` : ''}</span>
       <input type="number" inputMode="decimal" min="0" step="any" value={value ?? ''}
         onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />
     </label>
@@ -95,7 +95,7 @@ export function Num({ label, unit, value, onChange }: { label: string; unit?: st
 export function Text({ label, value, multiline, onChange }: { label: string; value: Value; multiline?: boolean; onChange: (v: string) => void }) {
   return (
     <label className="field">
-      <span>{label}</span>
+      <span>{t(label)}</span>
       {multiline
         ? <textarea rows={3} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
         : <input value={value ?? ''} onChange={(e) => onChange(e.target.value)} />}
@@ -106,7 +106,7 @@ export function Text({ label, value, multiline, onChange }: { label: string; val
 export function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
   return (
     <div className="field" role="group" aria-label={label}>
-      <span aria-hidden>{label}</span>
+      <span aria-hidden>{t(label)}</span>
       <div className="stepper">
         <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} onClick={() => onChange(Math.max(1, value - 1))}><Minus size={22} /></button>
         <output aria-live="polite">{value}</output>
@@ -134,7 +134,7 @@ export function Thumb({ id, uploaded }: { id: string; uploaded: boolean }) {
   return (
     <figure className="thumb">
       {url && <img src={url} alt="Site photo" />}
-      <figcaption className={uploaded ? 'ok' : 'warn'}>{uploaded ? 'Sent' : 'On phone'}</figcaption>
+      <figcaption className={uploaded ? 'ok' : 'warn'}>{t(uploaded ? 'Sent' : 'On phone')}</figcaption>
     </figure>
   )
 }

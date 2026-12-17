@@ -7,9 +7,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 110 |
-| partial | 26 |
-| missing | 14 |
+| complete | 118 |
+| partial | 24 |
+| missing | 8 |
 | incompatible | 0 |
 | **total** | **150** |
 
@@ -65,9 +65,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | M04-01 | Requisition by work item, needed-by, priority, multi-line, note | complete | office form and phone sync handler; `addons/cm_procurement/models/requisition.py` |
 | M04-02 | Approval sees qty, price, budget left | complete | shows item, quantity, price, budget left; "not available" while no budget rate is set; `addons/cm_procurement/models/approval.py, addons/cm_procurement/models/product.py (_cm_budget_left)` |
 | M04-03 | Own crusher first; per-line routing transfer vs purchase | complete | creates a draft transfer for A's stores; moves nothing itself; `addons/cm_procurement/models/requisition.py (_cm_route), addons/cm_procurement/models/stock_location.py` |
-| M04-04 | Vendor master | complete | Odoo's vendor record (PAN, contacts, bank, terms, prices) under Procurement > Vendors; managers maintain it, buyers read it; `addons/cm_procurement/views/cm_procurement_views.xml (menu_cm_vendors)` |
+| M04-04 | Vendor master | complete | Odoo's vendor record under Procurement > Vendors, listed from the first quote; managers maintain it, buyers read it; `addons/cm_procurement/views/cm_procurement_views.xml, addons/cm_procurement/models/purchase_order.py` |
 | M04-05 | Three-quote comparison, chosen vendor + reason | complete | reason always required; fewer than three quotes is recorded on the order; `addons/cm_procurement/models/purchase_order.py (cm_choose)` |
-| M04-06 | PO, approvals, lead times | complete | every construction order needs the manager until limits are configured (Q1); `addons/cm_procurement/models/purchase_order.py, addons/cm_procurement/models/material_plan.py (lead_days)` |
+| M04-06 | PO, approvals, lead times | complete | every construction order needs the manager until limits are configured (Q1); vendor, price and quantity are locked once the order is sent for approval, also through the API; `addons/cm_procurement/models/purchase_order.py, addons/cm_procurement/models/material_plan.py (lead_days)` |
 | M04-07 | Reorder and seasonal stockpile flags | complete | only when daily use, lead time or stockpile date is configured (Q9); `addons/cm_procurement/models/material_plan.py` |
 | M04-08 | Price history latest/lowest/average, price-jump alert | complete | alert threshold is a company setting, empty by default; `addons/cm_procurement/models/product.py` |
 | M04-09 | Required vs purchased vs issued; wastage warnings | complete | issued quantity comes from A's material cost events; `addons/cm_procurement/models/material_plan.py` |
@@ -141,7 +141,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | M10-06 | Project costing / P&L, cost-code totals reconcile | complete | totals equal the cost ledger; `addons/cm_finance/models/report.py` |
 | M10-07 | Cash-flow forecast, loans/EMIs, interest, bank charges, overheads, fees | complete | overhead and fees use overhead cost codes and the testing cost type; shared overhead split needs a policy (Q4); `addons/cm_finance/models/loan.py, addons/cm_finance/models/report.py (_report_cash)` |
 | M10-08 | Closed periods cannot be edited | complete | Odoo lock dates also block daily logs, measurements and cost events; `addons/cm_ledger/models/closed_period.py, addons/cm_ledger/models/res_company.py` |
-| M10-09 | Payroll/SSF postings, NFRS reporting | partial | payroll and SSF entries, trial balance, income statement, balance sheet. Not a certified NFRS report set; `addons/cm_labour/models/payroll.py, addons/cm_finance/models/report.py` |
+| M10-09 | Payroll/SSF postings, NFRS reporting | complete | payroll and SSF entries; balance sheet, income statement, changes in equity, cash flow and trial balance, from posted entries. Notes and NFRS sign-off are the accountant's; no compliance is claimed; `addons/cm_labour/models/payroll.py, addons/cm_finance/models/report.py` |
 
 ## M11 Quality, safety, compliance — A / P4 [C2–3,5–7,12,19]
 | ID | Requirement | Status | Evidence / gap |
@@ -168,7 +168,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | M13-03 | Earned value, actual cost, cost per unit (zero denominator = unavailable) | complete | missing budget rates are named, never counted as zero; `addons/cm_finance/models/report.py (_value, _report_items)` |
 | M13-04 | Alerts list (low stock, price jump, rental expiry, idle, budget, deliveries, mismatch, ready) | complete | stock, price, budget, deliveries, mismatch, ready requests, idle, retention, rental and permit expiry, guarantees, tender deadlines; `addons/cm_finance/models/alerts.py, addons/cm_tender/models/alerts.py, addons/cm_plant_finance/models/plant.py` |
 | M13-05 | Totals reconcile to source and show last sync; no hardcoded data | complete | read from posted records on opening, with the time shown; CSV export; `addons/cm_finance/models/report.py, addons/cm_finance/static/src/reports.js` |
-| M13-06 | SMS/WhatsApp only with configured provider | missing | integration open (Q8) |
+| M13-06 | SMS/WhatsApp only with configured provider | missing | blocked: no provider, triggers or credentials supplied (Q8). PRD §M13 requires documented configuration first; `—` |
 
 ## X Cross-cutting (PRD §2, §5)
 | ID | Requirement | Status | Evidence / gap |
@@ -179,7 +179,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | X-04 | Audit trail | complete | hash chain `cm_audit/models/cm_audit_log.py:11`, `test_audit.py` |
 | X-05 | Closed-period protection | complete | same as M10-08; phone receives error code `closed_period`; `addons/cm_ledger/models/closed_period.py` |
 | X-06 | Backup and export | complete | backup and restore tested on a separate server stack; office roles can export to Excel, site roles cannot; `docs/OPERATIONS.md, docker-compose.prod.yml, addons/cm_ledger/security/cm_ledger_security.xml` |
-| X-07 | Nepali/English field labels | partial | Nepali switch for B's screens; wording needs a native speaker; office screens still English; `site-app/src/i18n.ts` |
+| X-07 | Nepali/English field labels | partial | every label, button and status of the phone app, stores included, in Nepali and English. Open: check by a native speaker; longer hints and the office screens are English; `site-app/src/i18n.ts` |
 | X-08 | BS/AD dates, verified conversion | complete | `cm_base/bikram_sambat.py:31-70`, `test_bikram_sambat.py`, `site-app/src/bs.test.ts` |
 | X-09 | Shrawan–Ashadh fiscal year | complete | derived from the verified BS calendar, not a fixed AD date; `addons/cm_base/bikram_sambat.py (fiscal_year)` |
 | X-10 | Managers approve POs and payments on phone | complete | requests, orders and vendor bill payments; `site-app/src/manager/Approvals.tsx, addons/cm_procurement/models/approval.py` |
@@ -225,4 +225,4 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | DES-07 | M5 Daily report (Work step) | complete | ; `site-app/src/engineer/Report.tsx` |
 | DES-08 | M6 Request material | complete | ; `site-app/src/engineer/Request.tsx` |
 | DES-09 | Minimal wireframes for Stock, Transfer, Count, More | partial | Stock, Transfer, Count, Requests, More built with the same components (no mockup; no separate wireframe file); visual regression automation not set up |
-| DES-10 | Visual regression of six screens, small screens, Nepali labels | missing | when screens exist |
+| DES-10 | Visual regression of six screens, small screens, Nepali labels | complete | 14 screens compared with the approved images, limit 1% changed pixels; `scripts/e2e-phone.mjs, scripts/e2e-phone.sh, docs/prd-v2/screens/b-*.png` |

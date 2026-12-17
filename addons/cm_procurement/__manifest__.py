@@ -1,7 +1,7 @@
 {
     "name": "Construction Procurement",
     "summary": "Material requests, crusher-first routing, quotes, PO approval, price history and three-way match (M04, M09-02)",
-    "version": "19.0.1.0.1",
+    "version": "19.0.1.0.2",
     "category": "Services/Project",
     "author": "Site-to-Bill",
     "license": "LGPL-3",

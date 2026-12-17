@@ -4,7 +4,7 @@ For the person who runs the server. Every command here was tested on 17 December
 
 ## What you need
 
-- A Linux server with Docker and Compose 2.24 or newer. Start with 4 CPU cores and 8 GB of memory, then adjust to real use.
+- A Linux server with Docker, Compose 2.24 or newer, and `unzip`. Start with 4 CPU cores and 8 GB of memory, then adjust to real use.
 - A domain name that points to the server, with ports 80 and 443 open. Phones need HTTPS to work offline.
 - Git access to this repository.
 
@@ -36,7 +36,7 @@ prod() { docker compose -f docker-compose.yml -f docker-compose.prod.yml "$@"; }
 **4. Create the database.** To move an existing system here, follow [Restore](#restore) instead.
 
 ```bash
-prod run --rm odoo -- -d site_to_bill -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance --stop-after-init
+prod run --rm odoo -- -d site_to_bill -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance,cm_quality,cm_documents --stop-after-init
 ```
 
 **5. Set the admin password, currency and country.** Use the script in the README's setup step 3, with `prod` instead of
@@ -58,12 +58,16 @@ feature that needs one stops and names it.
 One file holds the database and all photos and attachments.
 
 ```bash
-mkdir -p backups && chmod 700 backups
-prod exec -T odoo sh -c 'PGPASSWORD="$PASSWORD" exec odoo db --db_host "$HOST" -r "$USER" dump site_to_bill -' > backups/site_to_bill-$(date +%F-%H%M).zip
-unzip -tq 'backups/site_to_bill-*.zip'
+scripts/backup.sh site_to_bill
 ```
 
-- Run it every night with `cron`, and before every upgrade.
+It prints the file name when the backup is complete and checked. Run it before every upgrade, and every night with `cron`
+(`crontab -e`, here at 01:15, with your own path):
+
+```
+15 1 * * * /srv/site-to-bill/scripts/backup.sh site_to_bill
+```
+
 - **Copy the file to another place.** A backup on the same server is lost with the server.
 - It contains private data: names, wages and bills. Restrict who can read it, and never commit it to Git. `backups/` is ignored.
 - Keep `.env` and `config/odoo.conf` somewhere safe as well. They are not in the backup.
@@ -104,7 +108,7 @@ Phones keep working while the server is stopped and send their entries afterward
 **From version 1**, add the new modules in the same command:
 
 ```bash
-prod run --rm odoo -- -d site_to_bill -u cm_base -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance --stop-after-init
+prod run --rm odoo -- -d site_to_bill -u cm_base -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance,cm_quality,cm_documents --stop-after-init
 ```
 
 **If an upgrade goes wrong:** go back to the previous release with `git checkout <tag>`, then restore the backup.

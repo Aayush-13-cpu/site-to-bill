@@ -65,7 +65,7 @@ export function Report(c: Ctx) {
             {planned.map(({ item, planned: target }) => {
               const line = d.work.find((l) => l.boq_item_id === item.id)
               return (
-                <section key={item.id} className="card work"><h2>{item.name}</h2><p>Planned today: {num(target)} {item.unit}</p>
+                <section key={item.id} className="card work"><h2>{item.name}</h2><p>{t('Planned today')}: {num(target)} {item.unit}</p>
                   <label className="done"><span>{t('Done')}</span><input type="number" inputMode="decimal" min="0" step="any" aria-label={`Done, ${item.name}`} value={line?.quantity ?? ''} onChange={(e) => setDone(item.id, e.target.value === '' ? null : Number(e.target.value))} /><em>{item.unit}</em></label>
                   {line && locations.length > 1 && <Select label={t('Location')} value={line.location_id} options={locations.map((x) => [x.id, x.name])} onChange={(v) => setLocation(line.uuid, item.id, v)} />}
                   {line && !locations.length && <p className="hint warn">Add a site location in the office first.</p>}
@@ -84,7 +84,7 @@ export function Report(c: Ctx) {
                 <Num label={t('Done')} unit={boq.find((b) => b.id === l.boq_item_id)?.unit} value={l.quantity} onChange={(v) => form.setField('work', l.uuid, 'quantity', v)} />
               </LineBox></div>
             ))}
-            <button className="dashed" onClick={() => form.addLine('work', locations.length === 1 ? { location_id: locations[0].id } : {})}><Plus size={20} aria-hidden /> Add other work</button>
+            <button className="dashed" onClick={() => form.addLine('work', locations.length === 1 ? { location_id: locations[0].id } : {})}><Plus size={20} aria-hidden /> {t('Add other work')}</button>
             <section className="card"><h2>{t('Delays')}</h2>
               {d.delay.map((l, i) => (
                 <LineBox key={l.uuid} label={`delay ${i + 1}`} incomplete={!isComplete('delay', l)} onRemove={() => form.removeLine('delay', l.uuid)}>
@@ -92,7 +92,7 @@ export function Report(c: Ctx) {
                   <Num label="Hours lost" unit="h" value={l.hours} onChange={(v) => form.setField('delay', l.uuid, 'hours', v)} />
                   <Text label="What happened" value={l.note} onChange={(v) => form.setField('delay', l.uuid, 'note', v)} /></LineBox>
               ))}
-              <button className="dashed" onClick={() => form.addLine('delay')}><Plus size={20} aria-hidden /> Add a delay</button></section>
+              <button className="dashed" onClick={() => form.addLine('delay')}><Plus size={20} aria-hidden /> {t('Add a delay')}</button></section>
           </>}
           {step === 1 && <>
             <Tip id="labour">Choose a worker by name, or enter a whole gang with a head count.</Tip>
@@ -110,7 +110,7 @@ export function Report(c: Ctx) {
                 <div className="row"><Num label="Hours each" unit="h" value={l.hours} onChange={(v) => form.setField('labour', l.uuid, 'hours', v)} /><Num label={t('Overtime')} unit="h" value={l.ot_hours} onChange={(v) => form.setField('labour', l.uuid, 'ot_hours', v)} /></div>
               </LineBox></div>
             ))}
-            <button className="dashed" onClick={() => form.addLine('labour', { boq_item_id: lastItem })}><Plus size={20} aria-hidden /> Add workers</button>
+            <button className="dashed" onClick={() => form.addLine('labour', { boq_item_id: lastItem })}><Plus size={20} aria-hidden /> {t('Add workers')}</button>
           </>}
           {step === 2 && <>
             {d.equipment.map((l, i) => (
@@ -120,18 +120,18 @@ export function Report(c: Ctx) {
                 <Text label="Why idle or broken (optional)" value={l.note} onChange={(v) => form.setField('equipment', l.uuid, 'note', v)} />
               </LineBox></div>
             ))}
-            <button className="dashed" onClick={() => form.addLine('equipment')}><Plus size={20} aria-hidden /> Add a machine</button>
-            <section className="card"><h2>Materials used</h2>
+            <button className="dashed" onClick={() => form.addLine('equipment')}><Plus size={20} aria-hidden /> {t('Add a machine')}</button>
+            <section className="card"><h2>{t('Materials used')}</h2>
               {d.material.map((l, i) => (
                 <LineBox key={l.uuid} label={`material ${i + 1}`} incomplete={!isComplete('material', l)} onRemove={() => form.removeLine('material', l.uuid)}>
                   <Select label={t('Material')} value={l.product_id} options={m.products.map((p) => [p.id, p.name])} onChange={(v) => form.setField('material', l.uuid, 'product_id', v)} />
                   <Num label={t('Quantity')} unit={m.products.find((p) => p.id === l.product_id)?.uom} value={l.quantity} onChange={(v) => form.setField('material', l.uuid, 'quantity', v)} /></LineBox>
               ))}
-              <button className="dashed" onClick={() => form.addLine('material')}><Plus size={20} aria-hidden /> Add a material</button></section>
+              <button className="dashed" onClick={() => form.addLine('material')}><Plus size={20} aria-hidden /> {t('Add a material')}</button></section>
           </>}
           {step === 3 && <>
             <div className="photos">{d.photos.map((p) => <Thumb key={p.uuid} id={p.uuid} uploaded={p.uploaded} />)}</div>
-            <label className="dashed file-btn"><Camera size={20} aria-hidden /> Take or add photos
+            <label className="dashed file-btn"><Camera size={20} aria-hidden /> {t('Take or add photos')}
               <input className="visually-hidden" type="file" accept="image/*" capture="environment" multiple onChange={(e) => { form.addPhotos(e.target.files); e.target.value = '' }} /></label>
             <Text label={t('Remarks')} multiline value={d.remarks} onChange={(v) => form.change((x) => void (x.remarks = v))} />
             {incomplete > 0 && <p className="hint warn">Finish or remove {incomplete} incomplete line{incomplete > 1 ? 's' : ''} before sending.</p>}
@@ -140,7 +140,7 @@ export function Report(c: Ctx) {
       </main>
       <footer className="actions two">
         <button className="btn secondary" onClick={() => c.go('home')}>{t('Save draft')}</button>
-        {step < 3 ? <button className="btn primary" onClick={() => { setStep(step + 1); window.scrollTo(0, 0) }}>Next: {t(STEPS[step + 1])}</button>
+        {step < 3 ? <button className="btn primary" onClick={() => { setStep(step + 1); window.scrollTo(0, 0) }}>{t('Next')}: {t(STEPS[step + 1])}</button>
           : m.user.can_submit && !c.locked ? <button className="btn primary" disabled={incomplete > 0} onClick={send}>{t('Send report')}</button>
             : <button className="btn primary" onClick={() => c.go('home')}>{t('Done')}</button>}
       </footer>

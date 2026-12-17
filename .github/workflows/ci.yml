@@ -34,14 +34,52 @@ jobs:
           sed "s/change-me/$(openssl rand -hex 24)/" .env.example > .env
           sed "s/change-me/$(openssl rand -hex 24)/" config/odoo.conf.example > config/odoo.conf
       - run: scripts/test-odoo.sh
+  phone-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - name: Settings files with throwaway passwords
+        run: |
+          sed "s/change-me/$(openssl rand -hex 24)/" .env.example > .env
+          sed "s/change-me/$(openssl rand -hex 24)/" config/odoo.conf.example > config/odoo.conf
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core # the Nepali letters of the approved screens
+      - run: scripts/e2e-phone.sh shots
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: {name: screens, path: shots}
+  upgrade:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.event.pull_request.base.sha }}"}
+      - name: Settings files with throwaway passwords
+        run: |
+          sed "s/change-me/$(openssl rand -hex 24)/" .env.example > .env
+          sed "s/change-me/$(openssl rand -hex 24)/" config/odoo.conf.example > config/odoo.conf
+      - name: Install the version on main, with demo data
+        run: |
+          docker compose run --rm -T odoo -- -d cm_up -i "$(ls -d addons/cm_*/ | xargs -n1 basename | paste -sd, -)" --stop-after-init --log-level=warn
+          docker compose run --rm -T odoo -- shell -d cm_up --no-http --log-level=warn < scripts/seed_demo.py > /dev/null
+      - uses: actions/checkout@v4
+        with: {clean: false}
+      - name: Upgrade it to this branch
+        run: |
+          docker compose run --rm -T odoo -- -d cm_up -u cm_base -i "$(ls -d addons/cm_*/ | xargs -n1 basename | paste -sd, -)" --stop-after-init 2>&1 | tee upgrade.log | grep -E " (ERROR|CRITICAL|WARNING) " -A 20 || true
+          grep -q "Modules loaded" upgrade.log && ! grep -qE " (ERROR|CRITICAL) " upgrade.log
   contracts:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Fixtures and API descriptions are valid
+      - name: Python lint, fixtures and API descriptions
         run: |
-          pip install --quiet pyyaml
+          pip install --quiet pyyaml ruff
+          ruff check addons scripts --select F,E9 --exclude __init__.py,__manifest__.py --config 'builtins=["env"]'
           python3 - <<'PY'
           import json, pathlib, yaml
           for f in sorted(pathlib.Path(".").glob("addons/*/tests/fixtures/*.json")): json.loads(f.read_text()); print("ok", f)

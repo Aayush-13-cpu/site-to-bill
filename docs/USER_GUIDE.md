@@ -45,11 +45,19 @@ Click a line to open it.
 4. **Bills:** choose the project and the date. Quantities, retention, advance, TDS and VAT are filled in. Submit, then print.
 5. **Contracts:** tenders, estimates, guarantees, variations and extensions of time. Extra work can be billed after its variation is approved.
 
+## Crusher supervisor
+
+The office gives you the role **Crusher Supervisor**.
+
+1. **Crusher > Production Batches:** enter the raw material, the grades produced and the running hours, then confirm.
+2. **Crusher > Dispatches:** enter the truck, the grade and the tonnes. The site store receives the same load.
+
 ## Buyer
 
 1. **Procurement > Requests:** open an approved request and create quotes for up to three vendors.
 2. Compare, click **Choose** and write why.
 3. Send the order for approval. A price jump is shown before you order.
+4. After that, only the manager can change the vendor, price or quantity. To correct something, ask the manager to reject the order.
 
 ## Finance
 
@@ -57,5 +65,6 @@ Click a line to open it.
 2. **Vendor bills:** a bill must match the order and the receipt before the manager can approve payment.
 3. **Wages:** approved attendance becomes wages. Calculate the payroll, have it approved, then post it.
 4. **Project:** set a machine cost code under Site reporting, so machine hours reach the project's cost.
-5. **Finance > Reports:** choose a report and period. **Export CSV** opens in Excel.
+5. **Finance > Reports:** cost and profit by project, cash forecast, trial balance, income statement, balance sheet, cash flow and changes
+   in equity. Choose a period. **Export CSV** opens in Excel.
 6. To close a month, set **Closed up to** in Finance Setup. After that, nobody can post into it.

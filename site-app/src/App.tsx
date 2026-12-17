@@ -237,7 +237,7 @@ export function App() {
       <div className="app"><main><div className="card empty">
         <HardHat size={40} aria-hidden />
         {needLogin ? (
-          <><p>Log in once to download your projects.</p><a className="btn primary" href={LOGIN_URL}><LogIn size={20} aria-hidden /> Log in</a></>
+          <><p>Log in once to download your projects.</p><a className="btn primary" href={LOGIN_URL}><LogIn size={20} aria-hidden /> {t('Log in')}</a></>
         ) : masters ? <p>No projects are shared with you yet. Ask the office to add you.</p>
           : online ? <p>Loading your projects…</p> : <p>Connect to the internet once to download your projects. After that the app works offline.</p>}
       </div></main></div>
@@ -269,7 +269,7 @@ export function App() {
     <div className={`app ${tabbed ? 'tabbed' : ''}`} lang={getLang()}>
       {needLogin && (
         <div className="banner danger" role="alert"><span>Your login expired. Entries are safe on this phone.</span>
-          <a className="btn small" href={LOGIN_URL}><LogIn size={18} aria-hidden /> Log in</a></div>
+          <a className="btn small" href={LOGIN_URL}><LogIn size={18} aria-hidden /> {t('Log in')}</a></div>
       )}
       {saveError && <div className="banner danger" role="alert">Could not save on this phone (storage full?). Free some space and try again.</div>}
       {screen === 'report' ? <Report {...ctx} /> : screen === 'request' ? <Request {...ctx} key={request?.uuid ?? 'new'} />
