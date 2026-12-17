@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Quality test records -->
+    <record id="view_cm_quality_test_form" model="ir.ui.view">
+        <field name="name">cm.quality.test.form</field>
+        <field name="model">cm.quality.test</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="test_type"/>
+                            <field name="boq_item_id"/>
+                            <field name="location_id"/>
+                            <field name="pour_layer"/>
+                            <field name="date"/>
+                            <field name="date_bs"/>
+                        </group>
+                        <group>
+                            <field name="sample_ref"/>
+                            <field name="lab_name"/>
+                            <field name="measured_value"/>
+                            <field name="threshold_value"/>
+                            <field name="unit"/>
+                            <field name="result"/>
+                            <field name="lab_bill_amount" widget="monetary"/>
+                            <field name="cm_cost_missing" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cm_quality_test_tree" model="ir.ui.view">
+        <field name="name">cm.quality.test.tree</field>
+        <field name="model">cm.quality.test</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="test_type"/>
+                <field name="boq_item_id"/>
+                <field name="date"/>
+                <field name="date_bs"/>
+                <field name="result" decoration-danger="result == 'fail'" decoration-success="result == 'pass'"/>
+                <field name="lab_bill_amount" widget="monetary" optional="show"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cm_quality_test" model="ir.actions.act_window">
+        <field name="name">Quality Tests</field>
+        <field name="res_model">cm.quality.test</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Safety checklists -->
+    <record id="view_cm_safety_checklist_form" model="ir.ui.view">
+        <field name="name">cm.safety.checklist.form</field>
+        <field name="model">cm.safety.checklist</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_complete" type="object" string="Complete" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="checklist_type"/>
+                        <field name="project_id"/>
+                        <field name="location_id"/>
+                        <field name="boq_item_id"/>
+                        <field name="date"/>
+                        <field name="date_bs"/>
+                        <field name="inspector_id"/>
+                        <field name="any_fail" readonly="1"/>
+                    </group>
+                    <field name="line_ids">
+                        <list editable="bottom">
+                            <field name="item"/>
+                            <field name="status"/>
+                            <field name="note"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cm_safety_checklist_tree" model="ir.ui.view">
+        <field name="name">cm.safety.checklist.tree</field>
+        <field name="model">cm.safety.checklist</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="checklist_type"/>
+                <field name="project_id"/>
+                <field name="date"/>
+                <field name="any_fail" decoration-danger="any_fail"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cm_safety_checklist" model="ir.actions.act_window">
+        <field name="name">Safety Checklists</field>
+        <field name="res_model">cm.safety.checklist</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Safety incidents -->
+    <record id="view_cm_safety_incident_form" model="ir.ui.view">
+        <field name="name">cm.safety.incident.form</field>
+        <field name="model">cm.safety.incident</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_close" type="object" string="Close" class="btn-primary"
+                            invisible="status != 'open'"/>
+                    <field name="status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="project_id"/>
+                        <field name="location_id"/>
+                        <field name="boq_item_id"/>
+                        <field name="date"/>
+                        <field name="date_bs"/>
+                        <field name="severity"/>
+                        <field name="reported_by_id"/>
+                        <field name="description"/>
+                        <field name="corrective_action"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cm_safety_incident_tree" model="ir.ui.view">
+        <field name="name">cm.safety.incident.tree</field>
+        <field name="model">cm.safety.incident</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="date"/>
+                <field name="severity" decoration-danger="severity in ('major', 'fatal')"/>
+                <field name="status"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cm_safety_incident" model="ir.actions.act_window">
+        <field name="name">Safety Incidents</field>
+        <field name="res_model">cm.safety.incident</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Compliance permits -->
+    <record id="view_cm_compliance_permit_form" model="ir.ui.view">
+        <field name="name">cm.compliance.permit.form</field>
+        <field name="model">cm.compliance.permit</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="permit_type"/>
+                        <field name="project_id"/>
+                        <field name="issuing_authority"/>
+                        <field name="permit_number"/>
+                        <field name="issue_date"/>
+                        <field name="expiry_date"/>
+                        <field name="days_until_expiry" readonly="1"/>
+                        <field name="expiry_alert" widget="boolean_toggle" readonly="1"/>
+                        <field name="fee" widget="monetary"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cm_compliance_permit_tree" model="ir.ui.view">
+        <field name="name">cm.compliance.permit.tree</field>
+        <field name="model">cm.compliance.permit</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="permit_type"/>
+                <field name="project_id"/>
+                <field name="expiry_date"/>
+                <field name="expiry_alert" decoration-danger="expiry_alert"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cm_compliance_permit" model="ir.actions.act_window">
+        <field name="name">Permits &amp; Licences</field>
+        <field name="res_model">cm.compliance.permit</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_quality_root" name="Quality &amp; Safety" sequence="85" parent="project.menu_main_pm"
+              action="action_cm_quality_test"/>
+    <menuitem id="menu_quality_tests" name="Quality Tests" sequence="1" parent="menu_quality_root"
+              action="action_cm_quality_test"/>
+    <menuitem id="menu_safety_checklists" name="Safety Checklists" sequence="2" parent="menu_quality_root"
+              action="action_cm_safety_checklist"/>
+    <menuitem id="menu_safety_incidents" name="Safety Incidents" sequence="3" parent="menu_quality_root"
+              action="action_cm_safety_incident"/>
+    <menuitem id="menu_compliance_permits" name="Permits &amp; Licences" sequence="4" parent="menu_quality_root"
+              action="action_cm_compliance_permit"/>
+</odoo>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_cm_quality_test" model="ir.sequence">
+        <field name="name">Quality Test</field>
+        <field name="code">cm.quality.test</field>
+        <field name="prefix">QT/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_cm_safety_checklist" model="ir.sequence">
+        <field name="name">Safety Checklist</field>
+        <field name="code">cm.safety.checklist</field>
+        <field name="prefix">CHK/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_cm_safety_incident" model="ir.sequence">
+        <field name="name">Safety Incident</field>
+        <field name="code">cm.safety.incident</field>
+        <field name="prefix">INC/</field>
+        <field name="padding">4</field>
+    </record>
+    <record id="seq_cm_compliance_permit" model="ir.sequence">
+        <field name="name">Compliance Permit</field>
+        <field name="code">cm.compliance.permit</field>
+        <field name="prefix">PRM/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

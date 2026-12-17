@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cm_quality_test_engineer,cm.quality.test engineer,model_cm_quality_test,cm_base.group_site_engineer,1,1,1,0
+access_cm_quality_test_user,cm.quality.test user,model_cm_quality_test,base.group_user,1,0,0,0
+access_cm_safety_checklist_munshi,cm.safety.checklist munshi,model_cm_safety_checklist,cm_base.group_munshi,1,1,1,0
+access_cm_safety_checklist_user,cm.safety.checklist user,model_cm_safety_checklist,base.group_user,1,0,0,0
+access_cm_safety_checklist_line_munshi,cm.safety.checklist.line munshi,model_cm_safety_checklist_line,cm_base.group_munshi,1,1,1,1
+access_cm_safety_incident_munshi,cm.safety.incident munshi,model_cm_safety_incident,cm_base.group_munshi,1,1,1,0
+access_cm_safety_incident_user,cm.safety.incident user,model_cm_safety_incident,base.group_user,1,0,0,0
+access_cm_compliance_permit_pm,cm.compliance.permit pm,model_cm_compliance_permit,cm_base.group_pm,1,1,1,0
+access_cm_compliance_permit_user,cm.compliance.permit user,model_cm_compliance_permit,base.group_user,1,0,0,0

@@ -7,9 +7,9 @@
     "license": "LGPL-3",
     "depends": ["maintenance", "hr", "cm_dpr", "cm_ledger"],
     "data": [
-        "security/cm_equipment_security.xml",
         "security/ir.model.access.csv",
         "data/sequences.xml",
+        "data/cron.xml",
         "views/cm_equipment_views.xml",
     ],
 }

@@ -63,7 +63,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M06-01 | A | P2 | cm_equipment/models/equipment.py | cm_equipment/tests/test_equipment.py | done |
 | M06-02 | A | P2 | cm_site_log_lines.py:105-113 | — | partial |
 | M06-03 | A | P2 | cm_site_log_lines.py:12 | — | partial |
-| M06-04 | A | P2 | cm_equipment/models/equipment.py | — | done |
+| M06-04 | A | P2 | cm_equipment/models/equipment.py, data/cron.xml | cm_equipment/tests/test_equipment.py::test_preventive_maintenance_triggers_once, ::test_preventive_maintenance_not_due_yet | complete |
 | M06-05 | A | P2 | cm_equipment/models/site_log.py | test_owned_cost_posted_on_approve, test_equipment_cost_reaches_shared_ledger, test_equipment_cost_missing_without_work_item | done |
 | M06-06 | A | P2 | cm_equipment/models/rental.py | test_expiry_alert | done |
 | M06-07 | A | P2 | cm_equipment/models/rental.py | test_hired_minimum_billing_respected | done |
@@ -94,11 +94,11 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M10-07 | B | P1–P3 | addons/cm_finance/models/loan.py, addons/cm_finance/models/report.py (_report_cash) | cm_finance/tests/test_finance.py::test_loan_plan_clears_exactly_and_posts_interest, cm_finance/tests/test_reports.py::test_cash_forecast_lists_every_expected_payment_once | complete |
 | M10-08 | B | P1–P3 | addons/cm_ledger/models/closed_period.py, addons/cm_ledger/models/res_company.py | cm_ledger/tests/test_cost_ledger.py::test_closed_period_blocks_costs_and_site_records | complete |
 | M10-09 | B | P1–P3 | addons/cm_labour/models/payroll.py, addons/cm_finance/models/report.py | cm_finance/tests/test_reports.py::test_statements_balance | partial |
-| M11-01 | A | P4 | — | — | missing |
-| M11-02 | A | P4 | — | — | missing |
+| M11-01 | A | P4 | cm_quality/models/test_record.py | cm_quality/tests/test_quality.py::test_confirm_without_lab_bill_does_not_post | complete |
+| M11-02 | A | P4 | cm_quality/models/checklist.py, incident.py | cm_quality/tests/test_quality.py::test_checklist_any_fail_computed_from_lines, ::test_incident_close_requires_corrective_action | complete |
 | M11-03 | A | P4 | cm_audit_finding.py:24 | — | partial |
-| M11-04 | A | P4 | — | — | missing |
-| M11-05 | A | P4 | — | — | missing |
+| M11-04 | A | P4 | cm_quality/models/test_record.py:50-66 | cm_quality/tests/test_quality.py::test_confirm_with_lab_bill_posts_to_ledger, ::test_confirm_without_cost_code_flags_missing | complete |
+| M11-05 | A | P4 | cm_quality/models/permit.py | cm_quality/tests/test_quality.py::test_permit_expiry_alert_within_30_days | complete |
 | M12-01 | A | P4 | — | — | missing |
 | M12-02 | A | P4 | cm_site_app/models/cm_sync_operation.py:_cm_attach, cm_store/models/sync.py | cm_store/tests/test_store.py::test_challan_photo_attaches_to_receipt_by_uuid_and_hash; cm_site_app/tests/test_ops.py::test_attachment_only_for_registered_models | partial |
 | M12-03 | A | P4 | site-app/src/store.ts:107 | site-app/src/sync.test.ts; test_sync.py photo idempotency | complete |
