@@ -1,7 +1,7 @@
 {
     "name": "Construction Cost Ledger",
     "summary": "Cost codes, material recipes and one cost ledger on Odoo's analytic lines (shared contract for all cm_ modules)",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Services/Project",
     "author": "Site-to-Bill",
     "license": "LGPL-3",

@@ -1,0 +1,21 @@
+# Production settings on top of docker-compose.yml: no development reload, several workers, HTTPS. See docs/OPERATIONS.md.
+# docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  odoo:
+    command: ["--", "-d", "${DB_NAME:?set DB_NAME in .env}", "--db-filter=^${DB_NAME}$$", "--proxy-mode", "--workers=${ODOO_WORKERS:-4}", "--max-cron-threads=1"]
+    ports: !reset []
+  caddy:
+    image: caddy:2
+    depends_on: [odoo]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN in .env}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    restart: unless-stopped
+
+volumes:
+  caddy-data:

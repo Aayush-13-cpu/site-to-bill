@@ -5,7 +5,11 @@
         <field name="comment">Records bills, payments, expenses and payroll. Final payment approval stays with the manager.</field>
         <field name="sequence">42</field>
         <field name="privilege_id" ref="cm_base.privilege_construction"/>
-        <field name="implied_ids" eval="[(4, ref('cm_base.group_munshi')), (4, ref('account.group_account_invoice')), (4, ref('analytic.group_analytic_accounting'))]"/>
+        <field name="implied_ids" eval="[(4, ref('cm_base.group_munshi')), (4, ref('account.group_account_invoice')), (4, ref('analytic.group_analytic_accounting')), (4, ref('base.group_allow_export'))]"/>
+    </record>
+    <!-- Odoo refuses Excel exports without this right. Office roles only: site roles do not take lists of data away. -->
+    <record id="cm_base.group_qs" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('base.group_allow_export'))]"/>
     </record>
     <record id="cm_base.group_pm" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('group_accountant')), (4, ref('account.group_account_manager'))]"/>

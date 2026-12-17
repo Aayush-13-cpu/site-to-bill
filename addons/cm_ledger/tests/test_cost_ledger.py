@@ -104,6 +104,11 @@ class TestCostLedger(TransactionCase):
         self.assertEqual((company.chart_template, company.currency_id, company.country_id.code), ("generic_coa", npr, False))
         self.assertFalse(company.account_sale_tax_id | company.account_purchase_tax_id)
 
+    def test_office_roles_can_export_and_site_roles_cannot(self):
+        can = {role: new_test_user(self.env, f"exp_{role}", groups=group).has_group("base.group_allow_export") for role, group in (
+            ("engineer", "cm_base.group_site_engineer"), ("keeper", "cm_base.group_storekeeper"), ("qs", "cm_base.group_qs"), ("finance", "cm_ledger.group_accountant"), ("pm", "cm_base.group_pm"))}
+        self.assertEqual(can, {"engineer": False, "keeper": False, "qs": True, "finance": True, "pm": True})
+
     def test_no_invented_default_tax(self):
         self.assertFalse(self.env.company.account_sale_tax_id | self.env.company.account_purchase_tax_id)
 
