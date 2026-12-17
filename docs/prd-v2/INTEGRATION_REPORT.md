@@ -2,8 +2,8 @@
 
 Date: 17 December 2026. For both developers and the project owner.
 
-**Result:** the modules of both developers work together, and the tested flows reconcile. 118 of 150 requirements are complete, 24 are
-partial and 8 are missing. In Developer B's modules one requirement is open: SMS and WhatsApp, which needs a provider. Some of Developer A's
+**Result:** the modules of both developers work together, and the tested flows reconcile. 121 of 150 requirements are complete, 22 are
+partial and 7 are missing. In Developer B's modules one requirement is open: SMS and WhatsApp, which needs a provider. Some of Developer A's
 older rows in AUDIT.md may already be done; they were not re-checked here.
 
 ## What was tested
