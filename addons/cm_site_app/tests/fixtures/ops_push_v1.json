@@ -1,0 +1,36 @@
+{
+  "_doc": "Contract fixture for POST /cm/api/v1/ops/push (docs/api/sync.md §4). Used by addons/cm_site_app/tests/test_ops.py and site-app/src/outbox.test.ts. '@name' values are replaced with real ids by the server test.",
+  "request": {
+    "ops": [
+      {
+        "op_id": "0b7d3c1e-5f4a-4c2e-9a51-2f1d7e8c9a01",
+        "action": "site_log.upsert",
+        "payload": {
+          "uuid": "6f1c2d3e-4a5b-4c6d-8e7f-901a2b3c4d5e",
+          "project_id": "@project",
+          "date": "@today",
+          "remarks": "Pier P2 footing pour",
+          "submit": false,
+          "work": [{"uuid": "a1b2c3d4-0000-4000-8000-000000000001", "boq_item_id": "@item", "location_id": "@loc", "quantity": 18}],
+          "labour": [],
+          "material": [],
+          "equipment": [],
+          "delay": [],
+          "deleted": []
+        }
+      },
+      {
+        "op_id": "0b7d3c1e-5f4a-4c2e-9a51-2f1d7e8c9a02",
+        "action": "stock.teleport",
+        "payload": {}
+      }
+    ]
+  },
+  "response": {
+    "contract": "1.0.0",
+    "results": [
+      {"op_id": "0b7d3c1e-5f4a-4c2e-9a51-2f1d7e8c9a01", "status": "applied", "result": {"id": 12, "state": "draft"}},
+      {"op_id": "0b7d3c1e-5f4a-4c2e-9a51-2f1d7e8c9a02", "status": "rejected", "error": {"code": "unknown_action", "message": "Unknown action: stock.teleport"}}
+    ]
+  }
+}

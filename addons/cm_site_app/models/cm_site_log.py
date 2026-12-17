@@ -8,6 +8,8 @@ from odoo.exceptions import AccessError, UserError
 
 from odoo.addons.cm_dpr.models.cm_site_log import LOCKED_MSG
 
+from .cm_sync_operation import CONTRACT_VERSION
+
 # section -> (line model, {field: type}). Only these keys are ever written: this is the trust boundary.
 SECTIONS = {
     "work": ("cm.site.log.work", {"boq_item_id": int, "location_id": int, "quantity": float, "note": str}),
@@ -77,6 +79,7 @@ class CmSiteLog(models.Model):
         since = fields.Date.context_today(self) - timedelta(days=7)
         logs = self.search_read([("date", ">=", since)], ["project_id", "date", "state"])
         return {
+            "contract": CONTRACT_VERSION,
             "user": {"id": user.id, "name": user.name, "can_submit": user.has_group("cm_base.group_site_engineer")},
             "projects": [{"id": p.id, "name": p.display_name} for p in projects],
             "locations": [{"id": r["id"], "project_id": r["project_id"][0], "name": r["complete_name"]} for r in locations],
