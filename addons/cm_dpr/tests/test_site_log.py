@@ -47,6 +47,10 @@ class TestSiteLog(TransactionCase):
         log.action_approve()
 
     # Data rules ------------------------------------------------------------
+    def test_site_staff_can_pick_any_machine(self):
+        pumps = self.env["maintenance.equipment"].with_user(self.munshi).search([("id", "=", self.pump.id)])
+        self.assertEqual(pumps.name, "Concrete pump")
+
     @mute_logger("odoo.sql_db")
     def test_one_log_per_project_per_day(self):
         self._log()

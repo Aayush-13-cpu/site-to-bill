@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cm_planning.Gantt">
+        <div class="o_action o_cm_gantt h-100 overflow-auto p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <p class="mb-0 text-muted"><span class="o_cm_key planned"/> Planned <span class="o_cm_key actual"/> Done <span class="o_cm_key critical"/> Critical: a delay here moves the finish date</p>
+                <button class="btn btn-primary" t-on-click="edit">Edit activities</button>
+            </div>
+            <p t-if="!state.rows.length" class="text-muted">No dated activities yet. Set the project's start date, then add activities.</p>
+            <div class="o_cm_rows" role="list">
+                <div t-foreach="state.rows" t-as="r" t-key="r.id" class="o_cm_row" role="listitem">
+                    <div class="o_cm_name"><strong t-out="r.name"/><small class="text-muted"><t t-out="r.start_bs"/> to <t t-out="r.end_bs"/> BS</small></div>
+                    <div class="o_cm_track">
+                        <div class="o_cm_today" t-att-style="todayStyle" title="Today"/>
+                        <div t-attf-class="o_cm_bar {{ r.critical ? 'critical' : '' }}" t-att-style="bar(r)" t-att-title="r.start + ' to ' + r.end"/>
+                        <div class="o_cm_bar actual" t-att-style="bar(r, r.actual)"/>
+                    </div>
+                    <div class="o_cm_status"><t t-out="r.actual"/>% done, <t t-out="r.planned"/>% planned<br/>
+                        <small t-out="r.critical ? 'Critical' : r.slack + ' spare days'"/></div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

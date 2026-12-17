@@ -1,21 +1,189 @@
 {
-  "_doc": "Contract fixture for POST /cm/api/v1/masters (docs/api/sync.md §1), contract 1.1.0. Keys added in 1.1.0: user.site_ids, locations[].site_type, boq_items[].cost_code_id, cost_codes, recipes, stores. Checked by addons/cm_site_app/tests/test_masters.py and site-app/src/masters.test.ts. 'stores' stays [] until cm_store is installed.",
+  "_doc": "Contract fixture for POST /cm/api/v1/masters (docs/api/sync.md §1), contract 1.2.0. Keys added in 1.1.0: user.site_ids, locations[].site_type, boq_items[].cost_code_id, cost_codes, recipes, stores. Added in 1.2.0: user.can_store, boq_items[].quantity, and (only when cm_store is installed) stock, open_receipts, in_transit, plans, store_attention, store_today. Checked by addons/cm_site_app/tests/test_masters.py, addons/cm_store/tests/test_store.py and site-app/src/masters.test.ts.",
   "response": {
-    "contract": "1.1.0",
-    "user": {"id": 7, "name": "Hari", "can_submit": true, "site_ids": [5]},
-    "projects": [{"id": 2, "name": "Hospital Block B"}],
-    "locations": [
-      {"id": 5, "project_id": 2, "name": "Block B", "site_type": "site"},
-      {"id": 6, "project_id": 2, "name": "Block B / Ground Floor", "site_type": false}
+    "contract": "1.3.0",
+    "user": {
+      "id": 7,
+      "name": "Hari",
+      "can_submit": true,
+      "site_ids": [
+        5
+      ],
+      "can_store": true
+    },
+    "projects": [
+      {
+        "id": 2,
+        "name": "Hospital Block B"
+      }
     ],
-    "boq_items": [{"id": 9, "project_id": 2, "code": "2.1", "name": "M20 RCC", "unit": "Cu.M", "photo_required": true, "cost_code_id": 11}],
-    "cost_codes": [{"id": 11, "project_id": 2, "code": "HB-RCC", "name": "RCC works"}],
-    "recipes": [{"id": 21, "boq_item_id": 9, "product_id": 3, "quantity": 6.5, "uom_id": 31, "wastage_pct": 0}],
-    "stores": [{"id": 4, "project_id": 2, "location_id": 5, "name": "Block B store"}],
-    "products": [{"id": 3, "name": "OPC Cement", "uom_id": 31, "uom": "Bag (50 kg)"}],
-    "equipment": [{"id": 4, "name": "Concrete pump"}],
-    "trades": [["mason", "Mason (Dakarmi)"]],
-    "delay_causes": [["rain", "Rain / Weather"]],
-    "logs": [{"id": 12, "project_id": 2, "date": "2026-11-17", "state": "submitted"}]
+    "locations": [
+      {
+        "id": 5,
+        "project_id": 2,
+        "name": "Block B",
+        "site_type": "site"
+      },
+      {
+        "id": 6,
+        "project_id": 2,
+        "name": "Block B / Ground Floor",
+        "site_type": false
+      }
+    ],
+    "boq_items": [
+      {
+        "id": 9,
+        "project_id": 2,
+        "code": "2.1",
+        "name": "M20 RCC",
+        "unit": "Cu.M",
+        "photo_required": true,
+        "cost_code_id": 11,
+        "quantity": 120
+      }
+    ],
+    "cost_codes": [
+      {
+        "id": 11,
+        "project_id": 2,
+        "code": "HB-RCC",
+        "name": "RCC works"
+      }
+    ],
+    "recipes": [
+      {
+        "id": 21,
+        "boq_item_id": 9,
+        "product_id": 3,
+        "quantity": 6.5,
+        "uom_id": 31,
+        "wastage_pct": 0
+      }
+    ],
+    "stores": [
+      {
+        "id": 4,
+        "project_id": 2,
+        "location_id": 5,
+        "name": "Block B store"
+      }
+    ],
+    "products": [
+      {
+        "id": 3,
+        "name": "OPC Cement",
+        "uom_id": 31,
+        "uom": "Bag (50 kg)"
+      }
+    ],
+    "equipment": [
+      {
+        "id": 4,
+        "name": "Concrete pump"
+      }
+    ],
+    "trades": [
+      [
+        "mason",
+        "Mason (Dakarmi)"
+      ]
+    ],
+    "delay_causes": [
+      [
+        "rain",
+        "Rain / Weather"
+      ]
+    ],
+    "logs": [
+      {
+        "id": 12,
+        "project_id": 2,
+        "date": "2026-11-17",
+        "state": "submitted"
+      }
+    ],
+    "stock": [
+      {
+        "store_id": 4,
+        "product_id": 3,
+        "quantity": 42
+      }
+    ],
+    "open_receipts": [
+      {
+        "id": 51,
+        "store_id": 4,
+        "reference": "PO-0142",
+        "vendor": "Himalaya Supplies",
+        "product_id": 3,
+        "uom_id": 31,
+        "ordered": 400,
+        "received": 200,
+        "remaining": 200,
+        "due_date": "2026-12-16"
+      }
+    ],
+    "in_transit": [
+      {
+        "id": 63,
+        "uuid": "5a0e8a2c-1b1d-4f7e-9c3a-0000000003a1",
+        "from_store_id": 5,
+        "to_store_id": 4,
+        "product_id": 3,
+        "quantity": 40,
+        "date": "2026-12-16"
+      }
+    ],
+    "plans": [
+      {
+        "boq_item_id": 9,
+        "product_id": 3,
+        "allowance": 780,
+        "issued": 130
+      }
+    ],
+    "store_attention": [
+      {
+        "kind": "low",
+        "store_id": 4,
+        "product_id": 3,
+        "quantity": 42,
+        "minimum": 100
+      },
+      {
+        "kind": "due",
+        "store_id": 4,
+        "product_id": 3,
+        "reference": "PO-0142",
+        "quantity": 200,
+        "date": "2026-12-16"
+      },
+      {
+        "kind": "check",
+        "store_id": 4,
+        "product_id": 3,
+        "reference": "PO-0139",
+        "quantity": 4.2,
+        "ordered": 4.0,
+        "condition": "good",
+        "move_id": 60
+      },
+      {
+        "kind": "ready",
+        "store_id": 4,
+        "product_id": 3,
+        "reference": "R-088",
+        "quantity": 40,
+        "source": "crusher"
+      }
+    ],
+    "store_today": [
+      {
+        "store_id": 4,
+        "received": 3,
+        "issued": 5
+      }
+    ]
   }
 }

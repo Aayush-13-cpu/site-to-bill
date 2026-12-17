@@ -1,0 +1,13 @@
+{
+  "_doc": "Contract fixture for ops/push action stock.issue (docs/api/sync.md §4.2, contract 1.2.0). Quantity is in the product's unit. plan.status: within | exceeded | no_plan.",
+  "request": {"ops": [{
+    "op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000201", "action": "stock.issue",
+    "payload": {"uuid": "5a0e8a2c-1b1d-4f7e-9c3a-0000000002a1", "store_id": "@store", "product_id": "@rebar",
+                "boq_item_id": "@item", "quantity": 600, "recipient": "Foreman, Pier P2 gang", "note": ""}
+  }]},
+  "response": {"contract": "1.3.0", "results": [
+    {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000201", "status": "applied",
+     "result": {"id": 62, "state": "done", "cost_code_id": 11, "stock_left": 2640,
+                "plan": {"status": "within", "allowance": 5200, "issued_before": 3100, "issued_after": 3700}}}
+  ]}
+}

@@ -9,10 +9,10 @@ PROGRESS.md.
 |---|---|---|---|---|---|
 | P0 | CI | gate for both | `.github/workflows/ci.yml`, `scripts/test-odoo.sh` | `feat/b-p0-ci` | merged |
 | P0 | Cost ledger and contracts | M10-01, M10-08, X-01, X-05, X-09 | `addons/cm_ledger`, `docs/contracts`, ADR 0004 | `feat/b-p0-ledger` | merged |
-| P1 | Requests, quotes, PO, approvals, prices, three-way match | M04, M09-02, X-10 | `addons/cm_procurement` | `feat/b-p1-procurement` | PR #5 |
-| P1 | Wages and payroll foundation | M08, M01-07 | `addons/cm_labour` | `feat/b-p1-payroll` | done |
-| P2 | Schedule, daily report, suggestions, phone screens | M03, DES-06 to DES-08 | `addons/cm_planning`, `site-app/src/engineer` | `feat/b-p2-progress` | next |
-| P3 | Subcontracts, RA accounting, expenses, cash, P&L, dashboards | M09-01, M10, M13 | `addons/cm_finance`, `addons/cm_dashboard` | `feat/b-p3-finance` | planned |
+| P1 | Requests, quotes, PO, approvals, prices, three-way match | M04, M09-02, X-10 | `addons/cm_procurement` | `feat/b-p1-procurement` | merged |
+| P1 | Wages and payroll foundation | M08, M01-07 | `addons/cm_labour` | `feat/b-p1-payroll` | merged |
+| P2 | Schedule, daily report, suggestions, phone screens | M03, DES-06 to DES-08 | `addons/cm_planning`, `site-app/src/engineer` | `feat/b-p2-progress` | done |
+| P3 | Subcontracts, RA accounting, expenses, cash, P&L, dashboards | M09-01, M10, M13 | `addons/cm_finance`, `addons/cm_dashboard` | `feat/b-p3-finance` | next |
 | P4 | Tender, estimates, contracts, guarantees, variations | M02 | `addons/cm_tender` | `feat/b-p4-tender` | planned |
 
 ## Log
@@ -29,6 +29,20 @@ approve. Site store and crusher yard are read from `stock.location.cm_project_id
 prices each line with an approved wage rate and posts the cost once. A missing rate never blocks the site: the entry waits and is priced
 when the rate is approved. Payroll uses approved rules only and posts one balanced entry.
 
+**17 Dec 2026, P2.** Schedule with critical path, daily plan, weather, due time, issue requests, and the engineer and manager phone
+screens (M4 to M6). Sync contract 1.2.0. Found and fixed three existing bugs: photos taken offline were refused when the report was
+submitted in the same sync; weather would have been lost the same way; site staff had an empty machine list because Odoo only shows
+equipment to its followers. `scripts/e2e-phone.mjs` runs the whole flow in Chrome with the network really switched off: 27 checks pass.
+
+The phone shell (`App.tsx`, `ui.tsx`, `screens.css`) has role-based tabs. **Developer A:** add store screens as new `Screen` values and
+tabs for the `store` role.
+
+**17 Dec 2026, integration with `feat/a-p1-stores`.** Merged Developer A's stores branch and resolved the overlap: contract 1.3.0 holds
+both sides' 1.2.0 additions; storekeepers start on the store home, others on mine, and people with both roles can switch. New add-on
+`cm_store_procurement` (installs itself when both sides are present) marks store locations, fills "ready" requests, and posts the issue
+cost. **Joint P1 exit gate passes** (`cm_store_procurement/tests/test_joint_gate.py`): request, PO, partial receipt, issue, matched bill,
+payment, each repeated safely.
+
 ## Business settings that are still empty (nothing invented)
 
 | Setting | Needed for | Until it is set |
@@ -42,3 +56,4 @@ when the rate is approved. Payroll uses approved rules only and posts one balanc
 | SSF and tax rules | Payroll | Nothing is deducted, and the payroll says so |
 | Wages, payable and advance accounts | Posting payroll | Posting stops and names the missing account |
 | Employer SSF share as project cost | Labour cost per site | In the general ledger only, not in project cost |
+| Product cost or costing method (Q2) | Cost of issued material | Uses Odoo's product cost. With none, the issue stands and is marked "No cost known" |

@@ -7,9 +7,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 50 |
-| partial | 37 |
-| missing | 63 |
+| complete | 77 |
+| partial | 34 |
+| missing | 39 |
 | incompatible | 0 |
 | **total** | **150** |
 
@@ -48,16 +48,16 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M03 Planning and progress — B / P2 [C2,4–7,12,22; M4–5]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M03-01 | Schedule / Gantt / critical path | missing | Community has no Gantt |
-| M03-02 | Planned vs actual per BOQ item, bars | partial | cumulative progress `cm_dpr/models/cm_boq_item.py:9-18`; no daily plan |
+| M03-01 | Schedule / Gantt / critical path | complete | finish-to-start links, Saturdays off, spare days, chart with planned and done bars; `addons/cm_planning/models/activity.py, addons/cm_planning/static/src/gantt.js` |
+| M03-02 | Planned vs actual per BOQ item, bars | complete | bars on the phone and in the office chart; `addons/cm_planning/models/activity.py (_cm_planned), site-app/src/engineer/Home.tsx` |
 | M03-03 | DPR by BOQ item with delays | complete | `cm_dpr/models/cm_site_log.py:15`, delays `cm_site_log_lines.py:121`, tests `test_site_log.py` |
-| M03-04 | Weather on DPR (Clear/Cloudy/Rain) | missing | only delay cause "rain" |
+| M03-04 | Weather on DPR (Clear/Cloudy/Rain) | complete | ; `addons/cm_planning/models/site_log.py, addons/cm_planning/models/sync.py` |
 | M03-05 | Measurements feed RA without re-entry | complete | `cm_billing/models/cm_measurement.py:37`, `project_project.py:29`, `test_billing.py` |
-| M03-06 | Report steps Work/Labour/Machines/Photos | partial | single-page form `site-app/src/App.tsx`; no stepper |
-| M03-07 | Material suggestions from configured recipes, one-tap issue request, no auto-issue | missing | needs M01-14 |
-| M03-08 | Report due time | missing | — |
+| M03-06 | Report steps Work/Labour/Machines/Photos | complete | four steps; screenshots docs/prd-v2/screens/b-m5-daily-report.png, b-report-*.png; `site-app/src/engineer/Report.tsx` |
+| M03-07 | Material suggestions from configured recipes, one-tap issue request, no auto-issue | complete | configured recipes only; issues nothing by itself; `site-app/src/engineer/logic.ts, addons/cm_planning/models/site_log.py` |
+| M03-08 | Report due time | complete | ; `addons/cm_planning/models/activity.py (cm_report_due), addons/cm_planning/models/site_log.py` |
 | M03-09 | DPR draft survives restart | complete | IndexedDB drafts `site-app/src/store.ts:95`, `sync.test.ts` |
-| M03-10 | Photos on DPR | complete | `cm_site_app/models/cm_site_log.py:_cm_sync_photo`, tests |
+| M03-10 | Photos on DPR | complete | fixed: photos taken offline were refused when the report was submitted at the same time; `site-app/src/sync.ts, addons/cm_site_app/models/cm_site_log.py` |
 
 ## M04 Procurement — B / P1 [C2,12,16–20; M6]
 | ID | Requirement | Status | Evidence / gap |
@@ -76,18 +76,18 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M05 Stores and inventory — A / P1 [C4,12,17,19–20; M1–3]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M05-01 | Receive against PO: stepper, vehicle, challan no./photo, Good/Damaged/Short, note, confirm or draft | missing | — |
-| M05-02 | Issue frequent item to work item, auto cost code, qty, recipient | missing | DPR material line is a consumption note only (`cm_site_log_lines.py:88`) |
-| M05-03 | Stock and BOQ allowance check (Within plan / Exceeded) | missing | — |
-| M05-04 | Transfers between sites and crusher, no double count | missing | — |
-| M05-05 | Stock count with traceable variance | missing | — |
-| M05-06 | Stock balance per store | missing | — |
-| M05-07 | Alerts: low stock / days left, due delivery, challan mismatch, ready request | missing | — |
-| M05-08 | Daily receipt/issue totals | missing | — |
-| M05-09 | Confirmed receipt/issue = exactly one movement; drafts do not post | partial | idempotency infrastructure done (P0 `cm.sync.operation`); no stock entities |
-| M05-10 | Stock and PO balance reconcile | missing | needs B's PO |
-| M05-11 | Damage/short/over-receipt disposition per approved policy | missing | policy not documented (PROGRESS Q2) |
-| M05-12 | Wastage and reorder alerts | missing | — |
+| M05-01 | Receive against PO: stepper, vehicle, challan no./photo, Good/Damaged/Short, note, confirm or draft | complete | P1 `stock.receipt` op on the PO's open receipt line (`cm_store/models/stock.py:_cm_sync_receipt`); Receive screen `site-app/src/StoreApp.tsx` (stepper, vehicle, challan no., challan photo via `attachment.add`, Good/Damaged/Short, note, Confirm / Save as draft); PO = mock `po_open_v1.json` until B's M04 |
+| M05-02 | Issue frequent item to work item, auto cost code, qty, recipient | complete | P1 `stock.issue`: frequent-item chips (last used), work item → automatic cost code on the move, qty stepper, recipient (recent list) |
+| M05-03 | Stock and BOQ allowance check (Within plan / Exceeded) | complete | server `_cm_plan` + phone `stores.ts:planFor` (recipe × BOQ qty × (1+wastage)); no recipe → "No plan" (Q4); exceeding warns, does not block |
+| M05-04 | Transfers between sites and crusher, no double count | partial | P1 foundation: dispatch → company transit → receive, once per dispatch (DB unique key), difference stays in transit + needs attention (Q3); crusher dispatch/linked transfer is M07 (P2) |
+| M05-05 | Stock count with traceable variance | complete | `stock.count` sets Odoo counted qty (+ who counted); office applies (stock manager) → one adjustment move per variance |
+| M05-06 | Stock balance per store | complete | masters `stock` per store (server) + pending projection on phone; Stock screen |
+| M05-07 | Alerts: low stock / days left, due delivery, challan mismatch, ready request | partial | Store home needs-attention: low stock (only with an Odoo reordering rule), due today, challan vs PO / damaged / short, ready requests (hook for B). Days left not shown until daily-use basis decided (Q9); ready requests empty until B's M04 |
+| M05-08 | Daily receipt/issue totals | complete | masters `store_today` (server, user tz) + "waiting to sync" counts on phone |
+| M05-09 | Confirmed receipt/issue = exactly one movement; drafts do not post | complete | one confirmed op = one done move (record uuid unique); duplicate op/uuid never posts twice; drafts stay on the phone (`stores.ts:putFormDraft`, never queued) |
+| M05-10 | Stock and PO balance reconcile | partial | PO balance = Odoo backorder of the receipt line (ordered/received/remaining); verified against the mock PO; joint test with B's real PO pending (P1 gate) |
+| M05-11 | Damage/short/over-receipt disposition per approved policy | partial | damaged/short/over-receipt flagged needs attention and listed for the office (Inventory → Site store entries); disposition rules wait for policy (Q2) |
+| M05-12 | Wastage and reorder alerts | partial | reorder: low-stock alert from Odoo reordering rules; wastage report (consumption vs recipe) not built (needs DPR consumption, M03/B and Q4) |
 
 ## M06 Equipment and rental — A / P2 [C8–10,12,17–19]
 | ID | Requirement | Status | Evidence / gap |
@@ -156,7 +156,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
 | M12-01 | Versioned drawings/contracts/approvals/correspondence, no overwrite | missing | — |
-| M12-02 | Agreements, challans, weighbridge slips, bills attached to records | partial | photos on site log only (`cm_site_app/models/cm_site_log.py:_cm_sync_photo`) |
+| M12-02 | Agreements, challans, weighbridge slips, bills attached to records | partial | site-log photos + P1 challan photo on receipts (`attachment.add`, res_model + record uuid + sha256); agreements/weighbridge/bills later (P2/P4) |
 | M12-03 | Offline captured attachments survive restart and sync | complete | IndexedDB blobs `site-app/src/store.ts:107`, upload idempotent by uuid, tests |
 | M12-04 | Authorized access to documents | partial | attachment access follows record (Odoo); locked-log photo guard `cm_dpr/models/ir_attachment.py:10` |
 
@@ -179,14 +179,14 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | X-04 | Audit trail | complete | hash chain `cm_audit/models/cm_audit_log.py:11`, `test_audit.py` |
 | X-05 | Closed-period protection | complete | same as M10-08; phone receives error code `closed_period`; `addons/cm_ledger/models/closed_period.py` |
 | X-06 | Backup and export | partial | Odoo DB manager + list export; no runbook (final deliverable) |
-| X-07 | Nepali/English field labels | partial | Nepali on mockup tiles not yet built; A3 Nepali language pending |
+| X-07 | Nepali/English field labels | partial | Nepali switch for B's screens; wording needs a native speaker; office screens still English; `site-app/src/i18n.ts` |
 | X-08 | BS/AD dates, verified conversion | complete | `cm_base/bikram_sambat.py:31-70`, `test_bikram_sambat.py`, `site-app/src/bs.test.ts` |
 | X-09 | Shrawan–Ashadh fiscal year | complete | derived from the verified BS calendar, not a fixed AD date; `addons/cm_base/bikram_sambat.py (fiscal_year)` |
-| X-10 | Managers approve POs and payments on phone | partial | server side done; phone screen in P2; `addons/cm_procurement/models/approval.py` |
-| X-11 | Role-specific homes with 5–6 actions | missing | PWA is one DPR screen |
-| X-12 | ≤ 3 taps, dropdowns, favourites, last-used defaults, minimal mandatory fields | partial | dropdowns/pref store `store.ts:108`; no favourites |
+| X-10 | Managers approve POs and payments on phone | complete | requests, orders and vendor bill payments; `site-app/src/manager/Approvals.tsx, addons/cm_procurement/models/approval.py` |
+| X-11 | Role-specific homes with 5–6 actions | complete | store, engineer, supervisor and manager homes; operator and crusher homes are A's P2; `site-app/src/App.tsx, site-app/src/StoreApp.tsx, site-app/src/engineer/Home.tsx` |
+| X-12 | ≤ 3 taps, dropdowns, favourites, last-used defaults, minimal mandatory fields | complete | last-used work item and location, frequent materials, few required fields (A's screens to follow); `site-app/src/engineer/Request.tsx, site-app/src/engineer/Report.tsx` |
 | X-13 | Barcode/QR where possible | missing | — |
-| X-14 | Short in-app tips | missing | — |
+| X-14 | Short in-app tips | complete | one-time tips and short how-to guides; `site-app/src/ui.tsx (Tip), site-app/src/engineer/More.tsx` |
 | X-15 | Decimal quantities and money (no float) | complete | P1: hour/fuel/OT/delay floats get `digits=(16, 2)` → numeric (`cm_site_log_lines.py` `HOURS`); `test_hours_and_fuel_are_decimal_not_float` |
 | X-16 | Sample PDF values only in fixtures/demo | complete | P0 fixture `addons/cm_site_app/tests/fixtures/ops_push_v1.json` |
 | X-17 | Phase-1 scope rule in CLAUDE.md ("no accounting/HR/payroll") | complete | CLAUDE.md rule 3 now = PRD v2 M01–M13 scope per ROADMAP (commit 34eb084) |
@@ -199,16 +199,16 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | SYNC-03 | Atomic durable save before local success; quota failure surfaces | complete (P0) | `site-app/src/outbox.ts: enqueue`, `outbox.test.ts` |
 | SYNC-04 | client UUID, op ID idempotency, duplicate returns original result | complete (P0) | `cm_site_app/models/cm_sync_operation.py`, `test_ops.py` |
 | SYNC-05 | base_version / optimistic concurrency for masters | missing | reserved `stale_version` |
-| SYNC-06 | Draft vs confirmed-local states distinct | partial | DPR draft/submit flag; outbox `pending`; per-entity drafts in P1 |
+| SYNC-06 | Draft vs confirmed-local states distinct | complete | Store receive draft kept locally (never queued) vs confirmed op in outbox; DPR draft/submit as before |
 | SYNC-07 | Pending stock/cost shown separately from confirmed balances | missing | P1 with stock |
-| SYNC-08 | Sync on online, foreground, periodic; bounded backoff | partial | online + 30 s timer `App.tsx:106-108`; no `visibilitychange`, no exponential backoff |
+| SYNC-08 | Sync on online, foreground, periodic; bounded backoff | complete | store: start-up, `online`, `visibilitychange`, timer; bounded exponential backoff 30 s → 15 min; offline not counted as failure. DPR screen keeps its 30 s timer |
 | SYNC-09 | Each op validated in a transaction, as the user | complete (P0) | savepoint per op, `test_rejected_op_is_isolated_and_not_remembered` |
 | SYNC-10 | Reject stale versions / closed periods / unauthorized | partial | unauthorized ✓ (`test_hidden_project_is_access_denied`); stale/closed missing |
-| SYNC-11 | No negative server stock from concurrent issues | missing | P1 |
+| SYNC-11 | No negative server stock from concurrent issues | complete | quant row lock + on-hand check in the op savepoint; concurrent op → `retry` (LockError), resend → `validation` |
 | SYNC-12 | Conflict keeps local payload, shows reason, allows resubmit | complete (P0) | `conflict`/`needs_attention`, `test_locked_log_is_conflict_and_can_be_resubmitted`, `outbox.test.ts` |
 | SYNC-13 | Approval offline is pending intent only | partial | DPR submit is re-validated server-side (`cm_site_log.py:_cm_sync_push` warning) |
-| SYNC-14 | Attachments: local blob + uuid, retryable upload, ack; never "synced" while files pending | complete | `sync.ts`, `isDirty` (`store.ts:64`); hash not stored (gap: content hash) |
-| SYNC-15 | Status pills: Synced, Offline · will sync, syncing, needs attention; last successful sync | partial | pills done (P0 wording); no last-sync timestamp |
+| SYNC-14 | Attachments: local blob + uuid, retryable upload, ack; never "synced" while files pending | complete | site log photos (§3) + `attachment.add` op with content hash (§5, 1.2.0); blob freed after ack; one file per request |
+| SYNC-15 | Status pills: Synced, Offline · will sync, syncing, needs attention; last successful sync | complete | store pill Synced / Offline · will sync / Syncing… / Waiting to sync / Needs attention; last successful sync on Store home + More |
 | SYNC-16 | Persistent storage request | complete (P0) | `main.tsx` → `requestPersistentStorage()` |
 | SYNC-17 | Never discard queue on timeout/logout; per-account | complete | drafts and outbox keyed by user (`store.ts:56`, `outbox.ts: opsFor`) |
 | SYNC-18 | Service worker update with pending records, two tabs, expired session tests | partial | session-expiry handled (`api.ts` code 100); no SW-update/two-tab tests |
@@ -218,11 +218,11 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 |---|---|---|---|
 | DES-01 | Theme tokens from mockup | complete (P0) | `site-app/src/styles.css :root`, ADR 0003 |
 | DES-02 | Previous theme (MASTER.md navy/amber) | complete | MASTER.md colour tokens rewritten to mockup theme; CLAUDE.md design-system line updated (commit 34eb084) |
-| DES-03 | M1 Store home | missing | P1 |
-| DES-04 | M2 Receive material | missing | P1 |
-| DES-05 | M3 Issue material | missing | P1 |
-| DES-06 | M4 Engineer home | missing | B / P2 |
-| DES-07 | M5 Daily report (Work step) | partial | DPR form exists, different layout (B / P2) |
-| DES-08 | M6 Request material | missing | B / P1–P2 |
-| DES-09 | Minimal wireframes for Stock, Transfer, Count, More | missing | P1 (A) |
+| DES-03 | M1 Store home | complete | Store home per mockup p1 (header, orange/charcoal tiles with Nepali labels, Stock/Transfer/Count, today card, needs attention, bottom nav); data dynamic |
+| DES-04 | M2 Receive material | complete | Receive per mockup p2 |
+| DES-05 | M3 Issue material | complete | Issue per mockup p3 |
+| DES-06 | M4 Engineer home | complete | ; `site-app/src/engineer/Home.tsx` |
+| DES-07 | M5 Daily report (Work step) | complete | ; `site-app/src/engineer/Report.tsx` |
+| DES-08 | M6 Request material | complete | ; `site-app/src/engineer/Request.tsx` |
+| DES-09 | Minimal wireframes for Stock, Transfer, Count, More | partial | Stock, Transfer, Count, Requests, More built with the same components (no mockup; no separate wireframe file); visual regression automation not set up |
 | DES-10 | Visual regression of six screens, small screens, Nepali labels | missing | when screens exist |

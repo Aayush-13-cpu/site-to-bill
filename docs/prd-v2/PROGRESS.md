@@ -13,7 +13,8 @@ Branch per task: `feat/a-<phase>-<task>`. Status of every requirement: AUDIT.md 
 | P0 | Contract docs + fixture | X-16 | docs/api/sync.md, docs/api/openapi.yaml, addons/cm_site_app/tests/fixtures/ops_push_v1.json | 1.0.0 | done |
 | P0 | Theme tokens + pill wording | DES-01, DES-02, SYNC-15 | site-app/src/styles.css, cm_base brand scss, manifest | — | done |
 | P0 | Mobile role shell (role homes, bottom nav) | X-11 | site-app/src | — | moved to P1 with first role screens (no placeholder screens, CONTRACT test gates) |
-| P1 | see "Phase 1 task list" below | M01, M05, SYNC | — | 1.1.0 | in progress (masters ✓ on `feat/a-p1-masters`) |
+| P1 | see "Phase 1 task list" below | M01, M05, SYNC | — | 1.2.0 | A side done (masters ✓ `feat/a-p1-masters`, stores ✓ `feat/a-p1-stores`); joint gate with B open |
+| P1 | Stores: `cm_store` + store sync actions + Store home/Receive/Issue PWA | M05-01…12, SYNC-06/08/11/14/15, DES-03/04/05/09, X-11, M12-02 | addons/cm_store/**, addons/cm_site_app/models/cm_sync_operation.py, site-app/src/{StoreApp.tsx,stores.ts,outbox.ts}, docs/api/* | 1.2.0 | done (PR into feat/a-p1-masters) |
 
 Dependency versions: Odoo 19.0 (Docker `odoo:19.0`), PostgreSQL 16, React 18.3.1, Vite 6.3.5, Vitest 3.1.4, idb-keyval 6.2.1.
 
@@ -59,6 +60,49 @@ Dependency versions: Odoo 19.0 (Docker `odoo:19.0`), PostgreSQL 16, React 18.3.1
   `0 failed, 0 error(s) of 22 tests`; `npm test` → 4 files, 18 tests passed; `npm run build` OK.
 - Not done here (by design): access filtered by site (Q14), cost codes on stock moves (stores branch).
 
+### 2026-12-17 — Phase 1, branch 2/2 `feat/a-p1-stores` (Developer A)
+- Tests first: `addons/cm_store/tests/test_store.py` (15 tests) + 6 contract fixtures written before the addon; red run:
+  `ERROR: setUpClass … stock.warehouse.create(… cm_location_id …)` → `0 failed, 1 error(s)`. Green after implementation.
+  Phone: `site-app/src/stores.test.ts` (10 tests; the logic file was drafted alongside, so no separate red run).
+- Built (reuse first: Odoo `stock` warehouses, moves, backorders, transit location, physical inventory, reordering rules):
+  - `cm_store` 19.0.1.0.0: store = `stock.warehouse.cm_location_id` (top-level site/crusher); store users = the site's
+    users. Ops `stock.receipt` (open PO receipt line; partial → Odoo backorder = PO balance; damaged/short/over →
+    needs attention), `stock.issue` (one move to consumption with work item + cost code; within plan / exceeded /
+    no plan; quant row lock → never negative, concurrent op gets `retry`), `stock.transfer` (dispatch → transit →
+    receive once, DB unique key; difference stays in transit + needs attention), `stock.count` (Odoo counted qty, office
+    applies). Masters 1.2.0 store data: stock, open receipts, in transit, plans, attention, today totals.
+    Office: Inventory → Operations → Site store entries (needs-attention toggle); store's site on the warehouse form.
+    Storekeeper ⇒ `stock.group_stock_user`, PM ⇒ `stock.group_stock_manager`.
+  - `cm_site_app` 19.0.1.3.0, contract **1.2.0**: `_cm_actions()` / `_cm_attachable()` hooks (actions of uninstalled
+    addons stay `unknown_action`), `attachment.add` (res_model + record uuid + sha256), `LockError` → `retry`,
+    `boq_items[].quantity`, `user.can_store`. Photo checks shared (`_check_image`).
+  - PWA: role shell (storekeeper → Store home; DPR via More), Store home / Receive / Issue per mockup pp. 1–3 (Nepali
+    labels only where the mockup has them), minimal Stock / Transfer / Count / Requests / More, needs-attention list with
+    Send again / Discard, last successful sync, pill states, sync on start-up / online / foreground / timer with
+    bounded backoff, local drafts never queued, challan photo queued as `attachment.add` (blob in IndexedDB, freed
+    after ack), pending stock shown apart from server stock. Service worker cache bumped to `site-app-v3`.
+  - Mock: B's PO = `addons/cm_store/tests/fixtures/po_open_v1.json` (an approved PO = open incoming receipt line).
+- Evidence (run 2026-12-17 on this branch, Odoo 19 Docker):
+  - `-d cm_test -u cm_base,cm_boq,cm_dpr,cm_site_app,cm_audit,cm_dashboard,cm_billing --test-tags /<all 7>` →
+    `0 failed, 0 error(s) of 123 tests` (cm_site_app 1.2.0 → 1.3.0 upgraded in place).
+  - Fresh DB `-d cm_store_fresh -i cm_store,cm_dashboard,cm_billing --test-tags /<all 8 cm_*>` →
+    `0 failed, 0 error(s) of 138 tests` (Odoo stats: cm_store 17, cm_site_app 31, cm_dpr 28, cm_billing 25, cm_audit 24,
+    cm_boq 21, cm_base 19, cm_dashboard 7).
+  - Phone: `npm test` → 5 files, 28 tests passed; `npm run build` OK (committed to cm_site_app/static/app).
+  - Live: two HTTP sessions issuing 1500 kg of 2040 kg at once → one `applied`, one `retry`; its resend → `validation`
+    ("Only 540.0 kg…"); stock 540, never negative. Headless Chrome 360 px: issue confirmed offline, survives reload,
+    synced automatically after reconnect (no tap). `docs/prd-v2/evidence/p1-stores-offline-and-concurrency.txt`.
+  - Screenshots 360 px and 320 px: `docs/prd-v2/evidence/store-{home,receive,issue}-{360,320}.png` (demo DB with
+    mockup sample values, fixtures only).
+- Not done / limits (recorded, not invented): days of stock (Q9); stock valuation and cost amounts on issues (Q2 —
+  moves carry cost code only); damaged/short/over disposition and transfer variance resolution (Q2/Q3, office toggles
+  needs-attention); transfer cancel-before-receipt (STATES.md) not built; approved requests "Ready" empty until B's M04
+  fills `stock.move._cm_store_ready_requests`; visual-regression automation not set up (manual screenshots);
+  only the "store" role shell is new — engineer home is B's DES-06.
+- Joint P1 gate (request → PO → partial receipt → issue → matched bill → payment): A side ready against the mock PO;
+  needs B's PO (→ incoming receipt via `purchase_stock`), request routing and bill/payment. Blocked integration, revisit
+  on next fetch.
+
 ## Open questions (business policy / configuration — not developer approval gates; nothing invented)
 | # | Question | Blocks | Default until answered |
 |---|---|---|---|
@@ -77,6 +121,9 @@ Dependency versions: Odoo 19.0 (Docker `odoo:19.0`), PostgreSQL 16, React 18.3.1
 | Q13 | Decimal precision for hours and fuel litres (X-15) | X-15 display/rounding | 2 decimals (`HOURS = (16, 2)`) |
 | Q14 | Should site assignment also restrict what a user sees (site-level record rules), or only pick defaults (store, site)? | M01-15 | data only; access stays project-level |
 | Q15 | Who maintains cost codes and site assignments (today: QS/PM for cost codes; site engineer and up can edit locations incl. users) | M01-05, M01-15 | as stated |
+| Q16 | Who resolves store "needs attention" items (damaged/short/over-receipt, transfer difference) and what happens to the quantity (return, debit note, write-off)? | M05-11, M05-04 | posted as received; flagged; office clears the flag manually |
+| Q17 | Should stores be visible/usable only by the site's assigned users (site-level access), or by everyone on the project? | M05, M01-15 (with Q14) | project-level access; phone defaults to the user's site store |
+| Q18 | May an issue exceed the BOQ allowance (warn only) or does it need approval? | M05-03 | warn only ("Exceeds plan"), never blocked |
 
 ## Phase 1 task list — Developer A (ROADMAP P1: M01 masters, M05 stores, transfer foundation)
 Joint exit gate (with B): Request → PO → partial receipt → issue → matched bill → payment; offline and retry verified.

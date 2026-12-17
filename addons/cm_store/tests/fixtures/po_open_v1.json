@@ -1,0 +1,11 @@
+{
+  "_doc": "MOCK of Developer B's purchase interface (M04) until B's PO work lands: an approved PO becomes an incoming receipt in the site store (Odoo purchase_stock does this). Server tests build the receipt from 'purchase_orders'; 'open_receipts' is what the phone gets in masters (docs/api/sync.md §1, 1.2.0) and is used by site-app tests. Sample values from Site app mockups.pdf p2 are fixtures only, never defaults.",
+  "purchase_orders": [
+    {"name": "PO-0142", "vendor": "Himalaya Supplies", "date_planned": "@today", "store_id": "@store",
+     "lines": [{"product_id": "@cement", "product_qty": 400}]}
+  ],
+  "open_receipts": [
+    {"id": 51, "store_id": 4, "reference": "PO-0142", "vendor": "Himalaya Supplies", "product_id": 3, "uom_id": 31,
+     "ordered": 400, "received": 0, "remaining": 400, "due_date": "2026-12-16"}
+  ]
+}

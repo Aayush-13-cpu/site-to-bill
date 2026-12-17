@@ -1,5 +1,5 @@
 // Everything the user enters lives in IndexedDB first; the server is only a copy.
-import { createStore, get, keys, set, update } from 'idb-keyval'
+import { createStore, del, get, keys, set, update } from 'idb-keyval'
 
 const db = createStore('site-app', 'kv')
 
@@ -15,6 +15,7 @@ export type Draft = {
   project_id: number
   date: string
   remarks: string
+  weather?: string
   work: Line[]
   labour: Line[]
   material: Line[]
@@ -35,12 +36,12 @@ export type Draft = {
 // Keys marked "1.1.0" are optional: a phone may still hold masters cached from a 1.0.0 server.
 export type Masters = {
   contract?: string
-  user: { id: number; name: string; can_submit: boolean; site_ids?: number[] }
-  projects: { id: number; name: string }[]
+  user: { id: number; name: string; can_submit: boolean; roles?: string[]; site_ids?: number[]; can_store?: boolean }
+  projects: { id: number; name: string; report_due?: string | null }[]
   locations: { id: number; project_id: number; name: string; site_type?: 'site' | 'crusher' | false }[]
   boq_items: {
     id: number; project_id: number; code: string; name: string; unit: string; photo_required: boolean
-    cost_code_id?: number | false
+    cost_code_id?: number | false; quantity?: number // 1.2.0
   }[]
   cost_codes?: { id: number; project_id: number; code: string; name: string }[] // 1.1.0
   recipes?: { id: number; boq_item_id: number; product_id: number; quantity: number; uom_id: number | false; wastage_pct: number }[] // 1.1.0
@@ -50,6 +51,46 @@ export type Masters = {
   trades: [string, string][]
   delay_causes: [string, string][]
   logs: { id: number; project_id: number; date: string; state: string }[]
+  // Contract 1.2.0 (cm_planning). Optional: a phone may still hold older masters.
+  plan?: { project_id: number; boq_item_id: number; date: string; quantity: number }[]
+  done_today?: { project_id: number; boq_item_id: number; quantity: number }[]
+  materials?: { project_id: number; product_id: number; on_hand: number; days_left: number | null; lead_days: number }[]
+  crusher?: { product_id: number; quantity: number }[]
+  workers?: { id: number; name: string; trade: string | null }[]
+  uoms?: { id: number; name: string }[]
+  requisitions?: ServerRequest[]
+  approvals?: Approval[]
+  // 1.2.0, filled by cm_store for users with the store role (docs/api/sync.md §1)
+  stock?: { store_id: number; product_id: number; quantity: number }[]
+  open_receipts?: OpenReceipt[]
+  in_transit?: { id: number; uuid: string; from_store_id: number; to_store_id: number; product_id: number; quantity: number; date: string }[]
+  plans?: { boq_item_id: number; product_id: number; allowance: number; issued: number }[]
+  store_attention?: Attention[]
+  store_today?: { store_id: number; received: number; issued: number }[]
+}
+export type OpenReceipt = {
+  id: number; store_id: number; reference: string; vendor: string; product_id: number; uom_id: number
+  ordered: number; received: number; remaining: number; due_date: string
+}
+export type Attention = {
+  kind: 'low' | 'due' | 'check' | 'ready'; store_id: number; product_id: number; quantity: number
+  reference?: string; minimum?: number; date?: string; ordered?: number; condition?: string; source?: string
+}
+
+export type ServerRequest = {
+  id: number; uuid: string | null; name: string; project_id: number; boq_item_id: number; needed_by: string
+  priority: string; state: string; reason: string | null
+  lines: { product_id: number; quantity: number; unit: string; route: string | null }[]
+}
+export type Approval = {
+  kind: 'requisition' | 'purchase_order' | 'bill'; id: number; title: string; project: string; note?: string
+  amount?: number | null; budget_left?: number | null; needed_by?: string; urgent?: boolean; quotes?: number; blocked?: boolean
+  lines: { name: string; qty: number; unit: string; route?: string | null; price?: number; last_price?: number | null; price_jump?: boolean }[]
+}
+export type RequestDraft = {
+  uuid: string; user_id: number; project_id: number; boq_item_id: number | null; kind: 'purchase' | 'issue'
+  needed_by: string; priority: 'normal' | 'urgent'; note: string
+  lines: { uuid: string; product_id: number | null; quantity: number | null; uom_id?: number }[]
 }
 
 /** RFC 4122 v4 id. crypto.randomUUID only exists on https, so build it from getRandomValues. */
@@ -113,5 +154,15 @@ export const getMasters = () => get<Masters>('masters', db)
 export const putMasters = (m: Masters) => set('masters', m, db)
 export const getPhoto = (id: string) => get<Blob>(`photo:${id}`, db)
 export const putPhoto = (id: string, blob: Blob) => set(`photo:${id}`, blob, db)
+export const delPhoto = (id: string) => del(`photo:${id}`, db)
 export const getPref = <T,>(name: string) => get<T>(`pref:${name}`, db)
 export const putPref = (name: string, value: unknown) => set(`pref:${name}`, value, db)
+
+// Material requests being written. Once sent they live in the outbox, then on the server.
+const requestKey = (r: Pick<RequestDraft, 'user_id' | 'uuid'>) => `request:${r.user_id}:${r.uuid}`
+export const putRequest = (r: RequestDraft) => set(requestKey(r), r, db)
+export const removeRequest = (r: RequestDraft) => del(requestKey(r), db)
+export const requestDrafts = async (userId: number) => {
+  const mine = (await keys(db)).map(String).filter((k) => k.startsWith(`request:${userId}:`))
+  return (await Promise.all(mine.map((k) => get<RequestDraft>(k, db)))).filter((r): r is RequestDraft => !!r)
+}

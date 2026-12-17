@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_activity_visible" model="ir.rule"><field name="name">Schedule: visible projects</field><field name="model_id" ref="model_cm_activity"/>
+        <field name="domain_force">['|', ('project_id.privacy_visibility', 'in', ['employees', 'portal']), ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/></record>
+    <record id="rule_activity_pm" model="ir.rule"><field name="name">Schedule: PM all projects</field><field name="model_id" ref="model_cm_activity"/><field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/></record>
+</odoo>
