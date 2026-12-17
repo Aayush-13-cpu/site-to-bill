@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_wage_rate_accountant,cm.wage.rate accountant,model_cm_wage_rate,cm_ledger.group_accountant,1,1,1,1
+access_wage_entry_accountant,cm.wage.entry accountant,model_cm_wage_entry,cm_ledger.group_accountant,1,0,0,0
+access_payroll_accountant,cm.payroll accountant,model_cm_payroll,cm_ledger.group_accountant,1,1,1,1
+access_payroll_line_accountant,cm.payroll.line accountant,model_cm_payroll_line,cm_ledger.group_accountant,1,1,0,0
+access_payroll_deduction_accountant,cm.payroll.deduction accountant,model_cm_payroll_deduction,cm_ledger.group_accountant,1,0,0,0
+access_payroll_rule_accountant,cm.payroll.rule accountant,model_cm_payroll_rule,cm_ledger.group_accountant,1,1,1,1

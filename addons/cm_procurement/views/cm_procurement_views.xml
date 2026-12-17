@@ -191,6 +191,13 @@
             <footer><button name="action_confirm" type="object" string="Confirm" class="btn-primary"/><button special="cancel" string="Cancel"/></footer></form></field>
     </record>
 
+    <record id="cm_setup_procurement" model="ir.ui.view">
+        <field name="name">res.company.cm.setup.procurement</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="cm_ledger.cm_setup_view_form"/>
+        <field name="arch" type="xml"><group name="cm_settings" position="inside"><group string="Purchasing"><field name="cm_price_jump_pct"/></group></group></field>
+    </record>
+
     <record id="cm_order_action" model="ir.actions.act_window">
         <field name="name">Purchase Orders</field>
         <field name="res_model">purchase.order</field>

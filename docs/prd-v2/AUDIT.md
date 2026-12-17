@@ -7,9 +7,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 45 |
-| partial | 39 |
-| missing | 66 |
+| complete | 50 |
+| partial | 37 |
+| missing | 63 |
 | incompatible | 0 |
 | **total** | **150** |
 
@@ -22,7 +22,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | M01-04 | Work packages | partial | free-text `section` only (`cm_boq_item.py:36`) |
 | M01-05 | Cost codes; a work item resolves its cost code | complete | P1: `cm.cost.code` + `cm.boq.item.cost_code_id` (`cm_boq/models/cm_masters.py`); `cm_boq/tests/test_masters.py` |
 | M01-06 | Vendors / clients | partial | `res.partner` (core); client = `project.partner_id` used in `cm_billing/models/cm_bill.py:66`; no vendor fields |
-| M01-07 | Employees | missing | `hr` not installed |
+| M01-07 | Employees | complete | Odoo `hr.employee` with trade, SSF number and PAN; `addons/cm_labour/models/settings.py (hr.employee)` |
 | M01-08 | Materials | partial | `product.product` in masters (`cm_site_app/models/cm_site_log.py:77`); no catalog categories |
 | M01-09 | Machines | partial | `maintenance.equipment` (`cm_dpr/__manifest__.py:8`); no ownership/cost fields |
 | M01-10 | Stores | missing | `stock` not installed |
@@ -119,10 +119,10 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M08 Labour, HR, payroll — B / P1–2 [C2,4,12,19]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M08-01 | Attendance by trade, hours, OT, supervisor, gangs | partial | headcount per trade/gang `cm_site_log_lines.py:74-85`; not per worker |
-| M08-02 | Daily wages, rates, labour cost to site/work | missing | — |
-| M08-03 | Payroll, SSF and tax deductions (approved configurable rules) | missing | — |
-| M08-04 | Repeated attendance sync does not duplicate wages | partial | line uuid upsert (`cm_site_app/models/cm_site_log.py:142`) |
+| M08-01 | Attendance by trade, hours, OT, supervisor, gangs | complete | worker, trade, hours, overtime, gang or subcontractor on the daily log; `addons/cm_labour/models/attendance.py` |
+| M08-02 | Daily wages, rates, labour cost to site/work | complete | approved rates only; posts to the cost ledger; `addons/cm_labour/models/wage_rate.py, addons/cm_labour/models/attendance.py` |
+| M08-03 | Payroll, SSF and tax deductions (approved configurable rules) | complete | no SSF or tax rates supplied; percent or fixed rules, approved by the manager. Income tax slabs are not modelled; `addons/cm_labour/models/payroll.py` |
+| M08-04 | Repeated attendance sync does not duplicate wages | complete | one live wage entry per attendance line; `addons/cm_labour/models/attendance.py (cm.wage.entry)` |
 
 ## M09 Subcontracts and payables — B / P1–3 [C19]
 | ID | Requirement | Status | Evidence / gap |

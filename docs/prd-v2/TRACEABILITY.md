@@ -10,7 +10,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M01-04 | A | P0–P1 | cm_boq_item.py:36 | — | partial |
 | M01-05 | A | P0–P1 | addons/cm_boq/models/cm_masters.py (cm.cost.code), cm_boq_item.py cost_code_id | cm_boq/tests/test_masters.py::test_work_item_resolves_its_cost_code, ::test_cost_code_of_another_project_rejected | complete |
 | M01-06 | A | P0–P1 | cm_billing/models/cm_bill.py:66 | — | partial |
-| M01-07 | A | P0–P1 | — | — | missing |
+| M01-07 | A | P0–P1 | addons/cm_labour/models/settings.py (hr.employee) | cm_labour/tests/test_labour.py::test_approved_attendance_becomes_labour_cost_once | complete |
 | M01-08 | A | P0–P1 | cm_site_app/models/cm_site_log.py:77 | — | partial |
 | M01-09 | A | P0–P1 | cm_dpr/__manifest__.py:8 | — | partial |
 | M01-10 | A | P0–P1 | — | — | missing |
@@ -79,10 +79,10 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M07-05 | A | P2 | — | — | missing |
 | M07-06 | A | P2 | — | — | missing |
 | M07-07 | A | P2 | — | — | missing |
-| M08-01 | B | P1–P2 | cm_site_log_lines.py:74-85 | — | partial |
-| M08-02 | B | P1–P2 | — | — | missing |
-| M08-03 | B | P1–P2 | — | — | missing |
-| M08-04 | B | P1–P2 | cm_site_app/models/cm_site_log.py:142 | test_sync.py::test_push_is_idempotent_and_updates_by_uuid | partial |
+| M08-01 | B | P1–P2 | addons/cm_labour/models/attendance.py | cm_labour/tests/test_labour.py::test_approved_attendance_becomes_labour_cost_once, ::test_worker_listed_once_per_day, ::test_subcontract_gang_is_not_paid_as_wages | complete |
+| M08-02 | B | P1–P2 | addons/cm_labour/models/wage_rate.py, addons/cm_labour/models/attendance.py | cm_labour/tests/test_labour.py::test_most_specific_rate_wins, ::test_missing_rate_never_blocks_the_site_and_is_priced_later, ::test_nothing_is_charged_before_approval_and_reopening_reverses | complete |
+| M08-03 | B | P1–P2 | addons/cm_labour/models/payroll.py | cm_labour/tests/test_labour.py::test_payroll_uses_only_approved_rules_and_balances, ::test_attendance_is_paid_once | complete |
+| M08-04 | B | P1–P2 | addons/cm_labour/models/attendance.py (cm.wage.entry) | cm_labour/tests/test_labour.py::test_approved_attendance_becomes_labour_cost_once | complete |
 | M09-01 | B | P1–P3 | — | — | missing |
 | M09-02 | B | P1–P3 | addons/cm_procurement/models/vendor_bill.py | cm_procurement/tests/test_three_way_match.py::test_matching_bill_is_approved_then_paid, ::test_billed_more_than_received_blocks_until_resolved, ::test_two_bills_cannot_claim_the_same_receipt | complete |
 | M10-01 | B | P1–P3 | addons/cm_ledger/models/cost_line.py, docs/adr/0004-reuse-odoo-ledgers.md | cm_ledger/tests/test_cost_ledger.py::test_same_event_posts_once_and_changed_values_are_refused, ::test_reversal_not_deletion, ::test_direct_bill_cost_reaches_the_same_ledger | partial |

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_site_log_form_labour" model="ir.ui.view">
+        <field name="name">cm.site.log.form.labour</field>
+        <field name="model">cm.site.log</field>
+        <field name="inherit_id" ref="cm_dpr.cm_site_log_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='labour_ids']/list/field[@name='trade']" position="after">
+                <field name="employee_id" optional="show" options="{'no_create': True}"/><field name="boq_item_id" optional="show" options="{'no_create': True}"/>
+                <field name="subcontractor_id" optional="hide" options="{'no_create': True}"/><field name="hours" optional="show"/><field name="project_id" column_invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="cm_attendance_list" model="ir.ui.view"><field name="name">cm.attendance.list</field><field name="model">cm.site.log.labour</field><field name="arch" type="xml">
+        <list create="0" edit="0" delete="0" default_order="date desc"><field name="date"/><field name="date_bs" optional="show"/><field name="project_id"/><field name="boq_item_id"/><field name="trade"/>
+            <field name="employee_id"/><field name="gang"/><field name="subcontractor_id" optional="show"/><field name="headcount" sum="Workers"/><field name="hours"/><field name="ot_hours" sum="Overtime"/>
+            <field name="log_state" widget="badge" decoration-success="log_state == 'approved'"/></list></field></record>
+    <record id="cm_attendance_search" model="ir.ui.view"><field name="name">cm.attendance.search</field><field name="model">cm.site.log.labour</field><field name="arch" type="xml">
+        <search><field name="project_id"/><field name="employee_id"/><field name="gang"/><filter name="date" date="date" string="Date"/>
+            <group><filter name="g_project" string="Project" context="{'group_by': 'project_id'}"/><filter name="g_trade" string="Trade" context="{'group_by': 'trade'}"/><filter name="g_worker" string="Worker" context="{'group_by': 'employee_id'}"/></group></search></field></record>
+    <record id="cm_attendance_action" model="ir.actions.act_window"><field name="name">Attendance</field><field name="res_model">cm.site.log.labour</field><field name="view_mode">list,pivot</field></record>
+
+    <record id="cm_wage_rate_list" model="ir.ui.view"><field name="name">cm.wage.rate.list</field><field name="model">cm.wage.rate</field><field name="arch" type="xml">
+        <list editable="bottom" decoration-muted="state == 'draft'"><field name="trade"/><field name="employee_id"/><field name="project_id"/><field name="date_from"/><field name="date_to"/><field name="daily_rate"/><field name="ot_rate"/><field name="currency_id" column_invisible="1"/>
+            <field name="state" widget="badge" decoration-success="state == 'approved'"/><button name="action_approve" type="object" string="Approve" icon="fa-check" invisible="state == 'approved' or not id" groups="cm_base.group_pm"/></list></field></record>
+    <record id="cm_wage_rate_action" model="ir.actions.act_window"><field name="name">Wage Rates</field><field name="res_model">cm.wage.rate</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p>Add what you pay per day, by trade or by worker. A rate counts once the manager approves it.</p></field></record>
+
+    <record id="cm_wage_entry_list" model="ir.ui.view"><field name="name">cm.wage.entry.list</field><field name="model">cm.wage.entry</field><field name="arch" type="xml">
+        <list create="0" edit="0" delete="0" decoration-warning="state == 'missing'" decoration-muted="state == 'reversed'"><field name="date"/><field name="project_id"/><field name="payee"/><field name="trade" optional="show"/><field name="days"/><field name="ot_hours"/><field name="amount" sum="Total"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge"/><field name="problem"/></list></field></record>
+    <record id="cm_wage_entry_search" model="ir.ui.view"><field name="name">cm.wage.entry.search</field><field name="model">cm.wage.entry</field><field name="arch" type="xml">
+        <search><field name="payee"/><field name="project_id"/><filter name="missing" string="Needs attention" domain="[('state', '=', 'missing')]"/><filter name="unpaid" string="Not in a payroll" domain="[('state', '=', 'posted'), ('payroll_line_id', '=', False)]"/></search></field></record>
+    <record id="cm_wage_entry_action" model="ir.actions.act_window"><field name="name">Wage Entries</field><field name="res_model">cm.wage.entry</field><field name="view_mode">list</field></record>
+
+    <record id="cm_payroll_rule_list" model="ir.ui.view"><field name="name">cm.payroll.rule.list</field><field name="model">cm.payroll.rule</field><field name="arch" type="xml">
+        <list editable="bottom" decoration-muted="state == 'draft'"><field name="name"/><field name="side"/><field name="basis"/><field name="percent" invisible="basis != 'percent'"/><field name="fixed" invisible="basis != 'fixed'"/><field name="currency_id" column_invisible="1"/><field name="account_id"/><field name="date_from"/><field name="date_to"/>
+            <field name="state" widget="badge" decoration-success="state == 'approved'"/><button name="action_approve" type="object" string="Approve" icon="fa-check" invisible="state == 'approved' or not id" groups="cm_base.group_pm"/></list></field></record>
+    <record id="cm_payroll_rule_action" model="ir.actions.act_window"><field name="name">SSF and Tax Rules</field><field name="res_model">cm.payroll.rule</field><field name="view_mode">list</field>
+        <field name="help" type="html"><p>No rates are supplied. Enter the current SSF and tax rules from your accountant, then let the manager approve them.</p></field></record>
+
+    <record id="cm_payroll_list" model="ir.ui.view"><field name="name">cm.payroll.list</field><field name="model">cm.payroll</field><field name="arch" type="xml">
+        <list><field name="name"/><field name="gross" sum="Total"/><field name="net" sum="Total"/><field name="currency_id" column_invisible="1"/><field name="state" widget="badge" decoration-success="state == 'paid'"/></list></field></record>
+    <record id="cm_payroll_form" model="ir.ui.view"><field name="name">cm.payroll.form</field><field name="model">cm.payroll</field><field name="arch" type="xml">
+        <form><header>
+            <button name="action_compute" type="object" string="Calculate" class="btn-primary" invisible="state != 'draft' or not id"/>
+            <button name="action_approve" type="object" string="Approve" invisible="state != 'draft' or not line_ids" groups="cm_base.group_pm"/>
+            <button name="action_post" type="object" string="Post to accounts" class="btn-primary" invisible="state != 'approved'"/>
+            <button name="action_register_payment" type="object" string="Mark as paid" class="btn-primary" invisible="state != 'posted'" confirm="Record the net wages as paid from the bank or cash account?"/>
+            <field name="state" widget="statusbar"/></header>
+            <sheet><div class="alert alert-warning" role="alert" invisible="not warning"><field name="warning"/></div>
+                <div class="oe_title"><h1><field name="name"/></h1></div>
+                <group><group><field name="date_from" readonly="state != 'draft'"/><field name="date_to" readonly="state != 'draft'"/><field name="project_id" readonly="state != 'draft'"/></group>
+                    <group><field name="gross"/><field name="net"/><field name="currency_id" invisible="1"/><field name="move_id" invisible="not move_id"/><field name="payment_move_id" invisible="not payment_move_id"/></group></group>
+                <field name="line_ids" readonly="state != 'draft'"><list editable="bottom" create="0" delete="0"><field name="payee"/><field name="days"/><field name="ot_hours"/><field name="gross" sum="Gross"/><field name="deducted" sum="Deducted"/><field name="advance" sum="Advances"/><field name="advance_note" optional="show"/><field name="net" sum="To pay"/><field name="currency_id" column_invisible="1"/></list></field>
+            </sheet><chatter/></form></field></record>
+    <record id="cm_payroll_action" model="ir.actions.act_window"><field name="name">Payroll</field><field name="res_model">cm.payroll</field><field name="view_mode">list,form</field></record>
+    <record id="cm_worker_action" model="ir.actions.act_window"><field name="name">Workers</field><field name="res_model">hr.employee</field><field name="view_mode">list,form</field></record>
+    <record id="hr_employee_form_cm" model="ir.ui.view"><field name="name">hr.employee.form.cm</field><field name="model">hr.employee</field><field name="inherit_id" ref="hr.view_employee_form"/><field name="arch" type="xml">
+        <xpath expr="//field[@name='work_email']" position="before"><field name="cm_trade"/><field name="cm_ssf_no"/><field name="cm_pan_no"/></xpath></field></record>
+
+    <record id="cm_setup_labour" model="ir.ui.view"><field name="name">res.company.cm.setup.labour</field><field name="model">res.company</field><field name="inherit_id" ref="cm_ledger.cm_setup_view_form"/><field name="arch" type="xml">
+        <group name="cm_settings" position="inside"><group string="Wages"><field name="cm_hours_per_day"/><field name="cm_wage_expense_account_id"/><field name="cm_wage_payable_account_id"/><field name="cm_worker_advance_account_id"/></group></group></field></record>
+
+    <menuitem id="menu_cm_labour" name="Labour" parent="cm_base.menu_cm_root" sequence="25" groups="cm_base.group_site_engineer,cm_ledger.group_accountant"/>
+    <menuitem id="menu_cm_attendance" name="Attendance" parent="menu_cm_labour" action="cm_attendance_action" sequence="10"/>
+    <menuitem id="menu_cm_workers" name="Workers" parent="menu_cm_labour" action="cm_worker_action" sequence="20" groups="cm_ledger.group_accountant"/>
+    <menuitem id="menu_cm_wage_entries" name="Wage Entries" parent="menu_cm_labour" action="cm_wage_entry_action" sequence="30" groups="cm_ledger.group_accountant"/>
+    <menuitem id="menu_cm_payroll" name="Payroll" parent="menu_cm_labour" action="cm_payroll_action" sequence="40" groups="cm_ledger.group_accountant"/>
+    <menuitem id="menu_cm_wage_rates" name="Wage Rates" parent="menu_cm_labour" action="cm_wage_rate_action" sequence="50" groups="cm_ledger.group_accountant"/>
+    <menuitem id="menu_cm_payroll_rules" name="SSF and Tax Rules" parent="menu_cm_labour" action="cm_payroll_rule_action" sequence="60" groups="cm_ledger.group_accountant"/>
+</odoo>
