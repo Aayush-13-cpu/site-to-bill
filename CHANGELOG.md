@@ -12,6 +12,9 @@
 - Users with the role Crusher Supervisor could not record production or dispatch.
 - The vendor list was empty until a vendor had a bill.
 - The Nepali text on the store's two main buttons was hard to read.
+- The phone's generic store-to-store transfer did not lower the crusher's own by-grade stock count when sent from a crusher (real stock was
+  always correct).
+- Transport trip cost multiplied a flat per-trip rate by tonnes hauled instead of by the number of trips.
 
 **New**
 

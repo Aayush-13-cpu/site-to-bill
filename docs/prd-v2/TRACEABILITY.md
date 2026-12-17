@@ -12,9 +12,9 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M01-06 | A | P0–P1 | cm_billing/models/cm_bill.py:66 | — | partial |
 | M01-07 | A | P0–P1 | addons/cm_labour/models/settings.py (hr.employee) | cm_labour/tests/test_labour.py::test_approved_attendance_becomes_labour_cost_once | complete |
 | M01-08 | A | P0–P1 | cm_site_app/models/cm_site_log.py:77 | — | partial |
-| M01-09 | A | P0–P1 | cm_dpr/__manifest__.py:8 | — | partial |
-| M01-10 | A | P0–P1 | — | — | missing |
-| M01-11 | A | P0–P1 | cm_location.py site_type=crusher | test_cm_base.py::test_top_level_location_is_a_site_or_crusher | partial |
+| M01-09 | A | P0–P2 | cm_equipment/models/equipment.py | cm_equipment/tests/test_equipment.py | complete |
+| M01-10 | A | P0–P1 | cm_store/models/stock.py:41 (stock.warehouse.cm_location_id) | cm_store/tests/test_store.py | complete |
+| M01-11 | A | P0–P2 | cm_location.py site_type=crusher; cm_crusher/models/*.py | cm_base/tests/test_cm_base.py::test_top_level_location_is_a_site_or_crusher; cm_crusher/tests/test_crusher.py | complete |
 | M01-12 | A | P0–P1 | addons/cm_base/data/uom_data.xml:5-17, cm_boq_item.py:5 | cm_boq/tests/test_boq.py (unit aliases) | complete |
 | M01-13 | A | P0–P1 | — | — | missing |
 | M01-14 | A | P0–P1 | addons/cm_boq/models/cm_masters.py (cm.recipe.line) | test_masters.py::test_recipe_line_defaults_to_product_unit_and_has_no_seeded_wastage, ::test_recipe_quantity_and_wastage_bounds | complete |

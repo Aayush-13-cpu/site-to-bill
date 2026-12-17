@@ -24,9 +24,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | M01-06 | Vendors / clients | partial | `res.partner` (core); client = `project.partner_id` used in `cm_billing/models/cm_bill.py:66`; no vendor fields |
 | M01-07 | Employees | complete | Odoo `hr.employee` with trade, SSF number and PAN; `addons/cm_labour/models/settings.py (hr.employee)` |
 | M01-08 | Materials | partial | `product.product` in masters (`cm_site_app/models/cm_site_log.py:77`); no catalog categories |
-| M01-09 | Machines | partial | `maintenance.equipment` (`cm_dpr/__manifest__.py:8`); no ownership/cost fields |
-| M01-10 | Stores | missing | `stock` not installed |
-| M01-11 | Crusher | partial | P1: top-level location `site_type = crusher`; crusher operations are M07 (P2) |
+| M01-09 | Machines | complete | stale since baseline: `maintenance.equipment` + `cm_equipment` (P2) adds `ownership_type`, `site_id`, `operator_id`, `hourly_cost`, maintenance-due fields (`cm_equipment/models/equipment.py`) |
+| M01-10 | Stores | complete | stale since baseline: `cm_store` depends on `stock`; `stock.warehouse.cm_location_id` links each store to its site/crusher (`cm_store/models/stock.py:41`), used throughout M05/M06/M07 |
+| M01-11 | Crusher | complete | top-level location `site_type = crusher` (P1); crusher operations built in full as M07 (P2, `cm_crusher`) |
 | M01-12 | Units | complete | Nepali units `addons/cm_base/data/uom_data.xml:5-17`, aliases `cm_boq_item.py:5` |
 | M01-13 | Internal rates | missing | — |
 | M01-14 | Material recipes with wastage | complete | P1: `cm.recipe.line` (qty per BOQ unit, unit, wastage %), no seeded values (Q4); `test_masters.py` |
