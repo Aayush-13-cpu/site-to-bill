@@ -1,4 +1,6 @@
-from odoo import api, fields, models
+from uuid import uuid4
+
+from odoo import _, api, fields, models
 from odoo.exceptions import UserError
 from odoo.addons.cm_base.bikram_sambat import bs_date_field
 
@@ -9,7 +11,7 @@ class CmCrusherDispatch(models.Model):
     _name = "cm.crusher.dispatch"
     _description = "Crusher Dispatch"
     _order = "date desc, id desc"
-    _inherit = ["mail.thread"]
+    _inherit = ["cm.draft.mixin", "mail.thread"]
 
     name = fields.Char("Reference", required=True, copy=False, default="/")
     location_id = fields.Many2one("cm.location", "Crusher", required=True, ondelete="restrict",
@@ -34,8 +36,8 @@ class CmCrusherDispatch(models.Model):
     stock_picking_id = fields.Many2one("stock.picking", "Stock transfer", readonly=True, ondelete="set null")
     boq_item_id = fields.Many2one("cm.boq.item", "Destination work item", ondelete="restrict",
                                   domain="[('project_id', '=', destination_project_id)]",
-                                  help="Charges the shared cost ledger at the destination project. "
-                                       "Left empty, the cost is flagged for the office.")
+                                  help="Filled: the load is used at once and charged to this work at the transfer rate. "
+                                       "Empty: it goes into the site's store and is charged when it is issued.")
     destination_project_id = fields.Many2one("project.project", related="destination_location_id.project_id")
     cm_cost_missing = fields.Boolean(
         "No work item", help="No destination work item, so this did not reach the project cost ledger.")
@@ -47,8 +49,8 @@ class CmCrusherDispatch(models.Model):
 
     def action_dispatch(self):
         """Confirm dispatch: decrease grade stock and create linked stock.picking."""
-        for d in self.filtered(lambda x: x.state == "draft"):
-            stock = self.env["cm.crusher.grade.stock"].search(
+        for d in self.sudo().filtered(lambda x: x.state == "draft"):  # operators dispatch; they have no stock rights
+            stock = self.env["cm.crusher.grade.stock"].sudo().search(
                 [("location_id", "=", d.location_id.id), ("grade", "=", d.grade)], limit=1
             )
             if not stock or stock.qty_on_hand < d.tonnes:
@@ -57,9 +59,13 @@ class CmCrusherDispatch(models.Model):
                     f"Available: {stock.qty_on_hand if stock else 0:.3f} t, requested: {d.tonnes:.3f} t."
                 )
             stock.qty_on_hand -= d.tonnes
-            picking = d._create_stock_picking()
+            picking = d._create_stock_picking(stock._cm_product())
             d.write({"state": "dispatched", "stock_picking_id": picking.id})
             d._cm_post_cost()
+
+    def _cm_into_store(self):
+        """The site's store, unless the load is for one work item and is used at once."""
+        return self.env["stock.warehouse"] if self.boq_item_id else self.destination_location_id._cm_store()
 
     def _cm_event(self):
         self.ensure_one()
@@ -68,8 +74,8 @@ class CmCrusherDispatch(models.Model):
     def _cm_post_cost(self):
         """Internal sale at transfer rate becomes the destination project's cost (M07-04)."""
         self.ensure_one()
-        if not (self.is_internal and self.transfer_rate and self.total_value):
-            return
+        if not (self.is_internal and self.transfer_rate and self.total_value) or self._cm_into_store():
+            return  # stock in a store is charged when it is issued, so charging the load too would count it twice
         has_code = self.boq_item_id and self.boq_item_id.cost_code_id
         self.cm_cost_missing = not has_code
         if has_code:
@@ -81,60 +87,45 @@ class CmCrusherDispatch(models.Model):
                 "source_model": self._name, "source_id": self.id,
             })
 
-    def _create_stock_picking(self):
-        """Create a stock.picking from crusher to destination for the dispatched grade."""
+    def write(self, vals):
+        if not self.env.su and ("state" in vals or (any(not k.startswith("message_") for k in vals) and any(r.state != "draft" for r in self))):
+            raise UserError(_("A dispatch is locked once the truck has left."))
+        return super().write(vals)
+
+    def _create_stock_picking(self, product):
+        """The load leaves the crusher's store. To a site's store it is in transit until that store receives it (cm_store's transfer)."""
         self.ensure_one()
-        # Find or create a product for this grade
-        product = self._get_or_create_grade_product(self.grade)
-        # Crusher's internal warehouse location
-        crusher_loc = self.env["stock.location"].search(
-            [("name", "=", "Stock"), ("location_id.name", "ilike", self.location_id.name)], limit=1
-        )
-        if not crusher_loc:
-            crusher_loc = self.env.ref("stock.stock_location_stock")
-        dest_loc = self.destination_location_id and self.env["stock.location"].search(
-            [("name", "=", "Stock"), ("location_id.name", "ilike", self.destination_location_id.name)], limit=1
-        )
-        if not dest_loc:
-            dest_loc = self.env.ref("stock.stock_location_customers")
-
-        picking_type = self.env["stock.picking.type"].search(
-            [("code", "=", "outgoing"), ("warehouse_id.lot_stock_id", "=", crusher_loc.id)], limit=1
-        ) or self.env.ref("stock.picking_type_out")
-
-        uom_tonne = self.env.ref("uom.product_uom_ton", raise_if_not_found=False) or product.uom_id
+        ton, Move = self.env.ref("uom.product_uom_ton"), self.env["stock.move"]
+        store, to_store = self.location_id._cm_store(), self._cm_into_store()
+        if store:
+            Move._cm_take(store.lot_stock_id, product, ton._compute_quantity(self.tonnes, product.uom_id))
+        source = store.lot_stock_id or self.env.ref("stock.stock_location_stock")
+        dest = Move._cm_transit() if to_store else self.env.ref("stock.stock_location_customers")
+        picking_type = (store.int_type_id if to_store else store.out_type_id) or self.env.ref("stock.picking_type_out")
         picking = self.env["stock.picking"].create({
             "picking_type_id": picking_type.id,
-            "location_id": crusher_loc.id,
-            "location_dest_id": dest_loc.id,
+            "location_id": source.id,
+            "location_dest_id": dest.id,
             "scheduled_date": self.date,
             "origin": self.name,
-            "note": f"Crusher dispatch {self.name} — {self.grade} {self.tonnes} t to {self.destination_location_id.name if self.destination_location_id else 'external'}",
+            "note": f"Crusher dispatch {self.name} — {self.grade} {self.tonnes} t to {self.destination_location_id.name or 'external'}",
             "move_ids": [(0, 0, {
                 "product_id": product.id,
                 "product_uom_qty": self.tonnes,
-                "product_uom": uom_tonne.id,
-                "location_id": crusher_loc.id,
-                "location_dest_id": dest_loc.id,
+                "product_uom": ton.id,
+                "location_id": source.id,
+                "location_dest_id": dest.id,
+                "origin": self.name,
+                "cm_dest_warehouse_id": to_store.id,
+                "cm_client_uuid": str(uuid4()) if to_store else False,  # the receiving phone refers to the truck by this id
+                "cm_vehicle": self.vehicle,
+                "cm_challan": self.weighbridge_slip,
             })],
         })
         picking.action_confirm()
         picking.move_ids.write({"quantity": self.tonnes, "picked": True})
         picking.move_ids._action_done()
         return picking
-
-    def _get_or_create_grade_product(self, grade):
-        """Return (or create) a storable product for this crusher grade."""
-        product = self.env["product.product"].search([("name", "ilike", grade), ("is_storable", "=", True)], limit=1)
-        if not product:
-            uom_tonne = self.env.ref("uom.product_uom_ton", raise_if_not_found=False)
-            product = self.env["product.product"].create({
-                "name": f"Aggregate — {grade}",
-                "type": "consu",
-                "is_storable": True,
-                "uom_id": uom_tonne.id if uom_tonne else self.env.ref("uom.product_uom_unit").id,
-            })
-        return product
 
     @api.model_create_multi
     def create(self, vals_list):

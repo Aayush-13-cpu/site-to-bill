@@ -246,10 +246,17 @@ Joint exit gate (with B): Request → PO → partial receipt → issue → match
 ### 2026-12-17 — Phase 4, branch `feat/a-p4-quality` (Developer A)
 - Reviewed `docs/prd-v2/ROLES.md` before starting P4 and found P2's equipment/crusher roles were ad-hoc,
   module-local groups (`cm_equipment.group_cm_equipment_manager`, `cm_crusher.group_cm_crusher_operator`)
-  instead of the `cm_base.group_operator`/`cm_base.group_crusher` roles ROLES.md had already planned. Fixed:
-  added both to `cm_base/security/cm_security.xml` (implied by `group_pm`, mirroring the existing
-  `group_storekeeper`/`group_site_engineer` pattern), deleted the ad-hoc security files, rewrote both addons'
-  `ir.model.access.csv` to reference the shared roles. `cm_base` 13→15 tests.
+  instead of the `cm_base.group_operator`/`cm_base.group_crusher` roles ROLES.md had already planned. Added
+  both to `cm_base/security/cm_security.xml` (implied by `group_pm`, mirroring the existing
+  `group_storekeeper`/`group_site_engineer` pattern). `cm_base` 13→15 tests.
+  - `cm_equipment` migrated fully: deleted the ad-hoc security file, rewrote `ir.model.access.csv` to reference
+    `cm_base.group_operator`. Nothing else in the repo referenced the old group name.
+  - `cm_crusher` migration had to be backed out after merging in `main`: Dev B's P4 `feat/b-p4-plant-link`
+    (merged as PR #14, `cm_plant_finance`) landed while this branch was in flight and its
+    `test_plant_gate.py` creates a test user by the exact name `cm_crusher.group_cm_crusher_operator`. Deleting
+    that group would have broken already-merged, cross-module work — not a call to make solo. Left
+    `cm_crusher`'s security and ACLs untouched; `cm_base.group_crusher` exists (matches the ROLES.md plan) but
+    `cm_crusher` isn't wired to it yet — a follow-up for whichever developer touches `cm_crusher` next.
 - Built `cm_quality` (M11 Quality, Safety & Compliance), reusing the `boq_item_id`/`cost_code_id`/
   `cm_cost_missing` ledger-bridge pattern from P3's equipment/crusher reconciliation:
   - `cm.quality.test` (M11-01): cube/slump/rebar/density/pile/pressure test records linked to work item, site,

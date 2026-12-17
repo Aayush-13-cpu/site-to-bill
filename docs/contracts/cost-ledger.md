@@ -20,6 +20,11 @@ env["cm.cost.ledger"].reverse(event_id, date)  # equal, opposite line; never del
 **Rejected with a clear message:** missing or unknown keys, negative amount, no cost code, work item of another project, closed
 period, and a repeated `event_id` with a different amount, project or type.
 
-**Event prefixes:** `issue:`, `equip:`, `fuel:`, `crusher:` belong to A. `labour:`, `expense:`, `loan:` belong to B.
+**Event prefixes:** `issue:`, `equipment:`, `fuel:`, `crusher_dispatch:` belong to A. `labour:`, `expense:`, `guarantee:` belong to B. End the ID with a
+version (`:v2`) when the source can be reopened and posted again. A reversed ID can never be used a second time.
 
-**Do not double count:** if an equipment rate already includes fuel, do not post a separate `fuel` event.
+**Do not double count:** if an equipment rate already includes fuel, do not post a separate `fuel` event. Crusher supply is charged once: on
+issue when the load went into a site's store, or on dispatch when it went straight to a work item.
+
+**Machine hours without a work item** are charged to the project's machine cost code (Project > Site reporting). While that is empty they
+stay out of the ledger and show under Needs attention.

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="project_view_form_plant" model="ir.ui.view">
+        <field name="name">project.project.form.cm.plant</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="cm_planning.project_form_cm_planning"/>
+        <field name="arch" type="xml">
+            <field name="cm_report_due" position="after"><field name="cm_plant_code_id"/></field>
+        </field>
+    </record>
+</odoo>

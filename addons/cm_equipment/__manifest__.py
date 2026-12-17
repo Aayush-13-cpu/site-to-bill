@@ -1,7 +1,7 @@
 {
     "name": "Construction Equipment & Rental",
     "summary": "Owned/hired machines, daily cost posting, rental agreements, transport trips (PRD v2 M06)",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Manufacturing/Manufacturing",
     "author": "Site-to-Bill",
     "license": "LGPL-3",

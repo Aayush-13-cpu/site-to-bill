@@ -100,6 +100,9 @@ if "cm.site.expense" in env:
     expense.action_submit()
     expense.action_post()
     env["cm.loan"].create({"name": "Excavator loan", "partner_id": env["res.partner"].create({"name": "Demo Bank"}).id, "principal": 8000000, "annual_rate": 11, "months": 48, "first_due": today + timedelta(days=12)}).action_plan()
+if "cm_plant_code_id" in project._fields:
+    project.cm_plant_code_id = env["cm.cost.code"].create({"project_id": project.id, "code": "BR-PLANT", "name": "Machines", "is_overhead": True})
+    env["maintenance.equipment"].search([("name", "=", "Excavator EX-03")]).hourly_cost = 4200
 # Tender demo: a bid with rate analysis, the bridge contract, a guarantee about to expire, a variation and an extension.
 if "cm.tender" in env:
     bank = env["res.partner"].search([("name", "=", "Demo Bank")], limit=1)

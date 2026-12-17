@@ -7,9 +7,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 92 |
-| partial | 30 |
-| missing | 28 |
+| complete | 108 |
+| partial | 28 |
+| missing | 14 |
 | incompatible | 0 |
 | **total** | **150** |
 
@@ -166,7 +166,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | M13-01 | Daily progress vs plan, crusher, idle machines, cash | complete | progress against plan, cash, idle machines; crusher output follows A's P2; `addons/cm_finance/models/alerts.py, addons/cm_finance/models/report.py (_report_daily)` |
 | M13-02 | Weekly/monthly views (variance, utilisation, wastage, P&L, retention due) | complete | schedule and cost variance, machine use, material use, project P&L, retention; `addons/cm_finance/models/report.py` |
 | M13-03 | Earned value, actual cost, cost per unit (zero denominator = unavailable) | complete | missing budget rates are named, never counted as zero; `addons/cm_finance/models/report.py (_value, _report_items)` |
-| M13-04 | Alerts list (low stock, price jump, rental expiry, idle, budget, deliveries, mismatch, ready) | partial | stock, price, budget, deliveries, mismatch, ready requests, idle, retention; rental expiry follows A's P2; `addons/cm_finance/models/alerts.py` |
+| M13-04 | Alerts list (low stock, price jump, rental expiry, idle, budget, deliveries, mismatch, ready) | complete | stock, price, budget, deliveries, mismatch, ready requests, idle, retention, rental and permit expiry, guarantees, tender deadlines; `addons/cm_finance/models/alerts.py, addons/cm_tender/models/alerts.py, addons/cm_plant_finance/models/plant.py` |
 | M13-05 | Totals reconcile to source and show last sync; no hardcoded data | complete | read from posted records on opening, with the time shown; CSV export; `addons/cm_finance/models/report.py, addons/cm_finance/static/src/reports.js` |
 | M13-06 | SMS/WhatsApp only with configured provider | missing | integration open (Q8) |
 
