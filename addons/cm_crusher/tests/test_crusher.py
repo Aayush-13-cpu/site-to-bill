@@ -1,4 +1,5 @@
 from odoo.tests.common import TransactionCase
+from odoo.tests import new_test_user
 from odoo.exceptions import UserError
 
 
@@ -172,3 +173,45 @@ class TestCrusher(TransactionCase):
         with self.assertRaises(Exception):
             stock.write({"qty_on_hand": -1})
             stock.flush_recordset()
+
+    def test_phone_transfer_off_crusher_keeps_grade_stock_in_sync(self):
+        """The generic phone transfer (cm_store stock.transfer) must also empty the crusher's own grade
+        tally, not just real stock — it used to leave cm.crusher.grade.stock stale (found in integration)."""
+        keeper = new_test_user(self.env, "crusher_keeper", groups="cm_base.group_storekeeper")
+        crusher_wh = self.env["stock.warehouse"].create(
+            {"name": "Crusher store", "code": "CRX", "cm_location_id": self.crusher_loc.id})
+        site = self.env["cm.location"].create({"name": "Site Off-Crusher", "project_id": self.project.id})
+        site_wh = self.env["stock.warehouse"].create({"name": "Site store", "code": "SOC", "cm_location_id": site.id})
+        batch = self._make_batch([("20mm", 60)])
+        batch.action_confirm()
+        stock = self.env["cm.crusher.grade.stock"].search(
+            [("location_id", "=", self.crusher_loc.id), ("grade", "=", "20mm")])
+        product = stock._cm_product()
+        result, = self.env["cm.sync.operation"].with_user(keeper)._cm_push([{
+            "op_id": "op-tx-1", "action": "stock.transfer",
+            "payload": {"uuid": "tx-1", "step": "dispatch", "store_id": crusher_wh.id, "to_store_id": site_wh.id,
+                       "product_id": product.id, "quantity": 20},
+        }])["results"]
+        self.assertEqual(result["status"], "applied")
+        self.assertAlmostEqual(stock.qty_on_hand, 40)  # 60 - 20, same as the real stock.quant
+
+    def test_phone_transfer_between_sites_does_not_touch_crusher_stock(self):
+        """A transfer that never touches a crusher store leaves cm.crusher.grade.stock untouched."""
+        keeper = new_test_user(self.env, "crusher_keeper2", groups="cm_base.group_storekeeper")
+        site_a = self.env["cm.location"].create({"name": "Site A2", "project_id": self.project.id})
+        site_b = self.env["cm.location"].create({"name": "Site B2", "project_id": self.project.id})
+        wh_a = self.env["stock.warehouse"].create({"name": "Store A2", "code": "SA2", "cm_location_id": site_a.id})
+        wh_b = self.env["stock.warehouse"].create({"name": "Store B2", "code": "SB2", "cm_location_id": site_b.id})
+        stock = self.env["cm.crusher.grade.stock"].create(
+            {"location_id": self.crusher_loc.id, "grade": "watch-me", "qty_on_hand": 5})
+        product = self.env["product.product"].create(
+            {"name": "Rebar 16 mm", "is_storable": True, "uom_id": self.env.ref("uom.product_uom_kgm").id})
+        self.env["stock.quant"].sudo().create(
+            {"location_id": wh_a.lot_stock_id.id, "product_id": product.id, "quantity": 100})
+        result, = self.env["cm.sync.operation"].with_user(keeper)._cm_push([{
+            "op_id": "op-tx-2", "action": "stock.transfer",
+            "payload": {"uuid": "tx-2", "step": "dispatch", "store_id": wh_a.id, "to_store_id": wh_b.id,
+                       "product_id": product.id, "quantity": 10},
+        }])["results"]
+        self.assertEqual(result["status"], "applied")
+        self.assertAlmostEqual(stock.qty_on_hand, 5)

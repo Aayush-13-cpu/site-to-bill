@@ -51,7 +51,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD Â
 | M05-01 | A | P1 | addons/cm_store/models/stock.py:_cm_sync_receipt, site-app/src/StoreApp.tsx:Receive | cm_store/tests/test_store.py::test_receipt_is_one_move_and_partial_receipt_leaves_po_balance; stores.test.ts (receipt fixture, challan photo) | complete |
 | M05-02 | A | P1 | addons/cm_store/models/stock.py:_cm_sync_issue, site-app/src/StoreApp.tsx:Issue | cm_store/tests/test_store.py::test_issue_posts_one_move_with_cost_code_and_plan | complete |
 | M05-03 | A | P1 | cm_store/models/stock.py:_cm_plan, site-app/src/stores.ts:planFor | cm_store/tests/test_store.py::test_issue_posts_one_move_with_cost_code_and_plan, ::test_issue_without_recipe_is_no_plan; stores.test.ts::shows within planâ€¦ | complete |
-| M05-04 | A | P1 | cm_store/models/stock.py:_cm_sync_transfer, StoreApp.tsx:Transfer | cm_store/tests/test_store.py::test_transfer_is_never_double_counted, ::test_dispatch_cannot_exceed_stock | partial |
+| M05-04 | A | P1,P4 | cm_store/models/stock.py:_cm_sync_transfer, cm_crusher/models/stock.py:StockMove._cm_sync_transfer, StoreApp.tsx:Transfer | cm_store/tests/test_store.py::test_transfer_is_never_double_counted, ::test_dispatch_cannot_exceed_stock; cm_crusher/tests/test_crusher.py::test_phone_transfer_off_crusher_keeps_grade_stock_in_sync, ::test_phone_transfer_between_sites_does_not_touch_crusher_stock | partial |
 | M05-05 | A | P1 | cm_store/models/stock.py:_cm_sync_count, StoreApp.tsx:Count | cm_store/tests/test_store.py::test_count_variance_is_traceable_and_applied_by_office | complete |
 | M05-06 | A | P1 | cm_store/models/stock.py:_cm_store_data, StoreApp.tsx:Stock, stores.ts:pendingDelta | cm_store/tests/test_store.py::test_store_masters_home_data; stores.test.ts::projects pending stockâ€¦ | complete |
 | M05-07 | A | P1 | cm_store/models/stock.py:_cm_store_data, stores.ts:attentionRows | cm_store/tests/test_store.py::test_store_masters_home_data, ::test_damaged_short_and_over_receipt_need_attention; stores.test.ts::lists needs-attention itemsâ€¦ | partial |
@@ -70,7 +70,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD Â
 | M06-08 | A | P2 | cm_equipment/models/site_log.py, rental.py | test_idle_alert, test_expiry_alert | done |
 | M06-09 | A | P2 | cm_equipment/wizards/rent_buy.py | test_rent_buy_break_even | done |
 | M06-10 | A | P2 | cm_equipment/models/equipment.py | test_equipment_needed | done |
-| M06-11 | A | P2 | cm_equipment/models/transport.py | test_transport_trip | done |
+| M06-11 | A | P2,P4 | cm_equipment/models/transport.py | cm_equipment/tests/test_equipment.py::test_transport_trip, ::test_transport_trip_defaults_to_a_single_trip | done |
 | M06-12 | A | P2 | cm_equipment/models/site_log.py | test_wet_hire_zero_fuel_cost | done |
 | M07-01 | A | P2 | cm_crusher/models/batch.py | test_production_adds_grade_stock | done |
 | M07-02 | A | P2 | cm_crusher/models/batch.py | test_cost_per_tonne_reconciles | done |
