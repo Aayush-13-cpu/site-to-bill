@@ -2,9 +2,13 @@
 
 Date: 17 December 2026. For both developers and the project owner.
 
-**Result:** the modules of both developers work together, and the tested flows reconcile. The PRD is **not** complete: 110 of 150
-requirements are complete, 26 are partial and 14 are missing. The largest gaps are quality (M11) and documents (M12), which are Developer A's
-phase 4.
+**Result:** the modules of both developers work together, and the tested flows reconcile. The PRD is **not** complete: at the time of this
+report, 110 of 150 requirements were complete, 26 partial and 14 missing, with quality (M11) and documents (M12) the largest gaps (Developer
+A's phase 4). M11 was completed after this report (PR #15; see AUDIT.md); the count above was not recomputed. Documents (M12) is still open.
+
+**Update after this report (Developer A):** both items originally flagged "For Developer A" under "Behaviour to know about" — the phone
+transfer not lowering the crusher's own grade count, and `cm.transport.trip` multiplying cost by tonnes — are fixed; see AUDIT.md
+M05-04 and M06-11 for the change and test.
 
 ## What was tested
 
@@ -63,7 +67,6 @@ Each cost reaches the project once: material on issue, labour and machines on ap
 
 **Not built**
 
-- Quality tests, inspections, incidents, permits and lab bills (M11).
 - Versioned drawings and documents (M12).
 - Barcode and QR scanning (X-13). The phone downloads the full master data each time (SYNC-02).
 - Automated comparison of screenshots with the mockups (DES-10). They were compared by eye.
@@ -71,9 +74,6 @@ Each cost reaches the project once: material on issue, labour and machines on ap
 **Behaviour to know about**
 
 - The crusher does not convert cubic metres to tonnes, because no density is approved.
-- A truck sent with the phone transfer does not lower the crusher's own grade count (`cm.crusher.grade.stock`). The stock itself is right.
-  For Developer A.
-- `cm.transport.trip` multiplies the cost of a trip by its tonnes. For Developer A to confirm.
 - A buyer who calls Odoo's own API directly can change the status field of a purchase order. The screens do not allow it, and the bill still
   needs a receipt and the manager's payment approval.
 - Not tested: many users at the same time, real phones on a mobile network, and a public domain with a real certificate.

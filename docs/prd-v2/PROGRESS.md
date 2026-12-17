@@ -276,3 +276,26 @@ Joint exit gate (with B): Request → PO → partial receipt → issue → match
 - Remaining for Developer A per ROADMAP P4: M12 document control (versioned drawings/contracts/correspondence —
   not started) and the P4 joint exit gate (full requirement matrix, backup/restore/export, permission/offline
   regression, acceptance evidence — shared with B, not started).
+
+### 2026-12-17 — Phase 4, branch `feat/a-p4-fixes` (Developer A)
+- Fixed both items `docs/prd-v2/INTEGRATION_REPORT.md` flagged "For Developer A" under "Behaviour to know about":
+  - **M05-04**: the generic phone transfer (`cm_store.StockMove._cm_sync_transfer`, used by the phone's "Transfer"
+    screen) moves real `stock.quant` directly; it has no idea `cm.crusher.grade.stock` — the crusher's own
+    by-grade tally — exists. Only `cm.crusher.dispatch.action_dispatch()` (the office flow) kept that tally in
+    sync, so a truck sent off a crusher's store via the phone left the tally stale while real stock stayed
+    correct. Fixed with an override in `cm_crusher/models/stock.py` (`StockMove._cm_sync_transfer`, the correct
+    dependency direction since `cm_crusher` already depends on `cm_store`, not the reverse): after the real
+    transfer applies, if the source store is a crusher location, decrement the matching grade-stock row by the
+    same quantity. Guards against double-adjusting on a replayed/duplicate sync op (checked via the same
+    `cm_client_uuid` existing-lookup the base method uses) and is a no-op when the source isn't a crusher.
+  - **M06-11**: `cm.transport.trip.total_cost` computed `cost_per_trip × tonnes` — a unit mismatch (a flat
+    per-trip rate multiplied by tonnage hauled, not by a trip count). Added `trip_count` (Integer, default 1);
+    `total_cost = cost_per_trip × trip_count`. `tonnes` (relabeled "Tonnes hauled") is now informational only.
+    No other module referenced this field, so the fix was local to `cm_equipment`.
+- Evidence: `cm_crusher` 11→13 tests (2 new: one crusher-source transfer, one non-crusher transfer proving no
+  false-positive adjustment), `cm_equipment` 14→16 tests. Dev B's `cm_plant_finance/tests/test_plant_gate.py`
+  (which exercises the phone transfer through the real sync-op API) still passes unaffected. Full regression via
+  `scripts/test-odoo.sh`: see commit for the exact count.
+- Updated AUDIT.md (M05-04, M06-11), TRACEABILITY.md, and `INTEGRATION_REPORT.md` (removed the two now-fixed
+  bullets from "Behaviour to know about"; added a dated update note; the M11 "Not built" line was also stale by
+  the time this was written — M11 shipped in PR #15 — noted and removed).

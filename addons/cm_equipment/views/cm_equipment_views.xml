@@ -103,6 +103,7 @@
                 <field name="route"/>
                 <field name="haul_distance_km"/>
                 <field name="tonnes"/>
+                <field name="trip_count"/>
                 <field name="cost_per_trip" widget="monetary"/>
                 <field name="total_cost" widget="monetary"/>
             </list>

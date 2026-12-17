@@ -192,16 +192,29 @@ class TestEquipmentCost(TransactionCase):
         self.assertFalse(self.env["maintenance.request"].search([("equipment_id", "=", eq.id)]))
 
     def test_transport_trip(self):
-        """Transport trip: total_cost = cost_per_trip × tonnes."""
+        """Transport trip: total_cost = cost_per_trip × trip_count, never × tonnes (unit mismatch: flat
+        per-trip rate is not a per-tonne rate; tonnes hauled is informational only)."""
         trip = self.env["cm.transport.trip"].create({
             "project_id": self.project.id,
             "equipment_id": self.equip_owned.id,
             "route": "Quarry → Site A",
             "haul_distance_km": 12.5,
             "tonnes": 10,
+            "trip_count": 3,
             "cost_per_trip": 500,
         })
-        self.assertAlmostEqual(trip.total_cost, 5000)
+        self.assertAlmostEqual(trip.total_cost, 1500)  # 500 × 3 trips, not × 10 tonnes
+
+    def test_transport_trip_defaults_to_a_single_trip(self):
+        trip = self.env["cm.transport.trip"].create({
+            "project_id": self.project.id,
+            "equipment_id": self.equip_owned.id,
+            "route": "Quarry → Site A",
+            "tonnes": 10,
+            "cost_per_trip": 500,
+        })
+        self.assertEqual(trip.trip_count, 1)
+        self.assertAlmostEqual(trip.total_cost, 500)
 
     def test_equipment_cost_reaches_shared_ledger(self):
         """With a work item + cost code, equipment cost posts to the shared cost ledger (reconciliation)."""
