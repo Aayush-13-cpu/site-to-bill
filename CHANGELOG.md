@@ -1,5 +1,18 @@
 # Release notes
 
+## Unreleased (since 2.0.0-beta.1)
+
+- Quality, safety and compliance: test records (cube, slump, rebar, density/CBR, pile, pressure) with lab bills
+  posted to the cost ledger, safety checklists and incidents, permit/licence/EIA expiry tracking.
+  The beta note below ("quality and document modules are not built yet") no longer applies to these.
+- Document control: versioned drawings, contracts, approvals and correspondence; a new version never changes or
+  removes an older one.
+- Preventive equipment maintenance: a daily check opens one maintenance request per machine past its running-hours
+  threshold.
+- Fixed: the phone's generic store-to-store transfer did not lower the crusher's own by-grade stock count when
+  sent from a crusher (real stock was always correct); transport trip cost no longer multiplies a flat per-trip
+  rate by tonnes hauled.
+
 ## 2.0.0-beta.1 (17 December 2026)
 
 First version built on the version 2 requirements. Use it for trials with real users. It is a beta because the quality and document modules
