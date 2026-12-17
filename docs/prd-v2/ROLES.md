@@ -19,4 +19,4 @@ Approval thresholds and amounts are **business configuration — not set** (PROG
 
 Server rules (CONTRACT.md 4): every sync op runs as the user, so ACL + record rules apply; an offline approval is only
 a pending intent. Revoked role ⇒ next op returns `access_denied` and stays on the phone as *needs attention*.
-Site-level assignment (user ↔ site/store, not only project) is **partial**: needed for storekeeper per store (P1).
+Site-level assignment (user ↔ site/store, not only project): **P1 done as data** — `cm.location.user_ids` on top-level sites, synced as `masters.user.site_ids`; a store belongs to a site, so its users are the site's users (cm_store). Access is still project-level (Q14).

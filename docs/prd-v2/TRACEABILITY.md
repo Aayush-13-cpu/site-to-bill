@@ -5,23 +5,23 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | ID | Owner | Phase | Implementing file(s) | Test | Status |
 |---|---|---|---|---|---|
 | M01-01 | A | P0–P1 | addons/cm_base/models/project_project.py:4 | — | complete |
-| M01-02 | A | P0–P1 | addons/cm_base/models/cm_location.py:5 | — | partial |
+| M01-02 | A | P0–P1 | addons/cm_base/models/cm_location.py (site_type) | cm_base/tests/test_cm_base.py::test_top_level_location_is_a_site_or_crusher | partial |
 | M01-03 | A | P0–P1 | addons/cm_boq/models/cm_boq_item.py:25, addons/cm_boq/tests/test_boq.py | cm_boq/tests/test_boq.py | complete |
 | M01-04 | A | P0–P1 | cm_boq_item.py:36 | — | partial |
-| M01-05 | A | P0–P1 | — | — | missing |
+| M01-05 | A | P0–P1 | addons/cm_boq/models/cm_masters.py (cm.cost.code), cm_boq_item.py cost_code_id | cm_boq/tests/test_masters.py::test_work_item_resolves_its_cost_code, ::test_cost_code_of_another_project_rejected | complete |
 | M01-06 | A | P0–P1 | cm_billing/models/cm_bill.py:66 | — | partial |
 | M01-07 | A | P0–P1 | — | — | missing |
 | M01-08 | A | P0–P1 | cm_site_app/models/cm_site_log.py:77 | — | partial |
 | M01-09 | A | P0–P1 | cm_dpr/__manifest__.py:8 | — | partial |
 | M01-10 | A | P0–P1 | — | — | missing |
-| M01-11 | A | P0–P1 | — | — | missing |
+| M01-11 | A | P0–P1 | cm_location.py site_type=crusher | test_cm_base.py::test_top_level_location_is_a_site_or_crusher | partial |
 | M01-12 | A | P0–P1 | addons/cm_base/data/uom_data.xml:5-17, cm_boq_item.py:5 | cm_boq/tests/test_boq.py (unit aliases) | complete |
 | M01-13 | A | P0–P1 | — | — | missing |
-| M01-14 | A | P0–P1 | — | — | missing |
-| M01-15 | A | P0–P1 | cm_base/security/cm_security.xml | — | partial |
+| M01-14 | A | P0–P1 | addons/cm_boq/models/cm_masters.py (cm.recipe.line) | test_masters.py::test_recipe_line_defaults_to_product_unit_and_has_no_seeded_wastage, ::test_recipe_quantity_and_wastage_bounds | complete |
+| M01-15 | A | P0–P1 | cm_base/security/cm_security.xml, cm_location.py user_ids | test_cm_base.py::test_users_are_assigned_to_sites_only; cm_site_app/tests/test_masters.py | partial |
 | M01-16 | A | P0–P1 | cm_dpr/models/cm_site_log_lines.py:65, cm_location.py:37 | — | partial |
-| M01-17 | A | P0–P1 | — | — | missing |
-| M01-18 | A | P0–P1 | site-app/src/store.ts:104, test_sync.py:test_masters_respect_visibility_and_roles | test_sync.py::test_masters_respect_visibility_and_roles | complete |
+| M01-17 | A | P0–P1 | cm_masters.py check_unit_compatible, cm_site_log_lines.py | test_masters.py::test_recipe_incompatible_unit_rejected; cm_dpr/tests/test_site_log.py::test_material_incompatible_unit_rejected | partial |
+| M01-18 | A | P0–P1 | site-app/src/store.ts:104, cm_site_log.py:_cm_sync_masters (1.1.0) | test_sync.py::test_masters_respect_visibility_and_roles; cm_site_app/tests/test_masters.py; site-app/src/masters.test.ts | complete |
 | M02-01 | B | P4 | cm_boq_item.py:44 | — | partial |
 | M02-02 | B | P4 | — | — | missing |
 | M02-03 | B | P4 | — | — | missing |
@@ -123,7 +123,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | X-12 | shared | all | store.ts:108 | — | partial |
 | X-13 | shared | all | — | — | missing |
 | X-14 | shared | all | — | — | missing |
-| X-15 | shared | all | cm_site_log_lines.py:81,111-113,127 | — | incompatible |
+| X-15 | shared | all | cm_site_log_lines.py HOURS | cm_dpr/tests/test_site_log.py::test_hours_and_fuel_are_decimal_not_float | complete |
 | X-16 | shared | all | addons/cm_site_app/tests/fixtures/ops_push_v1.json | test_ops.py::test_contract_fixture_round_trip; outbox.test.ts::round-trips the shared contract fixture | complete |
 | X-17 | owner | all | — | — | incompatible |
 | SYNC-01 | A | P0 | App.tsx:78 | test_sync.py::test_masters_respect_visibility_and_roles | complete |

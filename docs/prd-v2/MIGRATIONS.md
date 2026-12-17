@@ -6,15 +6,16 @@ descriptions; no two branches bump the same module version — rebase and take t
 
 | Module | Version | Migration scripts | Notes |
 |---|---|---|---|
-| cm_base | 19.0.1.0.0 | none | brand colour change is an asset, no data |
-| cm_boq | 19.0.1.0.0 | none | |
-| cm_dpr | 19.0.1.0.0 | none | |
-| cm_site_app | 19.0.1.1.0 | none | P0: new model `cm.sync.operation` (auto-created), ACL |
+| cm_base | 19.0.1.1.0 | none | P1: `cm.location.site_type` (stored compute: existing top-level rows become `site`), `user_ids` (new m2m table) |
+| cm_boq | 19.0.1.1.0 | none | P1: new models `cm.cost.code`, `cm.recipe.line`, field `cost_code_id`; new dependency `product` (already installed via cm_dpr) |
+| cm_dpr | 19.0.1.1.0 | none | P1 (X-15): `ot_hours`, `hours_worked`, `idle_hours`, `fuel_litres`, delay `hours` float8 → numeric; the ORM casts the column in place on `-u` (Float `column_cast_from` includes float8), values kept, rounded to 2 decimals |
+| cm_site_app | 19.0.1.2.0 | none | P0 (1.1.0): `cm.sync.operation`; P1 (1.2.0): masters contract 1.1.0, no schema change |
 | cm_audit | 19.0.1.0.0 | none | |
 | cm_dashboard | 19.0.1.0.0 | none | |
 | cm_billing | 19.0.1.0.0 | none | |
 
 Verification: `docker compose run --rm odoo -- -d cm_test -u <module> --test-enable --stop-after-init --test-tags /<module>`
-on a DB that had the previous version installed (P0: cm_site_app 1.0.0 → 1.1.0 upgraded cleanly, 20 tests green).
+on a DB that had the previous version installed (P0: cm_site_app 1.0.0 → 1.1.0 upgraded cleanly, 20 tests green;
+P1 masters 2026-12-17: `cm_test` upgraded from the P0 versions, float8 → numeric verified by test, 120 tests green).
 Planned new modules (A): `cm_store` (P1, depends stock + B's purchase), `cm_equipment` (P2), `cm_crusher` (P2),
 `cm_quality` / `cm_documents` (P4). Existing-data migration for M05: none (no stock data yet).

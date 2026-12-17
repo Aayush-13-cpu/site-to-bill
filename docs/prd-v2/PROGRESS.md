@@ -13,7 +13,7 @@ Branch per task: `feat/a-<phase>-<task>`. Status of every requirement: AUDIT.md 
 | P0 | Contract docs + fixture | X-16 | docs/api/sync.md, docs/api/openapi.yaml, addons/cm_site_app/tests/fixtures/ops_push_v1.json | 1.0.0 | done |
 | P0 | Theme tokens + pill wording | DES-01, DES-02, SYNC-15 | site-app/src/styles.css, cm_base brand scss, manifest | — | done |
 | P0 | Mobile role shell (role homes, bottom nav) | X-11 | site-app/src | — | moved to P1 with first role screens (no placeholder screens, CONTRACT test gates) |
-| P1 | see "Phase 1 task list" below | M01, M05, SYNC | — | 1.1.0 | next |
+| P1 | see "Phase 1 task list" below | M01, M05, SYNC | — | 1.1.0 | in progress (masters ✓ on `feat/a-p1-masters`) |
 
 Dependency versions: Odoo 19.0 (Docker `odoo:19.0`), PostgreSQL 16, React 18.3.1, Vite 6.3.5, Vitest 3.1.4, idb-keyval 6.2.1.
 
@@ -40,6 +40,25 @@ Dependency versions: Odoo 19.0 (Docker `odoo:19.0`), PostgreSQL 16, React 18.3.1
   contracts ✓ (1.0.0); automated checks: local only — **CI is Developer B's P0 artifact and not on origin yet**
   (blocked integration, revisit on next fetch). Developer B's branches: none on origin at 2026-12-17.
 
+### 2026-12-17 — Phase 1, branch 1/2 `feat/a-p1-masters` (Developer A)
+- Tests first (red: `2 failed, 5 error(s) of 72` on the new tests), then implemented:
+  - `cm.cost.code` (per project, free code per Q10 default) + `cm.boq.item.cost_code_id` (same-project check) — M01-05.
+    Analytic accounts not reused yet: they need `account`/plans owned by B; link later (ERD).
+  - `cm.recipe.line` (BOQ item, material, qty per BOQ unit, unit, wastage %), no seeded values — M01-14 (Q4).
+  - `cm.location.site_type` (site/crusher, top level only) — M01-02/M01-11; `cm.location.user_ids` site
+    assignment — M01-15 (stores inherit their site's users).
+  - `check_unit_compatible` (Odoo 19 `_has_common_reference`; uom categories no longer exist in 19) on DPR material
+    and recipe lines — M01-17.
+  - X-15: `digits=(16, 2)` on OT/equipment hours, fuel litres, delay hours → numeric columns (cast in place on `-u`).
+  - Masters contract **1.1.0** (backward compatible): `user.site_ids`, `locations[].site_type`,
+    `boq_items[].cost_code_id`, `cost_codes`, `recipes`, `stores` (`[]` until `cm_store` overrides
+    `_cm_sync_stores`); sync.md, openapi.yaml, fixture `cm_site_app/tests/fixtures/masters_v1.json`.
+  - Site app: optional 1.1.0 keys on `Masters` type, `site-app/src/masters.test.ts` (same fixture; 1.0.0 cache still valid).
+- Evidence (run 2026-12-17): `-u` all 7 cm_* addons on `cm_test` with `--test-tags /cm_*` → `0 failed, 0 error(s) of 120
+  tests` (108 + 12 new); fresh DB `-i cm_dashboard` → `0 failed, 0 error(s) of 98 tests`, then `-i cm_site_app` →
+  `0 failed, 0 error(s) of 22 tests`; `npm test` → 4 files, 18 tests passed; `npm run build` OK.
+- Not done here (by design): access filtered by site (Q14), cost codes on stock moves (stores branch).
+
 ## Open questions (business policy / configuration — not developer approval gates; nothing invented)
 | # | Question | Blocks | Default until answered |
 |---|---|---|---|
@@ -55,6 +74,9 @@ Dependency versions: Odoo 19.0 (Docker `odoo:19.0`), PostgreSQL 16, React 18.3.1
 | Q10 | Cost-code structure (format; per project or company-wide) — C14 "fix early" | M01-05, X-01 | per project, free code (e.g. BR-P2-STL) |
 | Q11 | Fiscal year Shrawan–Ashadh mapping to Odoo fiscal year (AD boundaries change yearly) | X-09 | derive from `bs_calendar.json`; confirm with B |
 | Q12 | `CLAUDE.md` rule 3 ("phase 1 = site-to-bill only, no accounting/HR/payroll") and MASTER.md "source of truth" conflict with PRD v2 | X-17, DES-02 | PRD v2 wins (ADR 0001/0003); owner to update CLAUDE.md |
+| Q13 | Decimal precision for hours and fuel litres (X-15) | X-15 display/rounding | 2 decimals (`HOURS = (16, 2)`) |
+| Q14 | Should site assignment also restrict what a user sees (site-level record rules), or only pick defaults (store, site)? | M01-15 | data only; access stays project-level |
+| Q15 | Who maintains cost codes and site assignments (today: QS/PM for cost codes; site engineer and up can edit locations incl. users) | M01-05, M01-15 | as stated |
 
 ## Phase 1 task list — Developer A (ROADMAP P1: M01 masters, M05 stores, transfer foundation)
 Joint exit gate (with B): Request → PO → partial receipt → issue → matched bill → payment; offline and retry verified.
