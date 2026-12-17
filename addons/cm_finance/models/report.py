@@ -12,6 +12,7 @@ REPORTS = {  # name: (title, default period, finance only)
     "materials": ("Material needed and issued", "all", False), "machines": ("Machine use", "week", False),
     "cash": ("Cash forecast", "none", True), "trial": ("Trial balance", "year", True),
     "income": ("Income statement", "year", True), "balance": ("Balance sheet", "year", True),
+    "cashflow": ("Cash flow statement", "year", True), "equity": ("Changes in equity", "year", True),
 }
 
 
@@ -51,10 +52,15 @@ class CmFinanceReport(models.AbstractModel):
         return result
 
     @api.model
-    def _cash_now(self):
-        accounts = self.env["account.journal"].sudo().search([("type", "in", ("bank", "cash")), ("company_id", "=", self.env.company.id)]).default_account_id
-        total, = self.env["account.move.line"].sudo()._read_group([("account_id", "in", accounts.ids), ("parent_state", "=", "posted")], [], ["balance:sum"])[0]
-        return total or 0.0
+    def _cash_accounts(self):
+        """Bank and cash, plus the "outstanding" accounts: Odoo Community leaves every registered payment there."""
+        company = [("company_id", "=", self.env.company.id)]
+        banks = self.env["account.journal"].sudo().search([("type", "in", ("bank", "cash")), *company]).default_account_id
+        return banks.union(*[a for a, in self.env["account.payment"].sudo()._read_group(company, ["outstanding_account_id"])])
+
+    @api.model
+    def _cash_now(self, *domain):
+        return sum(b for _a, _d, _c, b in self._accounts([("account_id", "in", self._cash_accounts().ids), *domain]))
 
     @api.model
     def _cash_events(self):
@@ -209,3 +215,31 @@ class CmFinanceReport(models.AbstractModel):
                 rows.append({"group": dict(asset=_("Assets"), liability=_("Liabilities"), equity=_("Equity")).get(a.internal_group, _("Other")), "account": a.name, "amount": b})
         rows.append({"group": _("Equity"), "account": _("Result so far, not yet closed"), "amount": result})
         return [c("group", "", "text"), c("account", _("Account"), "text"), c("amount", _("Amount"))], rows, _("Liabilities and equity are shown as negative, so the total must be zero.")
+
+    def _report_cashflow(self, first, last):
+        """Direct method: what stands on the other side of every bank and cash entry."""
+        c, cash = self._col, self._cash_accounts()
+        moves = self.env["account.move.line"].sudo()._search([("account_id", "in", cash.ids), ("parent_state", "=", "posted"), ("date", ">=", first), ("date", "<=", last)])
+        labels, rows = [_("Operating"), _("Investing"), _("Financing")], []
+        for a, _d, _c, b in self._accounts([("move_id.line_ids", "in", moves), ("account_id", "not in", cash.ids)]):
+            financing = a == self.env.company.cm_loan_account_id or a.account_type == "liability_non_current" or a.internal_group == "equity"
+            kind = 2 if financing else 1 if a.account_type in ("asset_fixed", "asset_non_current") else 0
+            if not self.env.company.currency_id.is_zero(b):
+                rows.append({"order": (kind, a.code or ""), "group": labels[kind], "account": a.name, "amount": -b})
+        rows.sort(key=lambda r: r.pop("order"))
+        start, end = self._cash_now(("date", "<", first)), self._cash_now(("date", "<=", last))
+        return [c("group", _("Activity"), "text"), c("account", _("Account"), "text"), c("amount", _("Money in or out"))], rows, _(
+            "Bank and cash: %(start)s at the start, %(end)s at the end. Interest counts as operating.", start=f"{start:,.2f}", end=f"{end:,.2f}")
+
+    def _report_equity(self, first, last):
+        c = self._col
+        opening, closing = ({a: -b for a, _d, _c, b in self._accounts([("account_id.internal_group", "in", ("equity", "income", "expense")), day])} for day in (("date", "<", first), ("date", "<=", last)))
+        rows, result = [], [0.0, 0.0]
+        for a in sorted({*opening, *closing}, key=lambda a: a.code or ""):
+            pair = opening.get(a, 0.0), closing.get(a, 0.0)
+            if a.internal_group == "equity":
+                rows.append({"account": a.name, "opening": pair[0], "change": pair[1] - pair[0], "closing": pair[1]})
+            else:
+                result = [x + y for x, y in zip(result, pair)]
+        rows.append({"account": _("Result not yet closed"), "opening": result[0], "change": result[1] - result[0], "closing": result[1]})
+        return [c("account", "", "text"), c("opening", _("At the start")), c("change", _("Change")), c("closing", _("At the end"))], rows, _("The change in the last row is the profit or loss for the period.")

@@ -161,7 +161,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .tile.dark { background: var(--ink); }
 .tile span { display: grid; gap: 2px; }
 .tile b { font-size: 17px; }
-.tile small { font-size: 13px; opacity: 0.9; }
+.tile small { font-size: 13px; color: inherit; opacity: 0.9; }
 .mini-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .mini-tiles button {
   min-height: 56px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); color: var(--ink);

@@ -41,9 +41,9 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M04-01 | B | P1 | addons/cm_procurement/models/requisition.py | cm_procurement/tests/test_procurement.py::test_mixed_request_routes_each_line_on_its_own, ::test_request_checks_project_and_unit, ::test_phone_request_is_idempotent_and_locked_after_sending | complete |
 | M04-02 | B | P1 | addons/cm_procurement/models/approval.py, addons/cm_procurement/models/product.py (_cm_budget_left) | cm_procurement/tests/test_procurement.py::test_manager_decides_from_the_phone, ::test_budget_left_counts_orders_once | complete |
 | M04-03 | B | P1 | addons/cm_procurement/models/requisition.py (_cm_route), addons/cm_procurement/models/stock_location.py | cm_procurement/tests/test_procurement.py::test_mixed_request_routes_each_line_on_its_own, ::test_crusher_gives_what_it_has_and_the_rest_is_bought, ::test_issue_request_uses_the_site_store_first | complete |
-| M04-04 | B | P1 | addons/cm_procurement/views/cm_procurement_views.xml (menu_cm_vendors) | cm_procurement/tests/test_procurement.py::test_vendor_master | complete |
+| M04-04 | B | P1 | addons/cm_procurement/views/cm_procurement_views.xml, addons/cm_procurement/models/purchase_order.py | cm_procurement/tests/test_procurement.py::test_vendor_master | complete |
 | M04-05 | B | P1 | addons/cm_procurement/models/purchase_order.py (cm_choose) | cm_procurement/tests/test_procurement.py::test_three_quotes_chosen_vendor_and_reason | complete |
-| M04-06 | B | P1 | addons/cm_procurement/models/purchase_order.py, addons/cm_procurement/models/material_plan.py (lead_days) | cm_procurement/tests/test_procurement.py::test_three_quotes_chosen_vendor_and_reason, ::test_partial_receipt_leaves_the_order_balance_open | complete |
+| M04-06 | B | P1 | addons/cm_procurement/models/purchase_order.py, addons/cm_procurement/models/material_plan.py (lead_days) | cm_procurement/tests/test_procurement.py::test_buyer_cannot_approve_or_change_an_approved_order_through_the_api; ::test_mixed_request_routes_each_line_on_its_own | complete |
 | M04-07 | B | P1 | addons/cm_procurement/models/material_plan.py | cm_procurement/tests/test_procurement.py::test_material_plan_compares_required_ordered_received_issued | complete |
 | M04-08 | B | P1 | addons/cm_procurement/models/product.py | cm_procurement/tests/test_procurement.py::test_price_history_and_jump_alert | complete |
 | M04-09 | B | P1 | addons/cm_procurement/models/material_plan.py | cm_procurement/tests/test_procurement.py::test_material_plan_compares_required_ordered_received_issued | complete |
@@ -93,7 +93,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M10-06 | B | P1–P3 | addons/cm_finance/models/report.py | cm_finance/tests/test_reports.py::test_earned_value_cost_and_profit_reconcile_to_source | complete |
 | M10-07 | B | P1–P3 | addons/cm_finance/models/loan.py, addons/cm_finance/models/report.py (_report_cash) | cm_finance/tests/test_finance.py::test_loan_plan_clears_exactly_and_posts_interest, cm_finance/tests/test_reports.py::test_cash_forecast_lists_every_expected_payment_once | complete |
 | M10-08 | B | P1–P3 | addons/cm_ledger/models/closed_period.py, addons/cm_ledger/models/res_company.py | cm_ledger/tests/test_cost_ledger.py::test_closed_period_blocks_costs_and_site_records | complete |
-| M10-09 | B | P1–P3 | addons/cm_labour/models/payroll.py, addons/cm_finance/models/report.py | cm_finance/tests/test_reports.py::test_statements_balance | partial |
+| M10-09 | B | P1–P3 | addons/cm_labour/models/payroll.py, addons/cm_finance/models/report.py | cm_finance/tests/test_reports.py::test_statements_balance; ::test_cash_flow_and_equity_agree_with_the_other_statements; ::test_registered_payments_reach_cash_and_never_change_the_forecast | complete |
 | M11-01 | A | P4 | cm_quality/models/test_record.py | cm_quality/tests/test_quality.py::test_confirm_without_lab_bill_does_not_post | complete |
 | M11-02 | A | P4 | cm_quality/models/checklist.py, incident.py | cm_quality/tests/test_quality.py::test_checklist_any_fail_computed_from_lines, ::test_incident_close_requires_corrective_action | complete |
 | M11-03 | A | P4 | cm_audit_finding.py:24 | — | partial |
@@ -115,7 +115,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | X-04 | shared | all | cm_audit/models/cm_audit_log.py:11, test_audit.py | cm_audit/tests/test_audit.py | complete |
 | X-05 | B | all | addons/cm_ledger/models/closed_period.py | cm_ledger/tests/test_cost_ledger.py::test_closed_period_blocks_costs_and_site_records | complete |
 | X-06 | shared | all | docs/OPERATIONS.md, docker-compose.prod.yml, addons/cm_ledger/security/cm_ledger_security.xml | cm_ledger/tests/test_cost_ledger.py::test_office_roles_can_export_and_site_roles_cannot; docs/prd-v2/INTEGRATION_REPORT.md (restore test) | complete |
-| X-07 | shared | all | site-app/src/i18n.ts | scripts/e2e-phone.mjs (home-nepali) | partial |
+| X-07 | shared | all | site-app/src/i18n.ts | site-app/src/i18n.test.ts; scripts/e2e-phone.mjs (home-nepali, store-home-nepali) | partial |
 | X-08 | shared | all | cm_base/bikram_sambat.py:31-70, test_bikram_sambat.py, site-app/src/bs.test.ts | cm_base/tests/test_bikram_sambat.py; site-app/src/bs.test.ts | complete |
 | X-09 | shared | all | addons/cm_base/bikram_sambat.py (fiscal_year) | cm_ledger/tests/test_cost_ledger.py::test_nepali_fiscal_year | complete |
 | X-10 | B | all | site-app/src/manager/Approvals.tsx, addons/cm_procurement/models/approval.py | cm_planning/tests/test_report_and_sync.py::test_mixed_request_through_the_outbox, site-app/src/requests.test.ts, scripts/e2e-phone.mjs | complete |
@@ -153,4 +153,4 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | DES-07 | B | P2 | site-app/src/engineer/Report.tsx | scripts/e2e-phone.mjs, docs/prd-v2/screens/b-m5-daily-report.png | complete |
 | DES-08 | B | P1 | site-app/src/engineer/Request.tsx | scripts/e2e-phone.mjs, docs/prd-v2/screens/b-m6-request-material.png | complete |
 | DES-09 | A | P1 | site-app/src/StoreApp.tsx | — | partial |
-| DES-10 | A/B | P1–P4 | — | — | missing |
+| DES-10 | A/B | P1–P4 | scripts/e2e-phone.mjs, scripts/e2e-phone.sh, docs/prd-v2/screens/b-*.png | CI job phone-e2e: six mockup screens, 320 and 390 px, Nepali labels | complete |

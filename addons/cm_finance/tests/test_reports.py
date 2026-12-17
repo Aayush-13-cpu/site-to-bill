@@ -44,6 +44,57 @@ class TestReports(FinanceCase):
         self.assertGreaterEqual(self.run_report("income")["total"]["amount"], 450000)
         self.assertRegex(trial["fiscal_year"], r"^\d{4}/\d{2}$")
 
+    def test_cash_flow_and_equity_agree_with_the_other_statements(self):
+        """M10-09: every bank and cash entry is in one activity, and the closing figures equal the balance sheet."""
+        bank = self.env["account.journal"].search([("type", "=", "bank"), ("company_id", "=", self.env.company.id)], limit=1).default_account_id
+        machine, capital = self.env["account.account"].create([{"code": "CMT01", "name": "Test excavator", "account_type": "asset_fixed"}, {"code": "CMT02", "name": "Test capital", "account_type": "equity"}])
+        before = {n: self.run_report(n) for n in ("cashflow", "equity")}
+
+        def post(day, *lines):
+            self.env["account.move"].create({"date": day, "line_ids": [(0, 0, {"account_id": a.id, "debit": max(x, 0), "credit": max(-x, 0)}) for a, x in lines]}).action_post()
+        post(self.today, (bank, 5000000), (capital, -5000000))
+        post(self.today, (machine, 3000000), (bank, -3000000))
+        post(self.today, (self.acc["loan"], 100000), (self.acc["interest"], 20000), (bank, -120000))
+        post(self.today, (self.acc["site_expense"], 40000), (bank, -40000))
+        post(self.today - timedelta(days=800), (bank, 700), (capital, -700))  # before this year: opening balance only
+        self.certified_bill().action_post_invoice()  # no cash yet
+
+        flow = self.run_report("cashflow")
+        rows = {r["account"]: (r["group"], r["amount"]) for r in flow["rows"]}
+        self.assertEqual(rows["Test capital"], ("Financing", 5000000))
+        self.assertEqual(rows["Test loan"], ("Financing", -100000))
+        self.assertEqual(rows["Test excavator"], ("Investing", -3000000))
+        self.assertEqual((rows["Test interest"], rows["Test site_expense"]), (("Operating", -20000), ("Operating", -40000)))
+        self.assertNotIn("Test income", rows)
+        self.assertAlmostEqual(flow["total"]["amount"] - before["cashflow"]["total"].get("amount", 0), 1840000, 2)
+
+        equity = self.run_report("equity")
+        capital_row = next(r for r in equity["rows"] if r["account"] == "Test capital")
+        self.assertEqual((capital_row["opening"], capital_row["change"], capital_row["closing"]), (700, 5000000, 5000700))
+        self.assertAlmostEqual(equity["rows"][-1]["change"], self.run_report("income")["total"]["amount"], 2)
+        sheet = sum(r["amount"] for r in self.run_report("balance")["rows"] if r["group"] == "Equity")
+        self.assertAlmostEqual(equity["total"]["closing"], -sheet, 2)
+        with self.assertRaises(AccessError):
+            self.env["cm.finance.report"].with_user(self.engineer).run("cashflow")
+
+    def test_registered_payments_reach_cash_and_never_change_the_forecast(self):
+        """Odoo Community keeps registered payments on "outstanding" accounts; that money must not disappear."""
+        invoice = self.certified_bill()
+        invoice.action_post_invoice()
+        order = self._order()
+        self._receive(order, 300)
+        bill = self._bill(order)
+        Report = self.env["cm.finance.report"]
+
+        def figures():
+            return Report._cash_now(), self.run_report("cashflow")["total"].get("amount", 0), self.run_report("cash")["rows"][-1]["balance"]
+        bill.with_user(self.pm).action_cm_approve_payment()
+        for move, amount in ((invoice.invoice_id, 434250), (bill, -240000)):
+            before = figures()
+            self.pay(move)
+            for was, now, change in zip(before, figures(), (amount, amount, 0)):
+                self.assertAlmostEqual(now - was, change, 2)
+
     def test_cash_forecast_lists_every_expected_payment_once(self):
         before = self.run_report("cash")["total"]
         bill = self.certified_bill()

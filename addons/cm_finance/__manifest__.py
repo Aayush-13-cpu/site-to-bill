@@ -1,7 +1,7 @@
 {
     "name": "Construction Finance",
     "summary": "RA invoices, subcontracts, site expenses, loans, project P&L, cash forecast, statements, alerts (M09, M10, M13)",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.0.1",
     "category": "Services/Project",
     "author": "Site-to-Bill",
     "license": "LGPL-3",

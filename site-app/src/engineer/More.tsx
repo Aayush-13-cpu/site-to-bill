@@ -17,13 +17,13 @@ export function More(c: Ctx & { onLanguage: (l: 'en' | 'ne') => void; onStore?: 
       <main>
         <section className="card"><h2>{t('Project')}</h2>
           <select aria-label="Project" value={c.projectId} onChange={(e) => c.setProject(Number(e.target.value))}>{c.masters.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></section>
-        <button className="btn secondary wide" onClick={() => c.go('expense')}>Enter a site expense</button>
-        {c.onStore && <button className="btn secondary wide" onClick={c.onStore}>Open the store</button>}
+        <button className="btn secondary wide" onClick={() => c.go('expense')}>{t('Enter a site expense')}</button>
+        {c.onStore && <button className="btn secondary wide" onClick={c.onStore}>{t('Open the store')}</button>}
         <section className="card"><h2>{t('Language')}</h2><Chips label="Language" options={[['en', 'English'], ['ne', 'नेपाली']]} value={getLang()} onChange={c.onLanguage} /></section>
-        <section className="card"><h2>Sending</h2><p className="hint">{c.lastSync ? `Last sent and updated: ${new Date(c.lastSync).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}` : 'Not updated yet on this phone.'}</p>
-          <button className="btn secondary wide" onClick={c.syncNow} disabled={!c.online}>Send and update now</button></section>
+        <section className="card"><h2>{t('Sending')}</h2><p className="hint">{c.lastSync ? `Last sent and updated: ${new Date(c.lastSync).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}` : 'Not updated yet on this phone.'}</p>
+          <button className="btn secondary wide" onClick={c.syncNow} disabled={!c.online}>{t('Send and update now')}</button></section>
         {HOWTO.map(([title, steps]) => <details key={title} className="card"><summary>{title}</summary><ol>{steps.map((s) => <li key={s}>{s}</li>)}</ol></details>)}
-        <a className="btn secondary wide" href="/web/session/logout?redirect=/site" onClick={(e) => { if (unsent > 0 && !window.confirm('Some entries are not sent yet. They stay on this phone and are sent when you log in again. Log out?')) e.preventDefault() }}><LogOut size={20} aria-hidden /> Log out {c.masters.user.name}</a>
+        <a className="btn secondary wide" href="/web/session/logout?redirect=/site" onClick={(e) => { if (unsent > 0 && !window.confirm('Some entries are not sent yet. They stay on this phone and are sent when you log in again. Log out?')) e.preventDefault() }}><LogOut size={20} aria-hidden /> {t('Log out')} {c.masters.user.name}</a>
       </main>
     </>
   )

@@ -1,11 +1,14 @@
 // End-to-end phone test in real Chrome: mockup screenshots, real network loss, reload, reconnect, sync exactly once.
-// usage: node scripts/e2e-phone.mjs <base url> <db> <demo password> <screenshot folder>     (database from scripts/seed_demo.py)
+// usage: node scripts/e2e-phone.mjs <base url> <db> <demo password> <screenshot folder>     (fresh database from scripts/seed_demo.py)
+// Each screenshot is compared with docs/prd-v2/screens/b-<name>.png (DES-10). After an intended change: UPDATE_SCREENS=1, then review the images.
 import { spawn } from 'node:child_process'
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const [base, db, password, out] = process.argv.slice(2)
+const screens = new URL('../docs/prd-v2/screens/', import.meta.url)
+const MAX_CHANGED = 0.01 // a new date changes about 0.1%, another label 1.6%, a missing button 5.7%
 mkdirSync(out, { recursive: true })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const results = []
@@ -65,7 +68,22 @@ async function browser() {
       await sleep(250)
     },
     online: async (yes) => { await send('Network.emulateNetworkConditions', { offline: !yes, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }); await js(`window.dispatchEvent(new Event('${yes ? 'online' : 'offline'}'))`); await sleep(400) },
-    shot: async (name) => { await sleep(300); writeFileSync(join(out, `${name}.png`), Buffer.from((await send('Page.captureScreenshot', { format: 'png' })).data, 'base64')) },
+    shot: async (name) => {
+      await sleep(300)
+      const now = (await send('Page.captureScreenshot', { format: 'png' })).data, known = new URL(`b-${name}.png`, screens)
+      writeFileSync(join(out, `${name}.png`), Buffer.from(now, 'base64'))
+      if (process.env.UPDATE_SCREENS && !name.startsWith('failure')) writeFileSync(known, Buffer.from(now, 'base64'))
+      if (!existsSync(known)) return
+      const changed = await js(`(async () => {
+        const pixels = async (b64) => { const i = new Image(); i.src = 'data:image/png;base64,' + b64; await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height) }
+        const [a, b] = [await pixels('${now}'), await pixels('${readFileSync(known).toString('base64')}')]
+        if (a.width !== b.width || a.height !== b.height) return 1
+        let n = 0
+        for (let i = 0; i < a.data.length; i += 4) if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i + 1] - b.data[i + 1]) + Math.abs(a.data[i + 2] - b.data[i + 2]) > 90) n++
+        return n / (a.width * a.height)
+      })()`)
+      check(`looks as approved: ${name}`, changed <= MAX_CHANGED, `${(changed * 100).toFixed(1)}% of the screen changed`)
+    },
     rpc: (model, method, args = [], kwargs = {}) => js(`fetch('/web/dataset/call_kw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', params: { model: '${model}', method: '${method}', args: ${JSON.stringify(args)}, kwargs: ${JSON.stringify(kwargs)} } }) }).then((r) => r.json()).then((j) => { if (j.error) throw new Error(j.error.data.message); return j.result })`),
     login: async (login) => {
       await page.go('/web/login')
@@ -120,8 +138,6 @@ try {
   await asha.click('Send for approval')
   check('queued, not lost', await asha.has('Will send'))
 
-  const before = await asha.js(`1`) && 0
-  void before
   await asha.online(true)
   check('reconnect sends everything by itself', await asha.has('Synced', 25000), await asha.js('document.body.innerText'))
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kathmandu' })
@@ -158,6 +174,37 @@ try {
   const [order] = await boss.rpc('purchase.order', 'read', [orders, ['state']])
   check('approved on the phone, ordered in the office', order.state === 'purchase', JSON.stringify(order))
   check('no script errors for the manager', boss.errors.length === 0, boss.errors.join(' | '))
+
+  // The truck arrives: the storekeeper receives part of that order and issues steel, with no signal (mockups M1 to M3)
+  const ramesh = await browser()
+  try {
+    await ramesh.login('ramesh')
+    check('the storekeeper starts in the store', (await ramesh.has('Receive material')) && (await ramesh.has('Issue material')))
+    await ramesh.wait(`navigator.serviceWorker?.ready.then(() => true)`)
+    await ramesh.go('/cm_site_app/static/app/index.html'); await ramesh.has('Synced')
+    await ramesh.shot('m1-store-home')
+    await ramesh.online(false)
+    await ramesh.click('Receive material')
+    await ramesh.fill('Purchase order', 'Cement'); await ramesh.fill('Quantity received', 250); await ramesh.fill('Vehicle no.', 'Ba 2 Kha 4821'); await ramesh.fill('Challan no.', '1174')
+    check('shows what is still to come', await ramesh.has('Balance after this receipt: 150'))
+    await ramesh.shot('m2-receive-material')
+    await ramesh.click('Confirm receipt')
+    await ramesh.click('Issue material')
+    await ramesh.fill('Other material', 'Rebar').catch(() => ramesh.click('Rebar')); await ramesh.fill('Issue to work item', 'Rebar fixing'); await ramesh.fill('Quantity issued', 500); await ramesh.fill('Received by', 'Hari Tamang')
+    check('checks the plan before issuing', await ramesh.has('Within plan'))
+    await ramesh.shot('m3-issue-material')
+    await ramesh.click('Confirm issue')
+    check('both wait on the phone', await ramesh.has('Offline · will sync'))
+    await ramesh.online(true)
+    check('the store syncs by itself', await ramesh.has('Synced', 25000), await ramesh.js('document.body.innerText'))
+    const [line] = await boss.rpc('purchase.order.line', 'search_read', [[['order_id', 'in', orders]]], { fields: ['product_qty', 'qty_received'] })
+    check('the office sees 250 of 400 received', line.product_qty === 400 && line.qty_received === 250, JSON.stringify(line))
+    const issued = await boss.rpc('stock.move', 'search_read', [[['cm_boq_item_id', '!=', false], ['state', '=', 'done']]], { fields: ['quantity'] })
+    check('one issue of 500', issued.length === 1 && issued[0].quantity === 500, JSON.stringify(issued))
+    await ramesh.click('More'); await ramesh.click('नेपाली'); await ramesh.click('गृह'); await ramesh.has('सामग्री निकासी'); await ramesh.shot('store-home-nepali')
+    for (const w of [320, 390]) { await ramesh.size(w, 640); for (const [tab, heading] of [['मौज्दात', 'Cement'], ['गृह', 'आज प्राप्त']]) { await ramesh.click(tab); await ramesh.has(heading); check(`no sideways scroll at ${w}px: store ${heading}`, (await ramesh.overflow()) <= 0, String(await ramesh.overflow())) } }
+    check('no script errors for the storekeeper', ramesh.errors.length === 0, ramesh.errors.join(' | '))
+  } catch (e) { check('storekeeper flow finished', false, e.message); await ramesh.shot('failure-storekeeper') } finally { ramesh.close() }
 } catch (e) { check('manager flow finished', false, e.message); await boss.shot('failure-manager') } finally { boss.close() }
 
 console.log(`${results.filter(Boolean).length} of ${results.length} checks passed`)

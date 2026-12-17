@@ -19,6 +19,7 @@ Built with Odoo 19 (Python), PostgreSQL 16, and an offline phone app in React an
 - **Billing:** Measurement Book and RA / IPC bills with retention, advance recovery, TDS and VAT
 - **Receivables:** due dates, ageing and overdue reminders, by client
 - **Finance:** one cost ledger, subcontracts, expenses, loans, closed periods, profit by project and financial statements
+- **Quality and documents:** test records, safety checklists, incidents, permits and versioned drawings
 - **Delay register:** one-click evidence PDF for extension-of-time claims
 - **Audit:** tamper-evident history of every change, with automatic checks
 - **Nepali dates:** Bikram Sambat (BS) shown next to AD
@@ -38,7 +39,7 @@ sed "s/change-me/$(openssl rand -hex 24)/" config/odoo.conf.example > config/odo
 **2. Create the database and install the modules.** This takes a few minutes.
 
 ```bash
-docker compose run --rm odoo -- -d cm_dev -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance --stop-after-init
+docker compose run --rm odoo -- -d cm_dev -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance,cm_quality,cm_documents --stop-after-init
 ```
 
 **3. Set your admin password, the currency and the country.** Replace `choose-a-password` first.
@@ -90,9 +91,10 @@ To try the app with example data, use a separate database. See the first lines o
 ```bash
 scripts/test-odoo.sh                      # all Odoo modules, in a separate test database
 cd site-app && npm ci && npm test         # phone app
+scripts/e2e-phone.sh                      # phone app in real Chrome: offline, sync, and the look of each screen
 ```
 
-Both must end with 0 failures. GitHub runs the same checks on every pull request.
+All must end with 0 failures. GitHub runs the same checks on every pull request.
 
 ## Making changes
 
@@ -115,6 +117,7 @@ Use `docker compose logs -f odoo` to see errors. Do not run `docker compose down
 | `addons/cm_procurement` | Requests, quotes, orders, vendor bill match |
 | `addons/cm_store`, `addons/cm_store_procurement` | Site stores, and their link to purchasing |
 | `addons/cm_equipment`, `addons/cm_crusher`, `addons/cm_plant_finance` | Machines, crusher, and their link to costs |
+| `addons/cm_quality`, `addons/cm_documents` | Quality, safety, permits, versioned documents |
 | `addons/cm_ledger`, `addons/cm_finance` | Cost ledger, posting, subcontracts, loans, reports |
 | `addons/cm_tender` | Tenders, estimates, contracts, variations |
 | `addons/cm_billing` | Measurement Book, bills, receivables |

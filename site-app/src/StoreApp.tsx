@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { RpcError, rpc } from './api'
 import { formatBs } from './bs'
+import { getLang, setLang, t as tr } from './i18n'
 import { Op, enqueue, flushOutbox, opsFor, outboxRemove, outboxRetry } from './outbox'
 import { compressPhoto } from './photo'
 import { Masters, OpenReceipt, delPhoto, getPhoto, getPref, putMasters, putPhoto, putPref, uuid } from './store'
@@ -15,6 +16,7 @@ import {
   AttentionRow, Plan, attentionRows, backoff, bumpFrequent, clearFormDraft, confirmReceipt, fmt, frequentProducts,
   getFormDraft, pendingDelta, pendingReceived, planFor, putFormDraft, serverStock, today, todayTotals,
 } from './stores'
+import { Chips } from './ui'
 
 const LOGIN_URL = '/web/login?redirect=/site'
 const LOGOUT_URL = '/web/session/logout?redirect=/site'
@@ -32,6 +34,7 @@ export function StoreApp({ masters, onMasters, openLog }: {
   const [needLogin, setNeedLogin] = useState(false)
   const [notice, setNotice] = useState<string>()
   const [storeId, setStoreId] = useState<number>()
+  const [, redraw] = useState(0)
   const failures = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout>>()
   const running = useRef(false)
@@ -114,11 +117,11 @@ export function StoreApp({ masters, onMasters, openLog }: {
   const back = () => setScreen('home')
 
   return (
-    <div className="app store">
+    <div className="app store" lang={getLang()}>
       {needLogin && (
         <div className="banner danger" role="alert">
           <span>Your login expired. Entries are safe on this phone.</span>
-          <a className="btn small" href={LOGIN_URL}><LogIn size={18} aria-hidden /> Log in</a>
+          <a className="btn small" href={LOGIN_URL}><LogIn size={18} aria-hidden /> {tr('Log in')}</a>
         </div>
       )}
       {screen === 'home' && (
@@ -143,17 +146,18 @@ export function StoreApp({ masters, onMasters, openLog }: {
           <main>
             <div className="card">
               {stores.length > 1 && (
-                <label className="field"><span>Store</span>
+                <label className="field"><span>{tr('Store')}</span>
                   <select value={store.id} onChange={(e) => { setStoreId(Number(e.target.value)); putPref(`store:${uid}`, Number(e.target.value)) }}>
                     {stores.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                   </select>
                 </label>
               )}
+              <div className="field"><span>{tr('Language')}</span><Chips label="Language" options={[['en', 'English'], ['ne', 'नेपाली']]} value={getLang()} onChange={(l) => { setLang(l); putPref('lang', l); redraw((n) => n + 1) }} /></div>
               <p className="muted">Last successful sync: {lastSync ? new Date(lastSync).toLocaleString() : 'not yet'}.
                 {' '}{pending.length} waiting to send, {attention.length} need attention.</p>
-              <button className="btn secondary wide" onClick={sync} disabled={!online}><RefreshCw size={20} aria-hidden /> Sync now</button>
-              <button className="btn secondary wide" onClick={openLog}><ClipboardCheck size={20} aria-hidden /> Daily site log</button>
-              <a className="btn secondary wide" href={LOGOUT_URL}><LogOut size={20} aria-hidden /> Log out {masters.user.name}</a>
+              <button className="btn secondary wide" onClick={sync} disabled={!online}><RefreshCw size={20} aria-hidden /> {tr('Sync now')}</button>
+              <button className="btn secondary wide" onClick={openLog}><ClipboardCheck size={20} aria-hidden /> {tr('Daily site log')}</button>
+              <a className="btn secondary wide" href={LOGOUT_URL}><LogOut size={20} aria-hidden /> {tr('Log out')} {masters.user.name}</a>
               <p className="muted">Logging out keeps entries that are not sent yet on this phone.</p>
             </div>
           </main>
@@ -163,7 +167,7 @@ export function StoreApp({ masters, onMasters, openLog }: {
         <nav className="bottom-nav" aria-label="Main">
           {([['home', 'Home', House], ['stock', 'Stock', Box], ['requests', 'Requests', List], ['more', 'More', Menu]] as const).map(([id, label, Icon]) => (
             <button key={id} className={screen === id ? 'active' : ''} aria-current={screen === id ? 'page' : undefined} onClick={() => setScreen(id)}>
-              <Icon size={22} aria-hidden /><span>{label}</span>
+              <Icon size={22} aria-hidden /><span>{tr(label)}</span>
             </button>
           ))}
         </nav>
@@ -182,7 +186,7 @@ function SyncPill({ online, syncing, pending, attention, onTap }: { online: bool
   return (
     <button className={`pill ${cls}`} onClick={onTap} aria-live="polite">
       {cls === 'ok' ? null : !online ? <CloudOff size={14} aria-hidden /> : cls === 'danger' ? <TriangleAlert size={14} aria-hidden /> : <RefreshCw size={14} aria-hidden />}
-      {text}
+      {tr(text)}
     </button>
   )
 }
@@ -191,7 +195,7 @@ function Top({ title, pill, back }: { title: string; pill: React.ReactNode; back
   return (
     <header className="sub-top">
       {back && <button className="icon-btn ink" aria-label="Back" onClick={back}><ChevronLeft size={26} /></button>}
-      <h1>{title}</h1>
+      <h1>{tr(title)}</h1>
       {pill}
     </header>
   )
@@ -212,7 +216,7 @@ function Home({ ctx, pill, lastSync, notice, clearNotice, rows, go, retry, disca
     <section>
       <header className="home-top">
         <div>
-          <p className="eyebrow">Store · {day} <span className="bs">({formatBs(today())} BS)</span></p>
+          <p className="eyebrow">{tr('Store')} · {day} <span className="bs">({formatBs(today())} BS)</span></p>
           <h1>{[project, site].filter(Boolean).join(', ')}</h1>
         </div>
         {pill}
@@ -228,16 +232,16 @@ function Home({ ctx, pill, lastSync, notice, clearNotice, rows, go, retry, disca
           </button>
         </div>
         <div className="mini-tiles">
-          <button onClick={() => go('stock')}><Box size={20} aria-hidden /> Stock</button>
-          <button onClick={() => go('transfer')}><ArrowLeftRight size={20} aria-hidden /> Transfer</button>
-          <button onClick={() => go('count')}><ClipboardCheck size={20} aria-hidden /> Count</button>
+          <button onClick={() => go('stock')}><Box size={20} aria-hidden /> {tr('Stock')}</button>
+          <button onClick={() => go('transfer')}><ArrowLeftRight size={20} aria-hidden /> {tr('Transfer')}</button>
+          <button onClick={() => go('count')}><ClipboardCheck size={20} aria-hidden /> {tr('Count')}</button>
         </div>
         <div className="card today">
-          <div><strong>{t.received}</strong><span>Received today</span>{t.waitingIn > 0 && <em>+{t.waitingIn} waiting to sync</em>}</div>
-          <div><strong>{t.issued}</strong><span>Issued today</span>{t.waitingOut > 0 && <em>+{t.waitingOut} waiting to sync</em>}</div>
+          <div><strong>{t.received}</strong><span>{tr('Received today')}</span>{t.waitingIn > 0 && <em>+{t.waitingIn} waiting to sync</em>}</div>
+          <div><strong>{t.issued}</strong><span>{tr('Issued today')}</span>{t.waitingOut > 0 && <em>+{t.waitingOut} waiting to sync</em>}</div>
         </div>
-        <h2 className="section-title">Needs attention</h2>
-        {!rows.length && <p className="muted">Nothing needs attention.</p>}
+        <h2 className="section-title">{tr('Needs attention')}</h2>
+        {!rows.length && <p className="muted">{tr('Nothing needs attention.')}</p>}
         {rows.map((r) => (
           <div key={r.key} className="attention">
             <div>
@@ -245,12 +249,12 @@ function Home({ ctx, pill, lastSync, notice, clearNotice, rows, go, retry, disca
               <span>{r.detail}</span>
               {r.op && (
                 <div className="row-actions">
-                  <button className="btn secondary" onClick={() => retry(r.op!)}>Send again</button>
-                  <button className="btn secondary" onClick={() => discard(r.op!)}>Discard</button>
+                  <button className="btn secondary" onClick={() => retry(r.op!)}>{tr('Send again')}</button>
+                  <button className="btn secondary" onClick={() => discard(r.op!)}>{tr('Discard')}</button>
                 </div>
               )}
             </div>
-            <span className={`chip ${r.tone}`}>{r.chip}</span>
+            <span className={`chip ${r.tone}`}>{tr(r.chip)}</span>
           </div>
         ))}
         <p className="muted small">Last successful sync: {lastSync ? new Date(lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'not yet'}</p>
@@ -323,13 +327,13 @@ function Receive({ ctx, pill, back }: { ctx: Ctx; pill: React.ReactNode; back: (
       <Top title="Receive material" pill={pill} back={back} />
       <main className="form">
         {error && <div className="banner danger" role="alert">{error}</div>}
-        <label className="field"><span>Purchase order</span>
+        <label className="field"><span>{tr('Purchase order')}</span>
           <select value={f.receipt_line_id ?? ''} onChange={(e) => pick(lines.find((r) => r.id === Number(e.target.value)))}>
-            <option value="">{lines.length ? 'Choose…' : 'No open purchase orders for this store'}</option>
+            <option value="">{lines.length ? tr('Choose…') : 'No open purchase orders for this store'}</option>
             {lines.map((r) => <option key={r.id} value={r.id}>{r.reference} · {m.products.find((p) => p.id === r.product_id)?.name}</option>)}
           </select>
         </label>
-        <div className="field"><span>Received today</span>
+        <div className="field"><span>{tr('Received today')}</span>
           <QtyStepper label="Quantity received" value={f.quantity} unit={unit} onChange={(quantity) => setF({ ...f, quantity })} /></div>
         {line && (
           <div className="info">
@@ -340,30 +344,30 @@ function Receive({ ctx, pill, back }: { ctx: Ctx; pill: React.ReactNode; back: (
           </div>
         )}
         <div className="row">
-          <label className="field"><span>Vehicle no.</span><input value={f.vehicle} onChange={(e) => setF({ ...f, vehicle: e.target.value })} /></label>
-          <label className="field"><span>Challan no.</span><input value={f.challan} onChange={(e) => setF({ ...f, challan: e.target.value })} /></label>
+          <label className="field"><span>{tr('Vehicle no.')}</span><input value={f.vehicle} onChange={(e) => setF({ ...f, vehicle: e.target.value })} /></label>
+          <label className="field"><span>{tr('Challan no.')}</span><input value={f.challan} onChange={(e) => setF({ ...f, challan: e.target.value })} /></label>
         </div>
-        <div className="field"><span>Condition</span>
+        <div className="field"><span>{tr('Condition')}</span>
           <div className="chips" role="radiogroup" aria-label="Condition">
             {(['good', 'damaged', 'short'] as const).map((c) => (
               <button key={c} role="radio" aria-checked={f.condition === c} className={`chip-btn ${f.condition === c ? 'on' : ''}`}
-                onClick={() => setF({ ...f, condition: c })}>{c[0].toUpperCase() + c.slice(1)}</button>
+                onClick={() => setF({ ...f, condition: c })}>{tr(c[0].toUpperCase() + c.slice(1))}</button>
             ))}
           </div>
           {f.condition !== 'good' && <p className="hint warn">The office decides what to do with {f.condition} material.</p>}
         </div>
         <label className="dashed">
           {photoUrl ? <img src={photoUrl} alt="Challan photo" /> : <Camera size={20} aria-hidden />}
-          {photoUrl ? 'Retake photo of challan' : 'Take photo of challan'}
+          {tr(photoUrl ? 'Retake photo of challan' : 'Take photo of challan')}
           <input className="visually-hidden" type="file" accept="image/*" capture="environment"
             onChange={(e) => { takePhoto(e.target.files?.[0]); e.target.value = '' }} />
         </label>
-        <label className="field"><span>Note (optional)</span>
+        <label className="field"><span>{tr('Note (optional)')}</span>
           <input placeholder="Anything the office should know" value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></label>
       </main>
       <footer className="actions stack">
-        <button className="btn primary" disabled={!line || !(f.quantity > 0)} onClick={confirmIt}>Confirm receipt</button>
-        <button className="btn link" onClick={saveDraft}>Save as draft</button>
+        <button className="btn primary" disabled={!line || !(f.quantity > 0)} onClick={confirmIt}>{tr('Confirm receipt')}</button>
+        <button className="btn link" onClick={saveDraft}>{tr('Save as draft')}</button>
       </footer>
     </section>
   )
@@ -371,13 +375,13 @@ function Receive({ ctx, pill, back }: { ctx: Ctx; pill: React.ReactNode; back: (
 
 function PlanCard({ plan, left, unit }: { plan: Plan; left: number; unit: string }) {
   if (plan.status === 'no_plan')
-    return <div className="plan grey"><b>No plan</b><span>No material recipe is set for this work item.</span><span>Left in store after this: {fmt(left)} {unit}</span></div>
+    return <div className="plan grey"><b>{tr('No plan')}</b><span>No material recipe is set for this work item.</span><span>{tr('Left in store after this')}: {fmt(left)} {unit}</span></div>
   return (
     <div className={`plan ${plan.status === 'within' ? 'green' : 'red'}`}>
-      <b>{plan.status === 'within' ? 'Within plan' : 'Exceeds plan'}</b>
-      <span>BOQ allowance: {fmt(plan.allowance)} {unit}</span>
-      <span>Issued so far: {fmt(plan.issued_before)} {unit} · after this: {fmt(plan.issued_after)} {unit}</span>
-      <span>Left in store after this: {fmt(left)} {unit}</span>
+      <b>{tr(plan.status === 'within' ? 'Within plan' : 'Exceeds plan')}</b>
+      <span>{tr('BOQ allowance')}: {fmt(plan.allowance)} {unit}</span>
+      <span>{tr('Issued so far')}: {fmt(plan.issued_before)} {unit} · {tr('after this')}: {fmt(plan.issued_after)} {unit}</span>
+      <span>{tr('Left in store after this')}: {fmt(left)} {unit}</span>
     </div>
   )
 }
@@ -423,7 +427,7 @@ function Issue({ ctx, pill, back }: { ctx: Ctx; pill: React.ReactNode; back: () 
       <Top title="Issue material" pill={pill} back={back} />
       <main className="form">
         {error && <div className="banner danger" role="alert">{error}</div>}
-        <div className="field"><span>Frequent items</span>
+        <div className="field"><span>{tr('Frequent items')}</span>
           <div className="chips">
             {frequent.map((id) => (
               <button key={id} className={`chip-btn ${f.product_id === id ? 'on' : ''}`} aria-pressed={f.product_id === id}
@@ -432,33 +436,33 @@ function Issue({ ctx, pill, back }: { ctx: Ctx; pill: React.ReactNode; back: () 
           </div>
           <select aria-label="Other material" value={f.product_id && !frequent.includes(f.product_id) ? f.product_id : ''}
             onChange={(e) => setF({ ...f, product_id: Number(e.target.value) || undefined })}>
-            <option value="">Other material…</option>
+            <option value="">{tr('Other material…')}</option>
             {m.products.filter((p) => stocked.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </select>
         </div>
         {product && (
-          <div className="info big"><b>{product.name}</b><span>In stock: {fmt(avail)} {unit} · {storeName}
+          <div className="info big"><b>{product.name}</b><span>{tr('In stock')}: {fmt(avail)} {unit} · {storeName}
             {pendingDelta(m, ops, storeId, product.id) !== 0 && ' (incl. entries waiting to sync)'}</span></div>
         )}
-        <label className="field"><span>Issue to work item</span>
+        <label className="field"><span>{tr('Issue to work item')}</span>
           <select value={f.boq_item_id ?? ''} onChange={(e) => setF({ ...f, boq_item_id: Number(e.target.value) || undefined })}>
-            <option value="">Choose…</option>
+            <option value="">{tr('Choose…')}</option>
             {items.map((b) => <option key={b.id} value={b.id}>{b.code} · {b.name}</option>)}
           </select>
           {item && <small className="muted">{code ? `Cost code ${code.code}, filled in automatically` : 'This work item has no cost code yet'}</small>}
         </label>
-        <div className="field"><span>Quantity issued</span>
+        <div className="field"><span>{tr('Quantity issued')}</span>
           <QtyStepper label="Quantity issued" value={f.quantity} unit={unit} onChange={(quantity) => setF({ ...f, quantity })} /></div>
         {tooMuch && product && <p className="hint danger">Only {fmt(avail)} {unit} in store.</p>}
         {plan && <PlanCard plan={plan} left={avail - f.quantity} unit={unit} />}
-        <label className="field"><span>Received by</span>
+        <label className="field"><span>{tr('Received by')}</span>
           <input list="recipients" placeholder="Foreman or gang" value={f.recipient} onChange={(e) => setF({ ...f, recipient: e.target.value })} />
           <datalist id="recipients">{recipients.map((r) => <option key={r} value={r} />)}</datalist>
         </label>
       </main>
       <footer className="actions stack">
-        <button className="btn primary" disabled={!product || !item || !(f.quantity > 0) || tooMuch} onClick={confirmIt}>Confirm issue</button>
-        <button className="btn link" onClick={back}>Cancel</button>
+        <button className="btn primary" disabled={!product || !item || !(f.quantity > 0) || tooMuch} onClick={confirmIt}>{tr('Confirm issue')}</button>
+        <button className="btn link" onClick={back}>{tr('Cancel')}</button>
       </footer>
     </section>
   )
@@ -470,7 +474,7 @@ function Stock({ ctx, pill }: { ctx: Ctx; pill: React.ReactNode }) {
     ...m.products.filter((p) => pendingDelta(m, ops, storeId, p.id) !== 0).map((p) => p.id)])
   return (
     <section>
-      <Top title={`Stock · ${storeName}`} pill={pill} />
+      <Top title={`${tr('Stock')} · ${storeName}`} pill={pill} />
       <main>
         {!ids.size && <div className="card empty"><p>No stock recorded in this store yet.</p></div>}
         {[...ids].map((id) => {
@@ -495,7 +499,7 @@ function Requests({ ctx, pill }: { ctx: Ctx; pill: React.ReactNode }) {
       <Top title="Requests" pill={pill} />
       <main>
         {!rows.length && <div className="card empty"><p>No approved requests to issue. Approved material requests for this store appear here.</p></div>}
-        {rows.map((r) => <div key={r.key} className="attention"><div><b>{r.title}</b><span>{r.detail}</span></div><span className="chip green">Ready</span></div>)}
+        {rows.map((r) => <div key={r.key} className="attention"><div><b>{r.title}</b><span>{r.detail}</span></div><span className="chip green">{tr('Ready')}</span></div>)}
       </main>
     </section>
   )
@@ -524,7 +528,7 @@ function Transfer({ ctx, pill, back }: { ctx: Ctx; pill: React.ReactNode; back: 
       <Top title="Transfer" pill={pill} back={back} />
       <main className="form">
         {error && <div className="banner danger" role="alert">{error}</div>}
-        <h2 className="section-title">Arriving here</h2>
+        <h2 className="section-title">{tr('Arriving here')}</h2>
         {!arriving.length && <p className="muted">Nothing on the way to this store.</p>}
         {arriving.map((t) => {
           const p = m.products.find((x) => x.id === t.product_id)
@@ -535,29 +539,29 @@ function Transfer({ ctx, pill, back }: { ctx: Ctx; pill: React.ReactNode; back: 
               <span className="muted">From {m.stores?.find((s) => s.id === t.from_store_id)?.name ?? 'another store'}, sent {t.date}</span>
               <QtyStepper label="Quantity received" value={q} unit={p?.uom ?? ''} onChange={(v) => setGot({ ...got, [t.uuid]: v })} />
               <button className="btn primary" disabled={!(q > 0) || q > t.quantity}
-                onClick={() => save({ step: 'receive', dispatch_uuid: t.uuid, quantity: q }, `Transfer received on phone: ${fmt(q)} ${p?.uom}`)}>Confirm received</button>
+                onClick={() => save({ step: 'receive', dispatch_uuid: t.uuid, quantity: q }, `Transfer received on phone: ${fmt(q)} ${p?.uom}`)}>{tr('Confirm received')}</button>
             </div>
           )
         })}
-        <h2 className="section-title">Send to another store</h2>
+        <h2 className="section-title">{tr('Send to another store')}</h2>
         <div className="card">
-          <label className="field"><span>To store</span>
+          <label className="field"><span>{tr('To store')}</span>
             <select value={to ?? ''} onChange={(e) => setTo(Number(e.target.value) || undefined)}>
-              <option value="">Choose…</option>
+              <option value="">{tr('Choose…')}</option>
               {(m.stores ?? []).filter((s) => s.id !== storeId).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
           </label>
-          <label className="field"><span>Material</span>
+          <label className="field"><span>{tr('Material')}</span>
             <select value={productId ?? ''} onChange={(e) => setProductId(Number(e.target.value) || undefined)}>
-              <option value="">Choose…</option>
+              <option value="">{tr('Choose…')}</option>
               {m.products.filter((p) => stocked.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
-          {product && <span className="muted">In stock: {fmt(avail)} {product.uom}</span>}
+          {product && <span className="muted">{tr('In stock')}: {fmt(avail)} {product.uom}</span>}
           <QtyStepper label="Quantity sent" value={qty} unit={product?.uom ?? ''} onChange={setQty} />
           <button className="btn primary" disabled={!to || !product || !(qty > 0) || qty > avail + 1e-9}
             onClick={() => save({ step: 'dispatch', store_id: storeId, to_store_id: to, product_id: productId, quantity: qty },
-              `Dispatch saved on phone: ${fmt(qty)} ${product?.uom} ${product?.name}`)}>Dispatch</button>
+              `Dispatch saved on phone: ${fmt(qty)} ${product?.uom} ${product?.name}`)}>{tr('Dispatch')}</button>
         </div>
       </main>
     </section>
@@ -584,9 +588,9 @@ function Count({ ctx, pill, back }: { ctx: Ctx; pill: React.ReactNode; back: () 
       <main className="form">
         {error && <div className="banner danger" role="alert">{error}</div>}
         <div className="card">
-          <label className="field"><span>Material</span>
+          <label className="field"><span>{tr('Material')}</span>
             <select value={productId ?? ''} onChange={(e) => setProductId(Number(e.target.value) || undefined)}>
-              <option value="">Choose…</option>
+              <option value="">{tr('Choose…')}</option>
               {choices.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </label>
@@ -595,13 +599,13 @@ function Count({ ctx, pill, back }: { ctx: Ctx; pill: React.ReactNode; back: () 
             setLines([...lines, { product_id: productId!, counted }])
             setProductId(undefined)
             setCounted(0)
-          }}><Plus size={20} aria-hidden /> Add to count</button>
+          }}><Plus size={20} aria-hidden /> {tr('Add to count')}</button>
         </div>
         {lines.map((l) => {
           const p = m.products.find((x) => x.id === l.product_id)
           return (
             <div key={l.product_id} className="attention">
-              <div><b>{p?.name}</b><span>Counted {fmt(l.counted)} {p?.uom} · system {fmt(serverStock(m, storeId, l.product_id))} {p?.uom}</span></div>
+              <div><b>{p?.name}</b><span>{tr('Counted')} {fmt(l.counted)} {p?.uom} · system {fmt(serverStock(m, storeId, l.product_id))} {p?.uom}</span></div>
               <button className="icon-btn" aria-label={`Remove ${p?.name}`} onClick={() => setLines(lines.filter((x) => x !== l))}><Minus size={20} /></button>
             </div>
           )
@@ -609,7 +613,7 @@ function Count({ ctx, pill, back }: { ctx: Ctx; pill: React.ReactNode; back: () 
         <p className="muted">The difference is kept for the office, which applies the count.</p>
       </main>
       <footer className="actions stack">
-        <button className="btn primary" disabled={!lines.length} onClick={submit}>Submit count</button>
+        <button className="btn primary" disabled={!lines.length} onClick={submit}>{tr('Submit count')}</button>
       </footer>
     </section>
   )

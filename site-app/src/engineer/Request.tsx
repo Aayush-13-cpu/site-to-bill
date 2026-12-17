@@ -52,7 +52,7 @@ export function Request(c: Ctx) {
         <Select label={t('For work item')} value={r.boq_item_id} options={m.boq_items.filter((b) => b.project_id === r.project_id).map((b) => [b.id, `${b.code} · ${b.name}`])} onChange={(v) => save({ ...r, boq_item_id: v as number | null })} />
         <div className="row"><label className="field"><span>{t('Needed by')}</span><input type="date" value={r.needed_by} min={today()} onChange={(e) => save({ ...r, needed_by: e.target.value })} /><small>{formatBs(r.needed_by)} BS</small></label>
           <div className="field"><span>{t('Priority')}</span><Chips label="Priority" options={[['normal', 'Normal'], ['urgent', 'Urgent']]} value={r.priority} onChange={(priority) => save({ ...r, priority })} /></div></div>
-        <h2 className="section">Items ({r.lines.length})</h2>
+        <h2 className="section">{t('Items')} ({r.lines.length})</h2>
         {frequent.length > 0 && <div className="chips" aria-label="Frequent items">{frequent.map((p) => <button key={p.id} className="chip" onClick={() => add(p.id)}>{p.name}</button>)}</div>}
         {r.lines.map((l, i) => {
           const product = m.products.find((p) => p.id === l.product_id)
@@ -61,7 +61,7 @@ export function Request(c: Ctx) {
           const unit = unitName(m, l.uom_id, product?.uom ?? '')
           if (open !== l.uuid && product && l.quantity) {
             const site = stock ? `${num(stock.on_hand)} on site${stock.days_left !== null ? `, about ${num(stock.days_left)} days` : ''}` : ''
-            return <button key={l.uuid} className="card note" onClick={() => setOpen(l.uuid)} aria-label={`Change ${product.name}`}><span><strong>{product.name}</strong><small>{num(l.quantity)} {unit}{route.detail || site ? ` · ${route.detail || site}` : ''}</small></span><b className={`badge ${{ blue: 'info', green: 'ok', amber: 'warn' }[route.tone]}`}>{route.text}</b></button>
+            return <button key={l.uuid} className="card note" onClick={() => setOpen(l.uuid)} aria-label={`Change ${product.name}`}><span><strong>{product.name}</strong><small>{num(l.quantity)} {unit}{route.detail || site ? ` · ${route.detail || site}` : ''}</small></span><b className={`badge ${{ blue: 'info', green: 'ok', amber: 'warn' }[route.tone]}`}>{t(route.text)}</b></button>
           }
           return (
             <div className="card" key={l.uuid}><LineBox label={`item ${i + 1}`} incomplete={!l.product_id || !l.quantity} onRemove={() => save({ ...r, lines: r.lines.filter((x) => x.uuid !== l.uuid) })}>
@@ -73,7 +73,7 @@ export function Request(c: Ctx) {
         <button className="dashed" onClick={() => add()}><Plus size={20} aria-hidden /> {t('Add another item')}</button>
         <label className="field"><span>{t('Note for approver (optional)')}</span><input value={r.note} placeholder="For example: pour planned Saturday" onChange={(e) => save({ ...r, note: e.target.value })} /></label>
         {routes.length > 0 && (
-          <section className="peach"><h2>How this will be routed</h2><p>The approver sees item, quantity and budget left.
+          <section className="peach"><h2>{t('How this will be routed')}</h2><p>The approver sees item, quantity and budget left.
             {names('blue') && ` ${names('blue')}: goes to purchasing.`}{names('green') && ` ${names('green')}: becomes an internal transfer from the crusher.`}{names('amber') && ` ${names('amber')}: part from the crusher, the rest goes to purchasing.`}</p></section>
         )}
         <Tip id="request">One request is for one work item, so the cost goes to the right place.</Tip>

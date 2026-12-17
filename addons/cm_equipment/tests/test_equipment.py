@@ -1,5 +1,4 @@
 from odoo.tests.common import TransactionCase
-from odoo.exceptions import UserError
 
 
 class TestEquipmentCost(TransactionCase):
@@ -66,7 +65,7 @@ class TestEquipmentCost(TransactionCase):
 
     def test_owned_works_above_minimum(self):
         """When worked > min_guaranteed, billed = worked."""
-        line = self._make_eq_line(self.equip_hired, 10)
+        self._make_eq_line(self.equip_hired, 10)
         # reset state between tests (use a fresh log)
         log2 = self.env["cm.site.log"].create({"project_id": self.project.id, "date": "2082-04-16"})
         line2 = self.env["cm.site.log.equipment"].create({
@@ -80,7 +79,7 @@ class TestEquipmentCost(TransactionCase):
 
     def test_wet_hire_zero_fuel_cost(self):
         """Wet hire: fuel_cost on the entry is 0 (fuel included in hire rate, not double-counted)."""
-        wet_rental = self.env["cm.equipment.rental"].create({
+        self.env["cm.equipment.rental"].create({
             "equipment_id": self.equip_hired.id,
             "vendor_id": self.rental.vendor_id.id,
             "basis": "hour",

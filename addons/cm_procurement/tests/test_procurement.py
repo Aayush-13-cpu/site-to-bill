@@ -154,3 +154,39 @@ class TestProcurement(ProcurementCase):
         self.assertEqual(found, vendor)
         with self.assertRaises(AccessError):
             found.write({"vat": "300000000"})
+        self.assertFalse(self.vendors[2].supplier_rank)
+        self._approved(aggregate=0).with_user(self.buyer).cm_create_quote(self.vendors[2])
+        self.assertTrue(self.vendors[2].supplier_rank)  # listed from the first quote, not only after a bill
+
+    def test_buyer_cannot_approve_or_change_an_approved_order_through_the_api(self):
+        """M04: the manager approves the price and quantity, so a buyer may not set the status or edit them afterwards.
+
+        UserError includes AccessError: newer Odoo 19 builds refuse some of these themselves.
+        """
+        req = self._approved(aggregate=0)
+        order = req.with_user(self.buyer).cm_create_quote(self.vendors[0])
+        order.order_line.write({"price_unit": 800, "tax_ids": [(5,)]})
+        order.cm_choose("Lowest price")
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            order.write({"state": "purchase"})
+        with self.assertRaises(UserError), self.env.cr.savepoint():  # dropping the project must not avoid the manager
+            order.write({"cm_project_id": False})
+            order.button_approve()
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            self.env["purchase.order"].with_user(self.buyer).create({"partner_id": self.vendors[0].id, "cm_project_id": self.project.id, "state": "purchase"})
+        with self.assertRaises(UserError), self.env.cr.savepoint():
+            self.env["purchase.order"].with_user(self.buyer).with_context(default_state="purchase").create({"partner_id": self.vendors[0].id, "cm_project_id": self.project.id})
+        order.button_confirm()
+        self.assertEqual(order.state, "to approve")
+        order.with_user(self.pm).button_approve()
+        line = order.order_line
+        for name, edit in {"price": lambda: line.write({"price_unit": 950}), "quantity": lambda: line.write({"product_qty": 900}),
+                           "new line": lambda: line.copy({"order_id": order.id}), "through the order": lambda: order.write({"order_line": [(1, line.id, {"price_unit": 950})]}),
+                           "leave the project": lambda: order.write({"cm_project_id": False})}.items():
+            with self.subTest(name), self.assertRaises(AccessError), self.env.cr.savepoint():
+                edit()
+        self.assertEqual((line.price_unit, line.product_qty, len(order.order_line)), (800, 300, 1))
+        order.write({"partner_ref": "HS-77"})  # the vendor's own number is still the buyer's to fill in
+        line.with_user(self.pm).write({"product_qty": 310})
+        self._receive(order, 310)
+        self.assertEqual(line.qty_received, 310)

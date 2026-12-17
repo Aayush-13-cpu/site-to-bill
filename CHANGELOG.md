@@ -1,5 +1,28 @@
 # Release notes
 
+## 2.0.0-beta.2 (17 December 2026)
+
+**Upgrade if you use beta.1:** it corrects two errors that affect money.
+
+**Fixed**
+
+- **Cash position and cash forecast** left out registered payments, so they were wrong after the first client or vendor payment.
+- **Purchase orders:** through the API, a buyer could approve an order or change its price after approval. Vendor, price and quantity are now
+  locked from the moment the order is sent for approval.
+- Users with the role Crusher Supervisor could not record production or dispatch.
+- The vendor list was empty until a vendor had a bill.
+- The Nepali text on the store's two main buttons was hard to read.
+
+**New**
+
+- Quality, safety, incidents, permits and versioned documents
+- Cash flow statement and changes in equity
+- The whole phone app, including the store, in Nepali and English labels
+- `scripts/backup.sh` for nightly backups
+
+**When you upgrade:** give the role Crusher Supervisor to anyone who had Crusher Operator. Then follow "Upgrade" in
+[docs/OPERATIONS.md](docs/OPERATIONS.md) and add `-i cm_quality,cm_documents` to the upgrade command.
+
 ## 2.0.0-beta.1 (17 December 2026)
 
 First version built on the version 2 requirements. Use it for trials with real users. It is a beta because the quality and document modules

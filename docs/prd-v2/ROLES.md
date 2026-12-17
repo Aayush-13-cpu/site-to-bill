@@ -10,7 +10,7 @@ Approval thresholds and amounts are **business configuration — not set** (PROG
 | Storekeeper | `cm_base.group_storekeeper` (implies munshi; with `cm_store` also `stock.group_stock_user`) | done (P1 Store home) | Receive, Issue, Stock, Transfer, Count; bottom nav Home/Stock/Requests/More (mockup p1) | submits counts; office applies (PM ⇒ `stock.group_stock_manager`, Q1) |
 | Site engineer | `cm_base.group_site_engineer` (implies munshi) | done | Daily report, Request material (mockup p4) | submits DPR |
 | Equipment operator / mechanic | `cm_base.group_operator` (implies munshi) | done (P2 roles; phone home still missing — no mockup) | equipment daily log | — |
-| Crusher supervisor | `cm_base.group_crusher` (implies storekeeper) | role defined in `cm_base` (P4); `cm_crusher` itself still uses its own ad-hoc `group_cm_crusher_operator` — `cm_plant_finance` (merged P4, Dev B) tests by that exact group name, so migrating `cm_crusher`'s ACLs needs a coordinated follow-up, not a solo change | production, dispatch | — |
+| Crusher supervisor | `cm_base.group_crusher` (implies storekeeper) | used by `cm_crusher` since 19.0.1.2.0; the old `group_cm_crusher_operator` is removed | production, dispatch | — |
 | Quantity surveyor | `cm_base.group_qs` | done | (office) MB, bills | measurements |
 | Procurement officer | — | missing → B (M04) | (office) quotes, PO | — |
 | Site accountant / finance | — | missing → B (M10) | (office) expense, bills, payments | — |
