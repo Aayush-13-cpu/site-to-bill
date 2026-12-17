@@ -101,8 +101,10 @@
                         <field name="tonnes"/>
                         <field name="weighbridge_slip"/>
                         <field name="is_internal"/>
+                        <field name="boq_item_id"/>
                         <field name="transfer_rate" widget="monetary"/>
                         <field name="total_value" widget="monetary"/>
+                        <field name="cm_cost_missing" readonly="1"/>
                         <field name="stock_picking_id" readonly="1"/>
                     </group>
                 </sheet>

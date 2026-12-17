@@ -1,5 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- Add work item to the DPR equipment line, so its cost can reach the shared ledger -->
+    <record id="view_cm_site_log_form_equipment_boq" model="ir.ui.view">
+        <field name="name">cm.site.log.form.equipment.boq</field>
+        <field name="model">cm.site.log</field>
+        <field name="inherit_id" ref="cm_dpr.cm_site_log_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='equipment_ids']/list/field[@name='note']" position="before">
+                <field name="boq_item_id" options="{'no_create': True}"/>
+            </xpath>
+        </field>
+    </record>
+
     <!-- Extend maintenance.equipment form with M06 fields -->
     <record id="view_maintenance_equipment_form_cm" model="ir.ui.view">
         <field name="name">maintenance.equipment.form.cm</field>

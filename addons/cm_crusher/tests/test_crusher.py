@@ -114,6 +114,54 @@ class TestCrusher(TransactionCase):
         })
         self.assertTrue(near_loc.permit_expiry_alert)
 
+    def test_dispatch_internal_sale_reaches_shared_ledger(self):
+        """Internal dispatch with a destination work item posts crusher cost to the shared ledger (M07-04)."""
+        dest_project = self.env["project.project"].create({"name": "Destination Project"})
+        dest_site = self.env["cm.location"].create({
+            "name": "Destination Site", "project_id": dest_project.id, "site_type": "site",
+        })
+        boq_item = self.env["cm.boq.item"].create({
+            "project_id": dest_project.id, "code": "BC-01", "name": "Base course", "unit": "m3", "quantity": 500,
+        })
+        cost_code = self.env["cm.cost.code"].create({"project_id": dest_project.id, "code": "CR-01", "name": "Crusher supply"})
+        boq_item.cost_code_id = cost_code.id
+
+        batch = self._make_batch([("20mm", 50)])
+        batch.action_confirm()
+        dispatch = self.env["cm.crusher.dispatch"].create({
+            "location_id": self.crusher_loc.id,
+            "date": "2082-04-19",
+            "vehicle": "Ba-2-Kha-0001",
+            "destination_location_id": dest_site.id,
+            "boq_item_id": boq_item.id,
+            "grade": "20mm",
+            "tonnes": 20,
+            "transfer_rate": 800,
+        })
+        dispatch.action_dispatch()
+        self.assertFalse(dispatch.cm_cost_missing)
+        ledger_line = self.env["account.analytic.line"].search([("cm_event_id", "=", dispatch._cm_event())])
+        self.assertEqual(len(ledger_line), 1)
+        self.assertAlmostEqual(-ledger_line.amount, 16000)  # 20 t × 800
+        self.assertEqual(ledger_line.cm_cost_type, "crusher")
+        self.assertEqual(ledger_line.cm_project_id, dest_project)
+
+    def test_dispatch_without_work_item_flags_cost_missing(self):
+        """Internal dispatch without a destination work item never reaches the ledger, and is flagged."""
+        batch = self._make_batch([("dust", 30)])
+        batch.action_confirm()
+        dispatch = self.env["cm.crusher.dispatch"].create({
+            "location_id": self.crusher_loc.id,
+            "date": "2082-04-20",
+            "vehicle": "Ba-2-Kha-0002",
+            "grade": "dust",
+            "tonnes": 10,
+            "transfer_rate": 500,
+        })
+        dispatch.action_dispatch()
+        self.assertTrue(dispatch.cm_cost_missing)
+        self.assertFalse(self.env["account.analytic.line"].search([("cm_event_id", "=", dispatch._cm_event())]))
+
     def test_stock_not_negative(self):
         """Grade stock constraint prevents negative on-hand value."""
         stock = self.env["cm.crusher.grade.stock"].create({

@@ -174,3 +174,39 @@ class TestEquipmentCost(TransactionCase):
             "cost_per_trip": 500,
         })
         self.assertAlmostEqual(trip.total_cost, 5000)
+
+    def test_equipment_cost_reaches_shared_ledger(self):
+        """With a work item + cost code, equipment cost posts to the shared cost ledger (reconciliation)."""
+        boq_item = self.env["cm.boq.item"].search([("project_id", "=", self.project.id)], limit=1)
+        if not boq_item:
+            boq_item = self.env["cm.boq.item"].create({
+                "project_id": self.project.id, "code": "WI-01", "name": "Test work item", "unit": "m3", "quantity": 100,
+            })
+        cost_code = self.env["cm.cost.code"].create({"project_id": self.project.id, "code": "EQ-01", "name": "Equipment test"})
+        boq_item.cost_code_id = cost_code.id
+        log5 = self.env["cm.site.log"].create({"project_id": self.project.id, "date": "2082-04-19"})
+        line5 = self.env["cm.site.log.equipment"].create({
+            "log_id": log5.id, "equipment_id": self.equip_owned.id, "hours_worked": 4, "boq_item_id": boq_item.id,
+        })
+        log5._set_state({"state": "approved"})
+        entry = self.env["cm.equipment.cost.entry"].search([("log_line_id", "=", line5.id)])
+        self.assertFalse(entry.cm_cost_missing)
+        ledger_line = self.env["account.analytic.line"].search([("cm_event_id", "=", entry._cm_event())])
+        self.assertEqual(len(ledger_line), 1)
+        self.assertAlmostEqual(-ledger_line.amount, entry.amount)
+        self.assertEqual(ledger_line.cm_cost_type, "equipment")
+        # reopening reverses the ledger line too
+        log5._set_state({"state": "draft"})
+        reversal = self.env["account.analytic.line"].search([("cm_event_id", "=", f"{entry._cm_event()}:rev")])
+        self.assertEqual(len(reversal), 1)
+
+    def test_equipment_cost_missing_without_work_item(self):
+        """Without a work item, the cost entry is flagged and never reaches the ledger."""
+        log6 = self.env["cm.site.log"].create({"project_id": self.project.id, "date": "2082-04-20"})
+        line6 = self.env["cm.site.log.equipment"].create({
+            "log_id": log6.id, "equipment_id": self.equip_owned.id, "hours_worked": 3,
+        })
+        log6._set_state({"state": "approved"})
+        entry = self.env["cm.equipment.cost.entry"].search([("log_line_id", "=", line6.id)])
+        self.assertTrue(entry.cm_cost_missing)
+        self.assertFalse(self.env["account.analytic.line"].search([("cm_event_id", "=", entry._cm_event())]))
