@@ -2,3 +2,8 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_cm_boq_item_munshi,cm.boq.item munshi,model_cm_boq_item,cm_base.group_munshi,1,0,0,0
 access_cm_boq_item_qs,cm.boq.item qs,model_cm_boq_item,cm_base.group_qs,1,1,1,0
 access_cm_boq_item_pm,cm.boq.item project manager,model_cm_boq_item,cm_base.group_pm,1,1,1,1
+access_cm_cost_code_munshi,cm.cost.code munshi,model_cm_cost_code,cm_base.group_munshi,1,0,0,0
+access_cm_cost_code_qs,cm.cost.code qs,model_cm_cost_code,cm_base.group_qs,1,1,1,0
+access_cm_cost_code_pm,cm.cost.code project manager,model_cm_cost_code,cm_base.group_pm,1,1,1,1
+access_cm_recipe_line_munshi,cm.recipe.line munshi,model_cm_recipe_line,cm_base.group_munshi,1,0,0,0
+access_cm_recipe_line_qs,cm.recipe.line qs,model_cm_recipe_line,cm_base.group_qs,1,1,1,1
