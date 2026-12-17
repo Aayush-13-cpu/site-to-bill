@@ -67,6 +67,22 @@ def format_bs(value):
     return f"{day} {MONTHS[month - 1]} {year}"
 
 
+def fiscal_year(value):
+    """Nepali fiscal year (1 Shrawan - last day of Ashadh) holding an AD date: (label, first AD day, last AD day).
+
+    None outside the verified calendar range.
+    """
+    bs = to_bs(value)
+    if not bs:
+        return None
+    start = bs[0] if bs[1] >= 4 else bs[0] - 1
+    try:
+        first, after = to_ad(start, 4, 1), to_ad(start + 1, 4, 1)
+    except ValueError:
+        return None
+    return f"{start}/{(start + 1) % 100:02d}", first, after - timedelta(days=1)
+
+
 def bs_date_field(source, target, string="Date (BS)"):
     """Read-only Char field showing the AD date field `source` in BS. Usage: date_bs = bs_date_field("date", "date_bs")."""
     def _compute(records):

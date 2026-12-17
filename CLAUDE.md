@@ -3,9 +3,12 @@
 Offline-first construction management for Nepali contractors, built as **custom Odoo addons** plus a small **offline site PWA**.
 Promise: *Record once. Know daily. Bill faster.* Source concept: `Construction_Site_to_Bill_Pitch_Nepal` (24 slides).
 
+## Two developers, one repo
+Developer A: M01, M05, M06, M07, M11, M12, sync, theme, migrations. Developer B: M02, M03, M04, M08, M09, M10, M13, CI. Work on `feat/<a|b>-<phase>-<task>` branches, open a PR, merge when CI is green. Contracts: `docs/contracts/`. Progress: `docs/progress/`. All costs post through `cm.cost.ledger`; never add a second ledger.
+
 ## Status
 - New device? Set up with `README.md` first.
-- Built, tested (99 Odoo tests + the phone app's) and installed in `cm_dev`: `cm_base` (roles, locations, Nepali units, navy brand),
+- Built, tested (`scripts/test-odoo.sh` + the phone app's) and installed in `cm_dev`: `cm_base` (roles, locations, Nepali units, navy brand),
   `cm_boq` (BOQ + Excel import), `cm_dpr` (daily site log, approval/lock, DPR PDF, BOQ progress, delay register, EOT evidence pack),
   `cm_site_app` (sync API + offline phone app at `/site`, source `site-app/`, contract `docs/api/sync.md`),
   `cm_audit` (hash-chained append-only trail, 8 checks, findings → closure, audit PDF),
@@ -16,7 +19,7 @@ Promise: *Record once. Know daily. Bill faster.* Source concept: `Construction_S
   `bs_date_field("date", "date_bs")`; phone app uses the same JSON via `site-app/src/bs.ts`.
 - Roadmap: `docs/planned-improvements.md`. A1, A2, A4, A5 done. **Next: A3 Nepali language**, then deployment
   (needs a Docker server + domain; Vercel cannot run Odoo).
-- Git: push to the private GitHub repo only when the owner asks. Never commit `.env`, `config/odoo.conf` or database dumps.
+- Git: commit and push tested work through PRs (PRD v2). Never commit `.env`, `config/odoo.conf` or database dumps.
 - Dev DB `cm_dev` exists only on the owner's first device; a new device starts empty (README). It is in NPR and has demo project "Demo – Hospital Block B", RA-01 (submitted), audit runs, and demo
   logins `engineer` (site engineer) and `manager` (PM + auditor).
 - Upstream: **https://github.com/odoo/odoo.git** (Odoo Community, LGPL-3), branch **`19.0`**, in `odoo/` as a shallow, sparse checkout: all 407 addons **except `l10n_*`** country packs. Add one with `git -C odoo sparse-checkout add addons/l10n_xx`.
@@ -31,7 +34,7 @@ Promise: *Record once. Know daily. Bill faster.* Source concept: `Construction_S
 ## Non-negotiable rules
 1. **Reuse before build.** Check Odoo core → OCA → only then write a `cm_` model. (skill: `ecc:search-first`)
 2. **Never patch Odoo core.** Extend with `_inherit`, views with `inherit_id` + xpath.
-3. **Phase 1 is site-to-bill only** (DPR → BOQ/measurement → RA/IPC bill). No accounting, HR, or payroll modules until the pilot proves value.
+3. **Scope is PRD v2** (`Construction_Development_Package_v2/Construction_PRD_v2/`), which replaced the old site-to-bill-only rule. Build only what it documents. Never invent tax rates or financial policies: leave them unset and configurable.
 4. **Approved records are locked.** Changes after approval require a revision; history is kept via `mail.thread` tracking.
 5. **Money** uses `Monetary` fields in NPR. **Quantities** use `uom` rounding and `float_compare`, never `==`.
 6. **Every sync write is idempotent** (`client_uuid` unique per record).

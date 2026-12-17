@@ -1,0 +1,2 @@
+{"uuid": "req-fixture-0001", "kind": "purchase", "needed_by": "2026-12-18", "priority": "normal", "note": "pour planned Saturday", "submit": true,
+ "lines": [{"uuid": "req-fixture-0001-a", "product": "Cement OPC 53", "quantity": 300}, {"uuid": "req-fixture-0001-b", "product": "Aggregate 20 mm", "quantity": 12}]}

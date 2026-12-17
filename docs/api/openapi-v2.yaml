@@ -1,0 +1,97 @@
+openapi: 3.1.0
+info:
+  title: Construction phone API, Developer B endpoints
+  version: 2.0.0
+  description: >
+    Odoo JSON-RPC over POST, same origin, session cookie. Send {"jsonrpc":"2.0","method":"call","params":{...}}.
+    The schemas below describe `params` and `result`. Errors arrive as HTTP 200 with an `error` object; code 100 means the
+    session expired. Every write carries a client UUID: sending it again returns the first result and changes nothing.
+    Access rights of the signed-in user always apply. Dates are AD (YYYY-MM-DD).
+paths:
+  /cm/api/v2/home:
+    post:
+      summary: Read data for the engineer and manager screens, cached on the phone for offline use
+      x-result: {$ref: '#/components/schemas/Home'}
+      responses: {'200': {description: OK}}
+  /cm/api/v2/requisitions/push:
+    post:
+      summary: Create or update one material request, optionally sending it for approval
+      x-params: {requisition: {$ref: '#/components/schemas/Requisition'}}
+      x-result: {$ref: '#/components/schemas/PushResult'}
+      responses: {'200': {description: OK}}
+  /cm/api/v2/expenses/push:
+    post:
+      summary: Create or update one site expense, optionally submitting it
+      x-params: {expense: {$ref: '#/components/schemas/Expense'}}
+      x-result: {$ref: '#/components/schemas/PushResult'}
+      responses: {'200': {description: OK}}
+  /cm/api/v2/approvals/decide:
+    post:
+      summary: Approve or reject one item. Needs a connection; the phone never approves offline
+      x-params: {decision: {$ref: '#/components/schemas/Decision'}}
+      x-result: {$ref: '#/components/schemas/PushResult'}
+      responses: {'200': {description: OK}}
+components:
+  schemas:
+    Requisition:
+      type: object
+      required: [uuid, project_id, boq_item_id, needed_by, lines]
+      properties:
+        uuid: {type: string, maxLength: 64}
+        project_id: {type: integer}
+        boq_item_id: {type: integer}
+        kind: {enum: [purchase, issue], default: purchase}
+        needed_by: {type: string, format: date}
+        priority: {enum: [normal, urgent], default: normal}
+        note: {type: string, maxLength: 500}
+        submit: {type: boolean, default: false}
+        deleted: {type: array, items: {type: string}}
+        lines:
+          type: array
+          items:
+            type: object
+            required: [uuid, product_id, quantity]
+            properties:
+              uuid: {type: string}
+              product_id: {type: integer}
+              quantity: {type: number, exclusiveMinimum: 0}
+              uom_id: {type: integer}
+    Expense:
+      type: object
+      required: [uuid, project_id, date, kind, amount, description]
+      properties:
+        uuid: {type: string, maxLength: 64}
+        project_id: {type: integer}
+        date: {type: string, format: date}
+        kind: {enum: [cash, bill, advance]}
+        amount: {type: number, exclusiveMinimum: 0}
+        description: {type: string, maxLength: 200}
+        boq_item_id: {type: integer}
+        cost_code_id: {type: integer}
+        submit: {type: boolean, default: false}
+    Decision:
+      type: object
+      required: [kind, id, approve]
+      properties:
+        kind: {enum: [requisition, purchase_order, bill]}
+        id: {type: integer}
+        approve: {type: boolean}
+        reason: {type: string, description: Required when rejecting}
+    PushResult:
+      type: object
+      properties:
+        id: {type: integer}
+        state: {type: string}
+        warning: {type: string, description: Data was saved but not submitted; shows why}
+        error: {type: string, description: Nothing was changed; the phone keeps its copy and shows this}
+    Home:
+      type: object
+      properties:
+        report_due: {type: [string, 'null'], description: 'HH:MM, or null when not configured'}
+        plan: {type: array, description: 'Planned quantity today per work item'}
+        materials: {type: array, description: 'Site stock, daily use and days left per material'}
+        recipes: {type: array}
+        crusher: {type: object, description: 'Crusher stock per product ID'}
+        requisitions: {type: array}
+        approvals: {type: array, description: 'Managers only: requests, POs and bills waiting'}
+        cost_codes: {type: array, description: 'Overhead codes for expenses'}

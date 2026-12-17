@@ -76,7 +76,7 @@ docker compose run --rm odoo -- -d cm_test -i cm_dashboard,cm_site_app --test-en
 cd site-app && npm ci && npm test
 ```
 
-The Odoo run should end with `0 failed, 0 error(s) of 99 tests`. To run it again later, replace
+The Odoo run should end with `0 failed, 0 error(s) of N tests` (N must not be 0). To run it again later, replace
 `-i cm_dashboard,cm_site_app` with `-u cm_base`; otherwise Odoo skips the installed modules and runs 0 tests.
 
 ## Making changes
