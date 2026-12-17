@@ -4,8 +4,10 @@ import '@fontsource/fira-sans/latin-700.css'
 import './styles.css'
 import { createRoot } from 'react-dom/client'
 import { App } from './App'
+import { requestPersistentStorage } from './outbox'
 
 createRoot(document.getElementById('root')!).render(<App />)
+requestPersistentStorage() // CONTRACT.md: keep the offline queue safe from eviction
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => {
