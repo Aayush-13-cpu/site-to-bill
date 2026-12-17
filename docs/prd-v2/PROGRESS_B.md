@@ -37,6 +37,12 @@ equipment to its followers. `scripts/e2e-phone.mjs` runs the whole flow in Chrom
 The phone shell (`App.tsx`, `ui.tsx`, `screens.css`) has role-based tabs. **Developer A:** add store screens as new `Screen` values and
 tabs for the `store` role.
 
+**17 Dec 2026, integration with `feat/a-p1-stores`.** Merged Developer A's stores branch and resolved the overlap: contract 1.3.0 holds
+both sides' 1.2.0 additions; storekeepers start on the store home, others on mine, and people with both roles can switch. New add-on
+`cm_store_procurement` (installs itself when both sides are present) marks store locations, fills "ready" requests, and posts the issue
+cost. **Joint P1 exit gate passes** (`cm_store_procurement/tests/test_joint_gate.py`): request, PO, partial receipt, issue, matched bill,
+payment, each repeated safely.
+
 ## Business settings that are still empty (nothing invented)
 
 | Setting | Needed for | Until it is set |
@@ -50,3 +56,4 @@ tabs for the `store` role.
 | SSF and tax rules | Payroll | Nothing is deducted, and the payroll says so |
 | Wages, payable and advance accounts | Posting payroll | Posting stops and names the missing account |
 | Employer SSF share as project cost | Labour cost per site | In the general ledger only, not in project cost |
+| Product cost or costing method (Q2) | Cost of issued material | Uses Odoo's product cost. With none, the issue stands and is marked "No cost known" |

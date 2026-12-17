@@ -36,12 +36,12 @@ export type Draft = {
 // Keys marked "1.1.0" are optional: a phone may still hold masters cached from a 1.0.0 server.
 export type Masters = {
   contract?: string
-  user: { id: number; name: string; can_submit: boolean; roles?: string[]; site_ids?: number[] }
+  user: { id: number; name: string; can_submit: boolean; roles?: string[]; site_ids?: number[]; can_store?: boolean }
   projects: { id: number; name: string; report_due?: string | null }[]
   locations: { id: number; project_id: number; name: string; site_type?: 'site' | 'crusher' | false }[]
   boq_items: {
     id: number; project_id: number; code: string; name: string; unit: string; photo_required: boolean
-    cost_code_id?: number | false
+    cost_code_id?: number | false; quantity?: number // 1.2.0
   }[]
   cost_codes?: { id: number; project_id: number; code: string; name: string }[] // 1.1.0
   recipes?: { id: number; boq_item_id: number; product_id: number; quantity: number; uom_id: number | false; wastage_pct: number }[] // 1.1.0
@@ -60,6 +60,21 @@ export type Masters = {
   uoms?: { id: number; name: string }[]
   requisitions?: ServerRequest[]
   approvals?: Approval[]
+  // 1.2.0, filled by cm_store for users with the store role (docs/api/sync.md §1)
+  stock?: { store_id: number; product_id: number; quantity: number }[]
+  open_receipts?: OpenReceipt[]
+  in_transit?: { id: number; uuid: string; from_store_id: number; to_store_id: number; product_id: number; quantity: number; date: string }[]
+  plans?: { boq_item_id: number; product_id: number; allowance: number; issued: number }[]
+  store_attention?: Attention[]
+  store_today?: { store_id: number; received: number; issued: number }[]
+}
+export type OpenReceipt = {
+  id: number; store_id: number; reference: string; vendor: string; product_id: number; uom_id: number
+  ordered: number; received: number; remaining: number; due_date: string
+}
+export type Attention = {
+  kind: 'low' | 'due' | 'check' | 'ready'; store_id: number; product_id: number; quantity: number
+  reference?: string; minimum?: number; date?: string; ordered?: number; condition?: string; source?: string
 }
 
 export type ServerRequest = {
@@ -139,6 +154,7 @@ export const getMasters = () => get<Masters>('masters', db)
 export const putMasters = (m: Masters) => set('masters', m, db)
 export const getPhoto = (id: string) => get<Blob>(`photo:${id}`, db)
 export const putPhoto = (id: string, blob: Blob) => set(`photo:${id}`, blob, db)
+export const delPhoto = (id: string) => del(`photo:${id}`, db)
 export const getPref = <T,>(name: string) => get<T>(`pref:${name}`, db)
 export const putPref = (name: string, value: unknown) => set(`pref:${name}`, value, db)
 

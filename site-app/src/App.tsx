@@ -17,6 +17,7 @@ import { Request } from './engineer/Request'
 import { Requests } from './engineer/Requests'
 import { More } from './engineer/More'
 import { Approvals } from './manager/Approvals'
+import { StoreApp } from './StoreApp'
 
 export const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
 const LOGIN_URL = '/web/login?redirect=/site'
@@ -62,6 +63,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>(screenFromHash())
   const [request, setRequest] = useState<RequestDraft>()
   const [, redraw] = useState(0)
+  const [store, setStore] = useState<boolean>() // undefined: decided by role
 
   const userId = masters?.user.id
   const currentKey = userId !== undefined && projectId !== undefined ? draftKey(userId, projectId, date) : undefined
@@ -241,6 +243,12 @@ export function App() {
     )
   }
 
+  // Storekeepers start on their own home (mockup M1). Engineers and managers with the role can switch from More.
+  const roles = masters.user.roles ?? []
+  if (masters.user.can_store && (store ?? !(roles.includes('engineer') || roles.includes('manager')))) {
+    return <StoreApp masters={masters} onMasters={setMasters} openLog={() => { setStore(false); reload() }} />
+  }
+
   const queued = ops.filter((o) => o.status === 'pending').length
   const sync: SyncState = !online ? 'offline' : busy && (unsent.dirty || queued) ? 'syncing'
     : unsent.failed || ops.some((o) => o.status === 'needs_attention') ? 'attention' : unsent.dirty || queued ? 'waiting' : 'synced'
@@ -265,7 +273,7 @@ export function App() {
       {saveError && <div className="banner danger" role="alert">Could not save on this phone (storage full?). Free some space and try again.</div>}
       {screen === 'report' ? <Report {...ctx} /> : screen === 'request' ? <Request {...ctx} key={request?.uuid ?? 'new'} />
         : screen === 'requests' ? <Requests {...ctx} /> : screen === 'approvals' ? <Approvals {...ctx} />
-          : screen === 'more' ? <More {...ctx} onLanguage={(l) => { setLang(l); putPref('lang', l); redraw((n) => n + 1) }} /> : <Home {...ctx} />}
+          : screen === 'more' ? <More {...ctx} onStore={masters.user.can_store ? () => setStore(true) : undefined} onLanguage={(l) => { setLang(l); putPref('lang', l); redraw((n) => n + 1) }} /> : <Home {...ctx} />}
       {tabbed && (
         <nav className="tabs" aria-label="Main">
           {tabs.map(([s, text, Icon]) => (

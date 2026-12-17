@@ -7,11 +7,13 @@ from .test_sync import SyncCommon
 
 # Shared with the phone app's tests (site-app/src/masters.test.ts).
 FIXTURE = json.loads((Path(__file__).parent / "fixtures" / "masters_v1.json").read_text())["response"]
+# 1.2.0 keys that only cm_store fills (checked by cm_store's tests); absent when cm_store is not installed.
+STORE_KEYS = {"stock", "open_receipts", "in_transit", "plans", "store_attention", "store_today"}
 
 
 @tagged("post_install", "-at_install")
 class TestMasters(SyncCommon):
-    """Contract 1.1.0: cost codes, recipes, stores, site type and site assignment in masters (M01-05/14/15)."""
+    """Contract 1.1.0/1.2.0: cost codes, recipes, stores, site type and site assignment in masters (M01-05/14/15)."""
 
     def test_masters_match_contract_fixture(self):
         code = self.env["cm.cost.code"].create({"project_id": self.project.id, "code": "HB-RCC", "name": "RCC works"})
@@ -21,7 +23,7 @@ class TestMasters(SyncCommon):
         self.loc.user_ids = self.munshi
         m = self.env["cm.site.log"].with_user(self.munshi)._cm_sync_masters()
         self.assertEqual(m["contract"], FIXTURE["contract"])
-        self.assertLessEqual(set(FIXTURE), set(m))  # other add-ons may add keys (cm_planning, cm_store)
+        self.assertLessEqual(set(FIXTURE) - STORE_KEYS, set(m))  # other add-ons may add keys
         self.assertLessEqual(set(FIXTURE["user"]), set(m["user"]))
         for key in ("locations", "boq_items", "cost_codes", "recipes"):
             self.assertTrue(m[key], key)
@@ -33,6 +35,7 @@ class TestMasters(SyncCommon):
         self.assertEqual({loc["name"]: loc["site_type"] for loc in m["locations"]},
                          {"Block B": "site", "Block B / Ground Floor": False})
         self.assertEqual(m["stores"], [], "filled by cm_store")
+        self.assertEqual((m["boq_items"][0]["quantity"], m["user"]["can_store"]), (120, False))
 
     def test_masters_hide_cost_codes_and_recipes_of_hidden_projects(self):
         hidden = self.env["cm.boq.item"].search([("project_id", "=", self.private.id)])

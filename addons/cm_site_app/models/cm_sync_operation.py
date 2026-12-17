@@ -1,16 +1,19 @@
+import hashlib
+
 import psycopg2
 
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError, UserError, ValidationError
+from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 
 # Contract: docs/api/sync.md §4. Bump with every contract change (semver; minor = backward compatible).
-CONTRACT_VERSION = "1.2.0"
+CONTRACT_VERSION = "1.3.0"
 MAX_OPS = 100
 
 # action -> handler(env, payload) -> JSON result. Handlers run as the logged-in user; a result with
 # "error" means the server kept its state (e.g. record locked in the office) and the phone must keep the op.
 ACTIONS = {
     "site_log.upsert": lambda env, payload: env["cm.site.log"]._cm_sync_push(payload),
+    "attachment.add": lambda env, payload: env["cm.sync.operation"]._cm_attach(payload),
 }
 
 
@@ -25,6 +28,46 @@ class CmSyncOperation(models.Model):
     result = fields.Json(readonly=True)
 
     _unique_op = models.Constraint("UNIQUE(op_id)", "This operation was already applied.")
+
+    @api.model
+    def _cm_actions(self):
+        """action -> handler. Addons add their own (cm_store: stock.*); only installed addons answer."""
+        return dict(ACTIONS)
+
+    @api.model
+    def _cm_attachable(self):
+        """res_model -> field holding the phone's record uuid, for attachment.add (sync.md §5). Extended by addons."""
+        return {}
+
+    @api.model
+    def _cm_attach(self, payload):
+        """Attach one file to a record created by an earlier op. Idempotent by file uuid; content hash checked."""
+        from .cm_site_log import _check_image, _uuid
+        if not isinstance(payload, dict):
+            raise UserError(_("Invalid attachment."))
+        uuid = _uuid(self.env, payload.get("uuid"))
+        uuid_field = self._cm_attachable().get(payload.get("res_model"))
+        if not uuid_field:
+            raise UserError(_("Files cannot be attached to this record."))
+        record = self.env[payload["res_model"]].search([(uuid_field, "=", _uuid(self.env, payload.get("res_uuid")))], limit=1)
+        if not record:
+            raise UserError(_("The record for this file has not reached the server yet."))
+        record.check_access("write")
+        marker = f"cm-sync:{uuid}"
+        Attachment = self.env["ir.attachment"]
+        existing = Attachment.search([("res_model", "=", record._name), ("res_id", "=", record.id),
+                                      ("description", "=", marker)], limit=1)
+        if existing:
+            return {"id": existing.id}
+        raw = _check_image(self.env, payload.get("mimetype"), payload.get("data"))
+        digest = payload.get("sha256")
+        if digest and hashlib.sha256(raw).hexdigest() != digest:
+            raise UserError(_("The file arrived incomplete; the phone will send it again."))
+        attachment = Attachment.create({
+            "name": str(payload.get("name") or "file")[:200], "datas": payload["data"],
+            "mimetype": payload["mimetype"], "res_model": record._name, "res_id": record.id, "description": marker,
+        })
+        return {"id": attachment.id}
 
     @api.model
     def _cm_push(self, ops):
@@ -49,7 +92,7 @@ class CmSyncOperation(models.Model):
                 else:  # never replay another account's result
                     out.update(status="rejected", error={"code": "forbidden", "message": _("Operation id in use.")})
                 continue
-            handler = ACTIONS.get(action)
+            handler = self._cm_actions().get(action)
             if not handler:
                 out.update(status="rejected",
                            error={"code": "unknown_action", "message": _("Unknown action: %s", action)})
@@ -64,6 +107,8 @@ class CmSyncOperation(models.Model):
                         continue
                     ledger.create({"op_id": op_id, "user_id": self.env.uid, "action": action, "result": result})
                 out.update(status="applied", result=result)
+            except LockError:  # another device holds the same stock rows: try again shortly
+                out.update(status="retry", error={"code": "retry", "message": _("Busy, will retry.")})
             except AccessError as error:
                 out.update(status="rejected", error={"code": "access_denied", "message": error.args[0]})
             except (UserError, ValidationError) as error:  # cm_code: e.g. "closed_period" from cm_ledger

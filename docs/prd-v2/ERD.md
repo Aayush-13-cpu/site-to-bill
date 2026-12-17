@@ -14,11 +14,11 @@ in its own contract docs; they attach to the same Project / CostCode / Product /
 | Material | `product.product` (+ `product.category` seeded from C16–17 catalog as config) | partial | P1 |
 | Unit | `uom.uom` + `cm_base` Nepali units + `UNIT_ALIASES` | done | — |
 | Recipe | `cm.recipe.line` (boq_item, product, qty per BOQ unit, uom, wastage %) — values configured, never sample | done | P1 (M01) |
-| Store | `stock.warehouse` per site / crusher (`cm_project_id`, `cm_location_id`) | missing | P1 (M05) |
-| StockMovement | `stock.move` (+ `cm_boq_item_id`, `cm_cost_code_id`, `client_uuid`) | missing | P1 |
-| Receipt | incoming `stock.picking` from B's `purchase.order` (+ vehicle, challan no., condition, photo) | missing | P1 |
-| StockCount | Odoo inventory adjustment on `stock.quant` (counted vs theoretical, variance kept) | missing | P1 |
-| Transfer | internal/inter-warehouse `stock.picking` via transit location (dispatch → in transit → receive) | missing | P1 foundation, P2 full |
+| Store | `stock.warehouse` per site / crusher (`cm_location_id`, related `cm_project_id`) — `cm_store` | done | P1 (M05) |
+| StockMovement | `stock.move` (+ `cm_client_uuid` unique, `cm_boq_item_id`, `cm_cost_code_id`, `cm_recipient`, `cm_needs_attention`) | done (no valuation, Q2) | P1 |
+| Receipt | done move on the incoming `stock.picking` line of B's PO (+ `cm_vehicle`, `cm_challan`, `cm_condition`, `cm_note`, challan photo `ir.attachment`); balance = Odoo backorder | done vs mock PO | P1 |
+| StockCount | Odoo physical inventory on `stock.quant` (`inventory_quantity`, `user_id`; applied by stock manager → adjustment move) | done | P1 |
+| Transfer | two `stock.move`s via company transit location: dispatch (`cm_dest_warehouse_id`) → receive (`cm_dispatch_move_id`, unique) | done (foundation) | P1 foundation, P2 full |
 | Machine | `maintenance.equipment` (+ ownership owned/hired/internal, cost centre, hourly rate) | partial | P2 (M06) |
 | EquipmentLog | `cm.equipment.log` (machine, site, date, worked/idle h + reason, fuel, breakdown) — today partly `cm.site.log.equipment` | partial | P2 |
 | RentalAgreement | `cm.rental.agreement` (vendor, basis hour/day/month/trip, wet/dry, min hours, dates, advance, document) | missing | P2 |

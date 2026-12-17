@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Site-to-Bill phone sync API
-  version: 1.2.0
+  version: 1.3.0
   description: |
     Machine-readable view of docs/api/sync.md (the prose contract wins on conflict).
     Transport is Odoo JSON-RPC 2.0 over POST, same origin, Odoo session cookie:
@@ -67,8 +67,11 @@ components:
       required: [op_id, action, payload]
       properties:
         op_id: {type: string, minLength: 1, maxLength: 64, description: client UUID; idempotency key}
-        action: {type: string, enum: [site_log.upsert, requisition.upsert, approval.decide], description: 'payloads: sync.md §4. P1 adds stock.receipt, stock.issue, stock.transfer, stock.count'}
         payload: {description: 'action-specific; site_log.upsert -> SiteLog'}
+        action: {type: string, enum: [site_log.upsert, stock.receipt, stock.issue, stock.transfer, stock.count, attachment.add, requisition.upsert, approval.decide], description: 'Payloads: sync.md §4. stock.* need cm_store (1.2.0); requisition.upsert and approval.decide need cm_planning (1.3.0)'}
+        payload:
+          description: action-specific (sync.md §4.1–4.4, §5)
+          oneOf: [{$ref: '#/components/schemas/SiteLog'}, {$ref: '#/components/schemas/StockReceipt'}, {$ref: '#/components/schemas/StockIssue'}, {$ref: '#/components/schemas/StockTransfer'}, {$ref: '#/components/schemas/StockCount'}, {$ref: '#/components/schemas/AttachmentAdd'}]
     OpResult:
       type: object
       required: [op_id, status]
@@ -85,14 +88,14 @@ components:
       type: object
       required: [contract, results]
       properties:
-        contract: {type: string, const: 1.2.0}
+        contract: {type: string, const: 1.3.0}
         results: {type: array, items: {$ref: '#/components/schemas/OpResult'}}
     Masters:
       type: object
       required: [contract, user, projects, locations, boq_items, products, equipment, trades, delay_causes, logs]
       properties:
         contract: {type: string}
-        user: {type: object, properties: {id: {type: integer}, name: {type: string}, can_submit: {type: boolean}, site_ids: {type: array, items: {type: integer}, description: since 1.1.0}}}
+        user: {type: object, properties: {id: {type: integer}, name: {type: string}, can_submit: {type: boolean}, site_ids: {type: array, items: {type: integer}, description: since 1.1.0}, can_store: {type: boolean, description: since 1.2.0}}}
         projects: {type: array, items: {type: object, properties: {id: {type: integer}, name: {type: string}}}}
         locations: {type: array, items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, name: {type: string}, site_type: {enum: [site, crusher, false], description: 'since 1.1.0; false on sub-locations'}}}}
         boq_items:
@@ -109,6 +112,38 @@ components:
         trades: {type: array, items: {type: array, items: {type: string}, minItems: 2, maxItems: 2}}
         delay_causes: {type: array, items: {type: array, items: {type: string}, minItems: 2, maxItems: 2}}
         logs: {type: array, items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, date: {type: string, format: date}, state: {type: string}}}}
+        stock: {description: 'since 1.2.0 (cm_store, store role)', type: array, items: {type: object, properties: {store_id: {type: integer}, product_id: {type: integer}, quantity: {type: number}}}}
+        open_receipts:
+          description: since 1.2.0. Open incoming receipt lines (from approved POs).
+          type: array
+          items: {type: object, properties: {id: {type: integer}, store_id: {type: integer}, reference: {type: string}, vendor: {type: string}, product_id: {type: integer}, uom_id: {type: integer}, ordered: {type: number}, received: {type: number}, remaining: {type: number}, due_date: {type: string, format: date}}}
+        in_transit: {description: since 1.2.0, type: array, items: {type: object, properties: {id: {type: integer}, uuid: {type: string}, from_store_id: {type: integer}, to_store_id: {type: integer}, product_id: {type: integer}, quantity: {type: number}, date: {type: string, format: date}}}}
+        plans: {description: 'since 1.2.0; only configured recipes', type: array, items: {type: object, properties: {boq_item_id: {type: integer}, product_id: {type: integer}, allowance: {type: number}, issued: {type: number}}}}
+        store_attention:
+          description: since 1.2.0
+          type: array
+          items: {type: object, required: [kind, store_id, product_id, quantity], properties: {kind: {enum: [low, due, check, ready]}, store_id: {type: integer}, product_id: {type: integer}, quantity: {type: number}, minimum: {type: number}, reference: {type: string}, date: {type: string, format: date}, ordered: {type: number}, condition: {enum: [good, damaged, short]}, move_id: {type: integer}, source: {type: string}}}
+        store_today: {description: since 1.2.0, type: array, items: {type: object, properties: {store_id: {type: integer}, received: {type: integer}, issued: {type: integer}}}}
+    StockReceipt:
+      type: object
+      required: [uuid, store_id, receipt_line_id, quantity]
+      properties: {uuid: {type: string, maxLength: 64}, store_id: {type: integer}, receipt_line_id: {type: integer}, quantity: {type: number, exclusiveMinimum: 0}, vehicle: {type: string}, challan: {type: string}, condition: {enum: [good, damaged, short]}, note: {type: string}}
+    StockIssue:
+      type: object
+      required: [uuid, store_id, product_id, boq_item_id, quantity]
+      properties: {uuid: {type: string, maxLength: 64}, store_id: {type: integer}, product_id: {type: integer}, boq_item_id: {type: integer}, quantity: {type: number, exclusiveMinimum: 0}, recipient: {type: string}, note: {type: string}}
+    StockTransfer:
+      oneOf:
+        - {type: object, required: [uuid, step, store_id, to_store_id, product_id, quantity], properties: {uuid: {type: string}, step: {const: dispatch}, store_id: {type: integer}, to_store_id: {type: integer}, product_id: {type: integer}, quantity: {type: number, exclusiveMinimum: 0}, note: {type: string}}}
+        - {type: object, required: [uuid, step, dispatch_uuid, quantity], properties: {uuid: {type: string}, step: {const: receive}, dispatch_uuid: {type: string}, quantity: {type: number, exclusiveMinimum: 0}, note: {type: string}}}
+    StockCount:
+      type: object
+      required: [uuid, store_id, lines]
+      properties: {uuid: {type: string}, store_id: {type: integer}, lines: {type: array, minItems: 1, items: {type: object, required: [product_id, counted], properties: {product_id: {type: integer}, counted: {type: number, minimum: 0}}}}}
+    AttachmentAdd:
+      type: object
+      required: [uuid, res_model, res_uuid, mimetype, data]
+      properties: {uuid: {type: string}, res_model: {enum: [stock.move]}, res_uuid: {type: string}, name: {type: string}, mimetype: {enum: [image/jpeg, image/png, image/webp]}, sha256: {type: [string, 'null'], pattern: '^[0-9a-f]{64}$'}, data: {type: string, contentEncoding: base64, maxLength: 8388608}}
     SiteLog:
       type: object
       required: [uuid, project_id, date]

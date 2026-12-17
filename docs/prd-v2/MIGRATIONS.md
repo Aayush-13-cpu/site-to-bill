@@ -14,6 +14,7 @@ descriptions; no two branches bump the same module version — rebase and take t
 | cm_procurement | 19.0.1.0.0 | none | B, P1: new addon; adds fields to `purchase.order(.line)`, `account.move`, `stock.location`, `stock.move` |
 | cm_ledger | 19.0.1.0.0 | none | B, P0: new addon; adds `budget_rate`, `is_overhead`, `allowance_qty` |
 | cm_site_app | 19.0.1.2.0 | none | P0 (1.1.0): `cm.sync.operation`; P1 (1.2.0): masters contract 1.1.0, no schema change |
+| cm_store | 19.0.1.0.0 | none (new) | P1: fields on `stock.warehouse` / `stock.move`, unique keys on `cm_client_uuid` and `cm_dispatch_move_id`; implies stock groups for storekeeper/PM. Installs `stock` (new dependency in existing DBs) |
 | cm_audit | 19.0.1.0.0 | none | |
 | cm_dashboard | 19.0.1.0.0 | none | |
 | cm_billing | 19.0.1.0.0 | none | |
@@ -21,5 +22,5 @@ descriptions; no two branches bump the same module version — rebase and take t
 Verification: `docker compose run --rm odoo -- -d cm_test -u <module> --test-enable --stop-after-init --test-tags /<module>`
 on a DB that had the previous version installed (P0: cm_site_app 1.0.0 → 1.1.0 upgraded cleanly, 20 tests green;
 P1 masters 2026-12-17: `cm_test` upgraded from the P0 versions, float8 → numeric verified by test, 120 tests green).
-Planned new modules (A): `cm_store` (P1, depends stock + B's purchase), `cm_equipment` (P2), `cm_crusher` (P2),
+Planned new modules (A): ~~`cm_store`~~ (done P1: depends `stock` + `cm_site_app`; B's `purchase_stock` produces its receipt lines), `cm_equipment` (P2), `cm_crusher` (P2),
 `cm_quality` / `cm_documents` (P4). Existing-data migration for M05: none (no stock data yet).

@@ -7,7 +7,7 @@ Approval thresholds and amounts are **business configuration — not set** (PROG
 | Role (PRD) | Odoo group | Status | Phone home (actions) | Can approve |
 |---|---|---|---|---|
 | Supervisor / foreman | `cm_base.group_munshi` | done | attendance, equipment status, site log draft | — |
-| Storekeeper | `cm_base.group_storekeeper` (implies munshi) | done (no store screens yet) | Receive, Issue, Stock, Transfer, Count (mockup p1) | stock count submit (policy TBD) |
+| Storekeeper | `cm_base.group_storekeeper` (implies munshi; with `cm_store` also `stock.group_stock_user`) | done (P1 Store home) | Receive, Issue, Stock, Transfer, Count; bottom nav Home/Stock/Requests/More (mockup p1) | submits counts; office applies (PM ⇒ `stock.group_stock_manager`, Q1) |
 | Site engineer | `cm_base.group_site_engineer` (implies munshi) | done | Daily report, Request material (mockup p4) | submits DPR |
 | Equipment operator / mechanic | — | missing → P2 `cm_base.group_operator` (implies munshi) | equipment daily log | — |
 | Crusher supervisor | — | missing → P2 `cm_base.group_crusher` (implies storekeeper for crusher store) | production, dispatch | — |
