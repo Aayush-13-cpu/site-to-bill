@@ -20,6 +20,13 @@ class CmLocation(models.Model):
     )
     child_ids = fields.One2many("cm.location", "parent_id", string="Sub-locations")
     active = fields.Boolean(default=True)
+    # Top-level locations are sites (M01-02) or a crusher (M01-11); sub-locations have no type.
+    site_type = fields.Selection(
+        [("site", "Construction site"), ("crusher", "Crusher")],
+        compute="_compute_site_type", store=True, readonly=False,
+    )
+    # Site assignment (M01-15). A store belongs to a site, so this is also who works in that site's stores.
+    user_ids = fields.Many2many("res.users", string="Assigned users")
 
     def write(self, vals):
         # Record rules are checked before write, so moving rows would let a user drop them into a hidden project.
@@ -31,6 +38,17 @@ class CmLocation(models.Model):
     def _compute_complete_name(self):
         for loc in self:
             loc.complete_name = f"{loc.parent_id.complete_name} / {loc.name}" if loc.parent_id else loc.name
+
+    @api.depends("parent_id")
+    def _compute_site_type(self):
+        for loc in self:
+            loc.site_type = False if loc.parent_id else (loc.site_type or "site")
+
+    @api.constrains("parent_id", "site_type", "user_ids")
+    def _check_site_fields(self):
+        for loc in self:
+            if loc.parent_id and (loc.site_type or loc.user_ids):
+                raise ValidationError(_("Only a top-level location is a site: set its type and users there."))
 
     @api.constrains("parent_id", "project_id")
     def _check_parent(self):

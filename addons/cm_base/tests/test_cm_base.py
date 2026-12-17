@@ -90,3 +90,19 @@ class TestCmBase(TransactionCase):
         cft = self.env.ref("uom.product_uom_cubic_foot")
         m3 = self.env.ref("uom.product_uom_cubic_meter")
         self.assertAlmostEqual(cft._compute_quantity(1, m3, round=False), 0.0283168, places=6)
+
+    # Sites (M01-02, M01-11) and site assignments (M01-15) ------------------
+    def test_top_level_location_is_a_site_or_crusher(self):
+        self.assertEqual(self.block.site_type, "site")
+        self.assertFalse(self.floor.site_type)
+        crusher = self.env["cm.location"].create(
+            {"name": "Crusher Plant", "project_id": self.open_project.id, "site_type": "crusher"})
+        self.assertEqual(crusher.site_type, "crusher")
+        with self.assertRaises(ValidationError):
+            self.floor.site_type = "crusher"
+
+    def test_users_are_assigned_to_sites_only(self):
+        self.block.user_ids = self.munshi
+        self.assertEqual(self.env["cm.location"].search([("user_ids", "=", self.munshi.id)]), self.block)
+        with self.assertRaises(ValidationError):
+            self.floor.user_ids = self.munshi

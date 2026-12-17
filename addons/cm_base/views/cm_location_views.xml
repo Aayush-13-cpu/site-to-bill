@@ -7,6 +7,7 @@
             <list string="Site Locations">
                 <field name="complete_name" string="Location"/>
                 <field name="project_id"/>
+                <field name="site_type" optional="show"/>
             </list>
         </field>
     </record>
@@ -22,6 +23,8 @@
                         <field name="name" placeholder="e.g. Block B, Floor 2, Ch 1+200"/>
                         <field name="project_id"/>
                         <field name="parent_id" options="{'no_create': True}"/>
+                        <field name="site_type" invisible="parent_id" required="not parent_id"/>
+                        <field name="user_ids" widget="many2many_tags" invisible="parent_id"/>
                         <field name="active" invisible="1"/>
                     </group>
                     <field name="child_ids" readonly="1">
