@@ -106,7 +106,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M13-01 | B | P3 | addons/cm_finance/models/alerts.py, addons/cm_finance/models/report.py (_report_daily) | cm_finance/tests/test_reports.py::test_alerts_open_the_right_records | complete |
 | M13-02 | B | P3 | addons/cm_finance/models/report.py | cm_finance/tests/test_reports.py::test_earned_value_cost_and_profit_reconcile_to_source | complete |
 | M13-03 | B | P3 | addons/cm_finance/models/report.py (_value, _report_items) | cm_finance/tests/test_reports.py::test_unknown_figures_are_not_zero | complete |
-| M13-04 | B | P3 | addons/cm_finance/models/alerts.py | cm_finance/tests/test_reports.py::test_alerts_open_the_right_records | partial |
+| M13-04 | B | P3 | addons/cm_finance/models/alerts.py, addons/cm_tender/models/alerts.py, addons/cm_plant_finance/models/plant.py | cm_finance/tests/test_reports.py::test_alerts_open_the_right_records, cm_plant_finance/tests/test_plant_gate.py::test_rental_and_permit_dates_reach_the_attention_list | complete |
 | M13-05 | B | P3 | addons/cm_finance/models/report.py, addons/cm_finance/static/src/reports.js | cm_finance/tests/test_reports.py::test_earned_value_cost_and_profit_reconcile_to_source | complete |
 | M13-06 | B | P3 | — | — | missing |
 | X-01 | shared | all | addons/cm_ledger/models/cost_line.py | cm_ledger/tests/test_cost_ledger.py::test_invalid_events_are_rejected | complete |

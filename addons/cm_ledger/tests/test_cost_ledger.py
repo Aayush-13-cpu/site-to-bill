@@ -95,6 +95,15 @@ class TestCostLedger(TransactionCase):
             self.env["account.analytic.line"].with_user(self.engineer).create(
                 {"name": "x", "account_id": self.project.account_id.id, "amount": -1})
 
+    def test_installing_accounting_keeps_the_companys_currency(self):
+        """Odoo's generic chart is American. On a database that already works in rupees it must not relabel every amount."""
+        npr = self.env.ref("base.NPR")
+        npr.active = True
+        company = self.env["res.company"].create({"name": "Existing contractor", "currency_id": npr.id})
+        self.env["account.chart.template"].try_loading("generic_coa", company)
+        self.assertEqual((company.chart_template, company.currency_id, company.country_id.code), ("generic_coa", npr, False))
+        self.assertFalse(company.account_sale_tax_id | company.account_purchase_tax_id)
+
     def test_no_invented_default_tax(self):
         self.assertFalse(self.env.company.account_sale_tax_id | self.env.company.account_purchase_tax_id)
 

@@ -13,7 +13,8 @@ PROGRESS.md.
 | P1 | Wages and payroll foundation | M08, M01-07 | `addons/cm_labour` | `feat/b-p1-payroll` | merged |
 | P2 | Schedule, daily report, suggestions, phone screens | M03, DES-06 to DES-08 | `addons/cm_planning`, `site-app/src/engineer` | `feat/b-p2-progress` | merged |
 | P3 | Subcontracts, RA accounting, expenses, cash, P&L, dashboards | M09-01, M10, M13 | `addons/cm_finance`, `addons/cm_dashboard` | `feat/b-p3-finance` | merged |
-| P4 | Tender, estimates, contracts, guarantees, variations | M02 | `addons/cm_tender` | `feat/b-p4-tender` | done |
+| P4 | Tender, estimates, contracts, guarantees, variations | M02 | `addons/cm_tender` | `feat/b-p4-tender` | merged |
+| Final | Link equipment and crusher with stores and finance; upgrade test | P2 joint gate, M13-04, X-01 | `addons/cm_plant_finance` | `feat/b-p4-plant-link` | done |
 
 ## Log
 
@@ -56,6 +57,21 @@ payment. The screens never offered this. Three small mixins in `cm_base/models/c
 with tests in `cm_tender/tests/test_locks.py`. **Developer A:** inherit `cm.draft.mixin` on any new model that has a draft and an
 approved state, `cm.line.lock.mixin` on its lines, and `cm.button.only.mixin` for approval marks on Odoo's own models.
 
+**17 Dec 2026, integration with Developer A's P2 and P3.** Kept A's ledger posting (PR #12) and tested the P2 joint gate with real roles
+and real stores: report, request, crusher production, two trucks, receipt on the phone, issue, machine and labour cost, reopen and
+approve again (`cm_plant_finance/tests/test_plant_gate.py`). It found these, now fixed and tested:
+
+- Approving a report that had a costed machine failed for every real user, because the approver may not write cost entries.
+- A reopened report could not be approved again, because its machine cost reused the reversed event ID.
+- Crusher operators could not dispatch. Dispatching grade "10mm" would have moved "Rebar 10mm".
+- Stores were matched by similar names. They are now the store linked to the site.
+- Crusher production never reached the yard's stock, so "own crusher first" could not see it. Trucks now use the existing phone transfer.
+- Crusher supply was charged on dispatch and again on issue.
+- Any logged-in user could change confirmed production.
+
+**17 Dec 2026, upgrade test.** On a copy of the old database, installing accounting changed the company from NPR to USD and its country to
+the US. `cm_ledger` now keeps what the owner set. See MIGRATIONS.md.
+
 ## Business settings that are still empty (nothing invented)
 
 | Setting | Needed for | Until it is set |
@@ -71,4 +87,5 @@ approved state, `cm.line.lock.mixin` on its lines, and `cm.button.only.mixin` fo
 | Employer SSF share as project cost | Labour cost per site | In the general ledger only, not in project cost |
 | Product cost or costing method (Q2) | Cost of issued material | Uses Odoo's product cost. With none, the issue stands and is marked "No cost known" |
 | Client bill, subcontract, expense and loan accounts | Posting | Posting stops and names the missing account |
+| Machine cost code per project | Machine cost without a work item | Hours stay out of project cost and show under Needs attention |
 | Shared overhead split (Q4) | Project P&L | Overhead stays on the project it was entered for |

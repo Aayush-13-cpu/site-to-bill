@@ -1,8 +1,9 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_cm_crusher_batch_operator,cm.crusher.batch operator,model_cm_crusher_batch,cm_crusher.group_cm_crusher_operator,1,1,1,0
 access_cm_crusher_batch_user,cm.crusher.batch user,model_cm_crusher_batch,base.group_user,1,0,0,0
-access_cm_crusher_production_line,cm.crusher.production.line,model_cm_crusher_production_line,base.group_user,1,1,1,1
+access_cm_crusher_production_line,cm.crusher.production.line,model_cm_crusher_production_line,base.group_user,1,0,0,0
+access_cm_crusher_production_line_operator,cm.crusher.production.line operator,model_cm_crusher_production_line,cm_crusher.group_cm_crusher_operator,1,1,1,1
 access_cm_crusher_grade_stock,cm.crusher.grade.stock,model_cm_crusher_grade_stock,base.group_user,1,0,0,0
-access_cm_crusher_grade_stock_operator,cm.crusher.grade.stock operator,model_cm_crusher_grade_stock,cm_crusher.group_cm_crusher_operator,1,1,1,0
+access_cm_crusher_grade_stock_pm,cm.crusher.grade.stock pm,model_cm_crusher_grade_stock,cm_base.group_pm,1,1,1,0
 access_cm_crusher_dispatch_operator,cm.crusher.dispatch operator,model_cm_crusher_dispatch,cm_crusher.group_cm_crusher_operator,1,1,1,0
 access_cm_crusher_dispatch_user,cm.crusher.dispatch user,model_cm_crusher_dispatch,base.group_user,1,0,0,0

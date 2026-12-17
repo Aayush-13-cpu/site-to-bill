@@ -32,7 +32,27 @@ class StockMove(models.Model):
     def _action_done(self, cancel_backorder=False):
         moves = super()._action_done(cancel_backorder=cancel_backorder)
         moves.filtered(lambda m: m.cm_boq_item_id and m.location_dest_id.usage == "production")._cm_post_issue_cost()
+        moves.filtered("cm_dest_warehouse_id")._cm_settle_planned_transfers()
         return moves
+
+    def _cm_planned(self, domain):
+        """Crusher transfers that approved requests still wait for, earliest need first."""
+        return self.sudo().search([("cm_requisition_line_id", "!=", False), ("picking_id.state", "not in", ("done", "cancel")), ("state", "not in", ("done", "cancel")), *domain]).sorted(
+            lambda m: (m.cm_requisition_line_id.requisition_id.needed_by, m.id))
+
+    def _cm_settle_planned_transfers(self):
+        """What a truck carried no longer needs the transfer that was planned when the request was approved."""
+        for truck in self.sudo():
+            left = truck.product_qty
+            for planned in self._cm_planned([("product_id", "=", truck.product_id.id), ("cm_requisition_line_id.project_id", "=", truck.cm_dest_warehouse_id.cm_project_id.id)]):
+                taken = min(left, planned.product_qty)
+                left -= taken
+                if planned.product_id.uom_id.compare(taken, planned.product_qty) >= 0:
+                    planned._action_cancel()
+                else:
+                    planned.product_uom_qty -= planned.product_id.uom_id._compute_quantity(taken, planned.product_uom)
+                if planned.product_id.uom_id.is_zero(left):
+                    break
 
     def _cm_post_issue_cost(self):
         """Issued material becomes project cost, at Odoo's own product cost (the category's costing method decides it).
@@ -62,8 +82,9 @@ class StockMove(models.Model):
             domain = [("qty_crusher", ">", 0)] if crusher else [
                 ("project_id", "=", store.cm_project_id.id), "|", ("qty_store", ">", 0), ("qty_crusher", ">", 0)]
             for line in Line.search([("requisition_id.state", "=", "approved"), *domain]):
-                for qty, source in (() if crusher else ((line.qty_store, "store"),)) + ((line.qty_crusher, "crusher"),):
-                    if qty > 0 and not (source == "crusher" and line.picking_id.state == "done"):
+                waiting = sum(self._cm_planned([("cm_requisition_line_id", "=", line.id)]).mapped("product_qty")) if line.picking_id else line.qty_crusher
+                for qty, source in (() if crusher else ((line.qty_store, "store"),)) + ((waiting, "crusher"),):
+                    if qty > 0:
                         rows.append({"kind": "ready", "store_id": store.id, "product_id": line.product_id.id, "quantity": qty,
                                      "reference": line.requisition_id.name, "source": source})
         return rows

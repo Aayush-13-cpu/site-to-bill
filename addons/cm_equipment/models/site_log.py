@@ -75,8 +75,10 @@ class CmEquipmentCostEntry(models.Model):
             amount = billed * eq.hourly_cost + fuel_cost
             if not amount:
                 continue
+            previous = self.env["cm.equipment.cost.entry"].search([("log_line_id", "=", line.id)], order="version desc", limit=1)
             entry = self.env["cm.equipment.cost.entry"].create({
                 "log_line_id": line.id,
+                "version": previous.version + 1,  # a reopened report posts a new event; the old one stays reversed
                 "company_id": (line.log_id.company_id or self.env.company).id,
                 "project_id": line.log_id.project_id.id,
                 "date": line.log_id.date,
@@ -114,8 +116,8 @@ class CmSiteLog(models.Model):
         reopening = self.filtered(lambda log: log.state == "approved") if vals.get("state") == "draft" else self.browse()
         if reopening:
             equipment_lines = reopening.mapped("equipment_ids")
-            self.env["cm.equipment.cost.entry"]._cm_reverse(equipment_lines)
+            self.env["cm.equipment.cost.entry"].sudo()._cm_reverse(equipment_lines)
         super()._set_state(vals)
         if vals.get("state") == "approved":
             equipment_lines = self.mapped("equipment_ids")
-            self.env["cm.equipment.cost.entry"]._cm_from_lines(equipment_lines)
+            self.env["cm.equipment.cost.entry"].sudo()._cm_from_lines(equipment_lines)
