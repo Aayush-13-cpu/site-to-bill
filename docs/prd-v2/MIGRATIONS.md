@@ -9,6 +9,7 @@ descriptions; no two branches bump the same module version — rebase and take t
 | cm_base | 19.0.1.1.0 | none | P1: `cm.location.site_type` (stored compute: existing top-level rows become `site`), `user_ids` (new m2m table) |
 | cm_boq | 19.0.1.1.0 | none | P1: new models `cm.cost.code`, `cm.recipe.line`, field `cost_code_id`; new dependency `product` (already installed via cm_dpr) |
 | cm_dpr | 19.0.1.1.0 | none | P1 (X-15): `ot_hours`, `hours_worked`, `idle_hours`, `fuel_litres`, delay `hours` float8 → numeric; the ORM casts the column in place on `-u` (Float `column_cast_from` includes float8), values kept, rounded to 2 decimals |
+| cm_ledger | 19.0.1.0.0 | none | B, P0: new addon; adds `budget_rate`, `is_overhead`, `allowance_qty` |
 | cm_site_app | 19.0.1.2.0 | none | P0 (1.1.0): `cm.sync.operation`; P1 (1.2.0): masters contract 1.1.0, no schema change |
 | cm_audit | 19.0.1.0.0 | none | |
 | cm_dashboard | 19.0.1.0.0 | none | |

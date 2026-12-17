@@ -85,14 +85,14 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M08-04 | B | P1–P2 | cm_site_app/models/cm_site_log.py:142 | test_sync.py::test_push_is_idempotent_and_updates_by_uuid | partial |
 | M09-01 | B | P1–P3 | — | — | missing |
 | M09-02 | B | P1–P3 | — | — | missing |
-| M10-01 | B | P1–P3 | — | — | missing |
+| M10-01 | B | P1–P3 | addons/cm_ledger/models/cost_line.py, docs/adr/0004-reuse-odoo-ledgers.md | cm_ledger/tests/test_cost_ledger.py::test_same_event_posts_once_and_changed_values_are_refused, ::test_reversal_not_deletion, ::test_direct_bill_cost_reaches_the_same_ledger | partial |
 | M10-02 | B | P1–P3 | cm_billing/models/cm_bill.py:23, test_billing.py | cm_billing/tests/test_billing.py | complete |
 | M10-03 | B | P1–P3 | cm_billing/models/project_project.py, cm_billing/models/cm_bill.py, cm_billing/migrations/19.0.1.1.0/post-migrate.py | test_billing.py::test_billing_terms_have_no_invented_defaults, ::test_submit_requires_confirmed_billing_terms | complete |
 | M10-04 | B | P1–P3 | cm_bill.py:66-73, test_receivables.py | cm_billing/tests/test_receivables.py | complete |
 | M10-05 | B | P1–P3 | — | — | missing |
 | M10-06 | B | P1–P3 | — | — | missing |
 | M10-07 | B | P1–P3 | — | — | missing |
-| M10-08 | B | P1–P3 | — | — | missing |
+| M10-08 | B | P1–P3 | addons/cm_ledger/models/closed_period.py, addons/cm_ledger/models/res_company.py | cm_ledger/tests/test_cost_ledger.py::test_closed_period_blocks_costs_and_site_records | complete |
 | M10-09 | B | P1–P3 | — | — | missing |
 | M11-01 | A | P4 | — | — | missing |
 | M11-02 | A | P4 | — | — | missing |
@@ -109,15 +109,15 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M13-04 | B | P3 | — | — | missing |
 | M13-05 | B | P3 | — | — | partial |
 | M13-06 | B | P3 | — | — | missing |
-| X-01 | shared | all | — | — | partial |
+| X-01 | shared | all | addons/cm_ledger/models/cost_line.py | cm_ledger/tests/test_cost_ledger.py::test_invalid_events_are_rejected | complete |
 | X-02 | shared | all | cm_security.xml, test_cm_base.py | cm_base/tests/test_cm_base.py | complete |
 | X-03 | shared | all | cm_site_log.py:70-80 | cm_dpr/tests/test_site_log.py | complete |
 | X-04 | shared | all | cm_audit/models/cm_audit_log.py:11, test_audit.py | cm_audit/tests/test_audit.py | complete |
-| X-05 | B | all | — | — | missing |
+| X-05 | B | all | addons/cm_ledger/models/closed_period.py | cm_ledger/tests/test_cost_ledger.py::test_closed_period_blocks_costs_and_site_records | complete |
 | X-06 | shared | all | — | — | partial |
 | X-07 | shared | all | — | — | partial |
 | X-08 | shared | all | cm_base/bikram_sambat.py:31-70, test_bikram_sambat.py, site-app/src/bs.test.ts | cm_base/tests/test_bikram_sambat.py; site-app/src/bs.test.ts | complete |
-| X-09 | shared | all | — | — | missing |
+| X-09 | shared | all | addons/cm_base/bikram_sambat.py (fiscal_year) | cm_ledger/tests/test_cost_ledger.py::test_nepali_fiscal_year | complete |
 | X-10 | B | all | — | — | missing |
 | X-11 | A/B | all | — | — | missing |
 | X-12 | shared | all | store.ts:108 | — | partial |

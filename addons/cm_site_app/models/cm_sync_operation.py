@@ -66,8 +66,9 @@ class CmSyncOperation(models.Model):
                 out.update(status="applied", result=result)
             except AccessError as error:
                 out.update(status="rejected", error={"code": "access_denied", "message": error.args[0]})
-            except (UserError, ValidationError) as error:
-                out.update(status="rejected", error={"code": "validation", "message": error.args[0]})
+            except (UserError, ValidationError) as error:  # cm_code: e.g. "closed_period" from cm_ledger
+                out.update(status="rejected", error={"code": getattr(error, "cm_code", "validation"),
+                                                     "message": error.args[0]})
             except psycopg2.IntegrityError:  # same op sent concurrently from two tabs: retry gets "duplicate"
                 out.update(status="retry", error={"code": "retry", "message": _("Busy, will retry.")})
         return {"contract": CONTRACT_VERSION, "results": results}

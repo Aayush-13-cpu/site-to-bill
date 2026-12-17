@@ -21,3 +21,5 @@ site-app/dist/
 *.tar
 # Book build temp file
 /docs/book/book.html
+/Construction_Development_Package_v2*
+/docs/book/

@@ -7,9 +7,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 31 |
+| complete | 35 |
 | partial | 38 |
-| missing | 81 |
+| missing | 77 |
 | incompatible | 0 |
 | **total** | **150** |
 
@@ -133,14 +133,14 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M10 Finance and accounting — B / P1–3 [C2,10,12–14,19]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M10-01 | Ledger via existing Odoo accounting, no parallel ledger | missing | `account` not installed |
+| M10-01 | Ledger via existing Odoo accounting, no parallel ledger | partial | cost ledger = Odoo analytic lines, general ledger = `account`; payables and RA posting follow; `addons/cm_ledger/models/cost_line.py, docs/adr/0004-reuse-odoo-ledgers.md` |
 | M10-02 | RA bill, payment certificate | complete | `cm_billing/models/cm_bill.py:23`, `test_billing.py` |
 | M10-03 | Retention, mobilisation advance/recovery, VAT/TDS using **approved policy** | complete | no invented defaults; `cm_billing_terms_confirmed` gates submit (`cm_billing/models/cm_bill.py` action_submit); migration `cm_billing/migrations/19.0.1.1.0/post-migrate.py`; tests `test_billing.py::test_billing_terms_have_no_invented_defaults`, `::test_submit_requires_confirmed_billing_terms`; rates themselves remain business config (Q5) |
 | M10-04 | Receivables, due dates, ageing | complete | `cm_bill.py:66-73`, `test_receivables.py` |
 | M10-05 | Site daily expense/payable note | missing | — |
 | M10-06 | Project costing / P&L, cost-code totals reconcile | missing | — |
 | M10-07 | Cash-flow forecast, loans/EMIs, interest, bank charges, overheads, fees | missing | — |
-| M10-08 | Closed periods cannot be edited | missing | — |
+| M10-08 | Closed periods cannot be edited | complete | Odoo lock dates also block daily logs, measurements and cost events; `addons/cm_ledger/models/closed_period.py, addons/cm_ledger/models/res_company.py` |
 | M10-09 | Payroll/SSF postings, NFRS reporting | missing | — |
 
 ## M11 Quality, safety, compliance — A / P4 [C2–3,5–7,12,19]
@@ -173,15 +173,15 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## X Cross-cutting (PRD §2, §5)
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| X-01 | Every posting carries project, BOQ/work package, cost code, date | partial | project/BOQ/date yes; no cost code |
+| X-01 | Every posting carries project, BOQ/work package, cost code, date | complete | the cost ledger refuses a posting without project, work item, cost code or date (overhead codes may skip the work item); `addons/cm_ledger/models/cost_line.py` |
 | X-02 | Role-based access | complete | `cm_security.xml`, record rules, tests in `test_cm_base.py` |
 | X-03 | Approvals; approved records locked, revision history | complete | DPR `cm_site_log.py:70-80`, MB/RA states, `mail.thread` tracking |
 | X-04 | Audit trail | complete | hash chain `cm_audit/models/cm_audit_log.py:11`, `test_audit.py` |
-| X-05 | Closed-period protection | missing | (= M10-08) |
+| X-05 | Closed-period protection | complete | same as M10-08; phone receives error code `closed_period`; `addons/cm_ledger/models/closed_period.py` |
 | X-06 | Backup and export | partial | Odoo DB manager + list export; no runbook (final deliverable) |
 | X-07 | Nepali/English field labels | partial | Nepali on mockup tiles not yet built; A3 Nepali language pending |
 | X-08 | BS/AD dates, verified conversion | complete | `cm_base/bikram_sambat.py:31-70`, `test_bikram_sambat.py`, `site-app/src/bs.test.ts` |
-| X-09 | Shrawan–Ashadh fiscal year | missing | — |
+| X-09 | Shrawan–Ashadh fiscal year | complete | derived from the verified BS calendar, not a fixed AD date; `addons/cm_base/bikram_sambat.py (fiscal_year)` |
 | X-10 | Managers approve POs and payments on phone | missing | B (M04/M10) |
 | X-11 | Role-specific homes with 5–6 actions | missing | PWA is one DPR screen |
 | X-12 | ≤ 3 taps, dropdowns, favourites, last-used defaults, minimal mandatory fields | partial | dropdowns/pref store `store.ts:108`; no favourites |
