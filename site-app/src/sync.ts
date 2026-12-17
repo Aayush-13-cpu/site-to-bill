@@ -19,9 +19,12 @@ export async function syncDraft(key: string, call: Rpc = rpc): Promise<Draft | u
   const uploaded: string[] = []
   const missing: string[] = [] // photo file gone from phone storage: nothing left to send
   try {
+    // Submitting locks the log, so photos still on the phone go first and the submit follows them.
+    const submitLast = start.submit && start.photos.some((p) => !p.uploaded)
     const payload = {
       uuid: start.uuid, project_id: start.project_id, date: start.date, remarks: start.remarks,
-      submit: start.submit, deleted: start.deleted,
+      ...(start.weather ? { weather: start.weather } : {}),
+      submit: start.submit && !submitLast, deleted: start.deleted,
       ...Object.fromEntries(SECTIONS.map((s) => [s, start[s].filter((line) => isComplete(s, line))])),
     }
     const res = await call('/cm/api/v1/logs/push', { log: payload })
@@ -41,6 +44,10 @@ export async function syncDraft(key: string, call: Rpc = rpc): Promise<Draft | u
           mimetype: blob.type || 'image/jpeg', data: await toBase64(blob),
         })
         if (sent?.id) uploaded.push(photo.uuid) // only a confirmed upload counts as sent
+      }
+      if (submitLast) {
+        const sent = await call('/cm/api/v1/logs/push', { log: { ...payload, submit: true } })
+        patch = { ...patch, server_state: sent.state, message: sent.error || sent.warning }
       }
       patch.status = 'idle'
     }

@@ -1,28 +1,50 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  Camera, Check, CloudOff, HardHat, LogIn, LogOut, Minus, Package, Plus, RefreshCw, Ruler, Send, Trash2,
-  TriangleAlert, Truck, Users,
-} from 'lucide-react'
+import { ClipboardCheck, FileText, HardHat, House, List, LogIn, Menu } from 'lucide-react'
 import { RpcError, rpc } from './api'
+import { getLang, setLang, t } from './i18n'
+import { Op, flushOutbox, opsFor } from './outbox'
 import { compressPhoto } from './photo'
+import { openApprovals } from './requests'
 import {
-  Draft, Line, Masters, Section, draftKey, editDraft, getDraft, getMasters, getPhoto, getPref, incompleteCount,
-  isComplete, isDirty, newDraft, putMasters, putPhoto, putPref, uuid,
+  Draft, Line, Masters, RequestDraft, Section, draftKey, draftKeys, editDraft, getDraft, getMasters, getPref, isDirty, newDraft,
+  putMasters, putPhoto, putPref, requestDrafts, uuid,
 } from './store'
 import { syncAll } from './sync'
-import { MONTHS, monthLength, toAd, toBs } from './bs'
+import { SyncState } from './ui'
+import { Home } from './engineer/Home'
+import { Report } from './engineer/Report'
+import { Request } from './engineer/Request'
+import { Requests } from './engineer/Requests'
+import { More } from './engineer/More'
+import { Approvals } from './manager/Approvals'
 
-const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
+export const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
 const LOGIN_URL = '/web/login?redirect=/site'
-const LOGOUT_URL = '/web/session/logout?redirect=/site'
 
 const NEW_LINE: Record<Section, () => Line> = {
   work: () => ({ uuid: uuid(), boq_item_id: null, location_id: null, quantity: null, note: '' }),
-  labour: () => ({ uuid: uuid(), trade: 'helper', headcount: 1, ot_hours: null, gang: '', note: '' }),
+  labour: () => ({ uuid: uuid(), trade: 'helper', headcount: 1, hours: null, ot_hours: null, gang: '', employee_id: null, boq_item_id: null, note: '' }),
   material: () => ({ uuid: uuid(), product_id: null, quantity: null, note: '' }),
   equipment: () => ({ uuid: uuid(), equipment_id: null, hours_worked: null, idle_hours: null, fuel_litres: null, note: '' }),
   delay: () => ({ uuid: uuid(), cause: null, hours: null, note: '' }),
 }
+
+export type Screen = 'home' | 'report' | 'request' | 'requests' | 'approvals' | 'more'
+export type Form = {
+  change: (fn: (d: Draft) => void) => void
+  addLine: (s: Section, values?: Partial<Line>) => void
+  setField: (s: Section, lineId: string, field: string, value: string | number | null) => void
+  removeLine: (s: Section, lineId: string) => void
+  addPhotos: (files: FileList | null) => void
+}
+export type Ctx = {
+  masters: Masters; projectId: number; date: string; draft?: Draft; form: Form; ops: Op[]; drafts: RequestDraft[]; sync: SyncState
+  online: boolean; lastSync?: string; locked: boolean; officeState?: string
+  go: (s: Screen, request?: RequestDraft) => void; request?: RequestDraft
+  setProject: (id: number) => void; setDate: (iso: string) => void; syncNow: () => Promise<void>; reload: () => Promise<void>
+}
+
+const screenFromHash = () => (window.location.hash.slice(1) || 'home') as Screen
 
 export function App() {
   const [masters, setMasters] = useState<Masters>()
@@ -32,6 +54,14 @@ export function App() {
   const [projectId, setProjectId] = useState<number>()
   const [date, setDate] = useState(today())
   const [draft, setDraft] = useState<Draft>()
+  const [ops, setOps] = useState<Op[]>([])
+  const [drafts, setDrafts] = useState<RequestDraft[]>([])
+  const [unsent, setUnsent] = useState({ dirty: 0, failed: 0 })
+  const [busy, setBusy] = useState(false)
+  const [lastSync, setLastSync] = useState<string>()
+  const [screen, setScreen] = useState<Screen>(screenFromHash())
+  const [request, setRequest] = useState<RequestDraft>()
+  const [, redraw] = useState(0)
 
   const userId = masters?.user.id
   const currentKey = userId !== undefined && projectId !== undefined ? draftKey(userId, projectId, date) : undefined
@@ -52,67 +82,89 @@ export function App() {
       await putMasters(m)
       setMasters(m)
       setNeedLogin(false)
+      return true
     } catch (e) {
       if (e instanceof RpcError && e.sessionExpired) setNeedLogin(true)
+      return false
     }
   }, [])
 
-  /** Load the day on screen from the phone; ignore the result if the user moved on or is still typing. */
-  const reloadDraft = useCallback(async () => {
+  /** Load the day on screen and the send queue from the phone; never replace what the user is typing. */
+  const reload = useCallback(async () => {
     const key = keyRef.current
     if (!key || userId === undefined || projectId === undefined) return
-    const stored = await getDraft(key)
+    const [stored, queue, requests, keys] = await Promise.all([getDraft(key), opsFor(userId), requestDrafts(userId), draftKeys(userId)])
+    const all = (await Promise.all(keys.map(getDraft))).filter((d): d is Draft => !!d)
+    setOps(queue)
+    setDrafts(requests)
+    setUnsent({ dirty: all.filter(isDirty).length, failed: all.filter((d) => d.status === 'failed').length })
     if (key !== keyRef.current || pendingEdits.current > 0) return
     showDraft(stored ?? newDraft(userId, projectId, date)) // a new day is saved on its first edit
   }, [userId, projectId, date])
-  const reloadRef = useRef(reloadDraft)
-  reloadRef.current = reloadDraft
+  const reloadRef = useRef(reload)
+  reloadRef.current = reload
 
+  /** Send everything, then read the server's answer. Runs on start, reconnect, return to the app, and a timer. */
   const syncNow = useCallback(async () => {
     if (!navigator.onLine || keyRef.current === undefined) return
     const user = Number(keyRef.current.split(':')[1])
-    await syncAll(user)
-    await reloadRef.current()
-  }, [])
+    setBusy(true)
+    try {
+      await syncAll(user)
+      await flushOutbox(user)
+      if (await refreshMasters()) {
+        const at = new Date().toISOString()
+        setLastSync(at)
+        putPref('last_sync', at)
+      }
+    } catch (e) {
+      if (e instanceof RpcError && e.sessionExpired) setNeedLogin(true)
+    } finally {
+      setBusy(false)
+      await reloadRef.current()
+    }
+  }, [refreshMasters])
 
   // Start-up: cached data first (works offline), then refresh from the server.
   useEffect(() => {
     ;(async () => {
-      const cached = await getMasters()
+      const [cached, project, lang, at] = await Promise.all([getMasters(), getPref<number>('project'), getPref<'en' | 'ne'>('lang'), getPref<string>('last_sync')])
+      if (lang) setLang(lang)
+      if (at) setLastSync(at)
+      if (project) setProjectId(project)
       if (cached) setMasters(cached)
-      const saved = await getPref<number>('project')
-      if (saved) setProjectId(saved)
       if (navigator.onLine) await refreshMasters()
     })()
   }, [refreshMasters])
 
   useEffect(() => {
-    if (masters && (projectId === undefined || !masters.projects.some((p) => p.id === projectId))) {
-      setProjectId(masters.projects[0]?.id)
-    }
+    if (masters && (projectId === undefined || !masters.projects.some((p) => p.id === projectId))) setProjectId(masters.projects[0]?.id)
   }, [masters, projectId])
 
   useEffect(() => {
     if (draftRef.current?.key !== currentKey) setDraft(undefined) // never show one day's form under another's header
-    reloadDraft()
-  }, [reloadDraft, currentKey])
+    reload()
+  }, [reload, currentKey])
 
   useEffect(() => {
-    const goOnline = () => {
-      setOnline(true)
-      refreshMasters().then(syncNow)
-    }
+    const goOnline = () => { setOnline(true); syncNow() }
     const goOffline = () => setOnline(false)
+    const visible = () => { if (document.visibilityState === 'visible') syncNow() }
+    const hash = () => setScreen(screenFromHash())
     window.addEventListener('online', goOnline)
     window.addEventListener('offline', goOffline)
+    document.addEventListener('visibilitychange', visible)
+    window.addEventListener('hashchange', hash)
     const timer = setInterval(syncNow, 30_000)
     syncNow()
     return () => {
       window.removeEventListener('online', goOnline)
       window.removeEventListener('offline', goOffline)
+      document.removeEventListener('visibilitychange', visible)
+      window.removeEventListener('hashchange', hash)
       clearInterval(timer)
     }
-  }, [refreshMasters, syncNow])
+  }, [syncNow, currentKey === undefined])
 
   /** Store an edit on the phone for `target`'s day; failures are shown, never swallowed. */
   const persist = (target: Draft, fn: (d: Draft) => void) => {
@@ -136,375 +188,93 @@ export function App() {
 
   // Lines are addressed by uuid, never by position, so a stale screen cannot hit the wrong line.
   // Edit functions run twice (screen copy + stored copy), so they must be deterministic: make the line once.
-  const addLine = (s: Section) => {
-    const line = NEW_LINE[s]()
-    change((d) => void d[s].push({ ...line }))
-  }
-  const setField = (s: Section, lineId: string, field: string, value: string | number | null) =>
-    change((d) => {
+  const form: Form = {
+    change,
+    addLine: (s, values = {}) => {
+      const line = { ...NEW_LINE[s](), ...values } as Line
+      change((d) => void d[s].push({ ...line }))
+    },
+    setField: (s, lineId, field, value) => change((d) => {
       const line = d[s].find((l) => l.uuid === lineId)
       if (line) line[field] = value
-    })
-  const removeLine = (s: Section, lineId: string) =>
-    change((d) => {
+    }),
+    removeLine: (s, lineId) => change((d) => {
       const i = d[s].findIndex((l) => l.uuid === lineId)
       if (i < 0) return
       d.deleted.push(lineId)
       d[s].splice(i, 1)
-    })
-
-  const addPhotos = async (files: FileList | null) => {
-    const target = draftRef.current // the day the photos were taken for, even if the user switches meanwhile
-    if (!target) return
-    for (const file of Array.from(files ?? [])) {
-      const id = uuid()
-      try {
-        await putPhoto(id, await compressPhoto(file))
-      } catch {
-        setSaveError(true)
-        continue
+    }),
+    addPhotos: async (files) => {
+      const target = draftRef.current // the day the photos were taken for, even if the user switches meanwhile
+      if (!target) return
+      for (const file of Array.from(files ?? [])) {
+        const id = uuid()
+        try {
+          await putPhoto(id, await compressPhoto(file))
+        } catch {
+          setSaveError(true)
+          continue
+        }
+        const add = (d: Draft) => void d.photos.push({ uuid: id, name: `photo-${d.date}-${d.photos.length + 1}.jpg`, uploaded: false })
+        if (draftRef.current?.key === target.key) change(add)
+        else persist(target, add)
       }
-      const add = (d: Draft) => void d.photos.push({ uuid: id, name: `photo-${d.date}-${d.photos.length + 1}.jpg`, uploaded: false })
-      if (draftRef.current?.key === target.key) change(add)
-      else persist(target, add)
-    }
+    },
   }
 
-  if (!masters) {
+  const go = (next: Screen, req?: RequestDraft) => {
+    setRequest(req)
+    if (next === screen) setScreen(next)
+    window.location.hash = next === 'home' ? '' : next // so the phone's Back button works
+    window.scrollTo(0, 0)
+  }
+
+  if (!masters || projectId === undefined) {
     return (
-      <Shell>
-        <div className="card empty">
-          <HardHat size={40} aria-hidden />
-          {needLogin ? (
-            <>
-              <p>Log in once to download your projects.</p>
-              <a className="btn primary" href={LOGIN_URL}><LogIn size={20} aria-hidden /> Log in</a>
-            </>
-          ) : online ? <p>Loading your projects…</p> : <p>Connect to the internet once to download your projects. After that the app works offline.</p>}
-        </div>
-      </Shell>
+      <div className="app"><main><div className="card empty">
+        <HardHat size={40} aria-hidden />
+        {needLogin ? (
+          <><p>Log in once to download your projects.</p><a className="btn primary" href={LOGIN_URL}><LogIn size={20} aria-hidden /> Log in</a></>
+        ) : masters ? <p>No projects are shared with you yet. Ask the office to add you.</p>
+          : online ? <p>Loading your projects…</p> : <p>Connect to the internet once to download your projects. After that the app works offline.</p>}
+      </div></main></div>
     )
   }
 
-  const project = masters.projects.find((p) => p.id === projectId)
-  const officeLog = masters.logs.find((l) => l.project_id === projectId && l.date === date)
-  const serverState = draft?.server_state ?? officeLog?.state
-  const locked = !!draft && !isDirty(draft) && (serverState === 'submitted' || serverState === 'approved')
-  const incomplete = draft ? incompleteCount(draft) : 0
-  const pick = <T extends { project_id: number }>(rows: T[]) => rows.filter((r) => r.project_id === projectId)
-  const boq = pick(masters.boq_items)
-  const locations = pick(masters.locations)
-
-  const submit = () => {
-    if (incomplete) return
-    change((d) => void (d.submit = true))
-    setTimeout(syncNow, 0)
+  const queued = ops.filter((o) => o.status === 'pending').length
+  const sync: SyncState = !online ? 'offline' : busy && (unsent.dirty || queued) ? 'syncing'
+    : unsent.failed || ops.some((o) => o.status === 'needs_attention') ? 'attention' : unsent.dirty || queued ? 'waiting' : 'synced'
+  const officeState = draft?.server_state ?? masters.logs.find((l) => l.project_id === projectId && l.date === date)?.state
+  const ctx: Ctx = {
+    masters, projectId, date, draft, form, ops, drafts, sync, online, lastSync, request, go, syncNow, reload, officeState,
+    locked: !!draft && !isDirty(draft) && (officeState === 'submitted' || officeState === 'approved'),
+    setProject: (id) => { setProjectId(id); putPref('project', id) }, setDate,
   }
+  const manager = !!masters.user.roles?.includes('manager')
+  const waiting = openApprovals(masters.approvals, ops).length
+  const tabs: [Screen, string, typeof House][] = [['home', 'Home', House],
+    manager ? ['approvals', 'Approvals', ClipboardCheck] : ['report', 'Report', FileText], ['requests', 'Requests', List], ['more', 'More', Menu]]
+  const tabbed = tabs.some(([s]) => s === screen) && screen !== 'report'
 
   return (
-    <Shell
-      user={masters.user.name}
-      header={
-        <>
-          <div className="row">
-            <select aria-label="Project" value={projectId ?? ''} onChange={(e) => {
-              setProjectId(Number(e.target.value))
-              putPref('project', Number(e.target.value))
-            }}>
-              {masters.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </select>
-            <input type="date" aria-label="Date" value={date} max={today()} onChange={(e) => setDate(e.target.value || today())} />
-          </div>
-          <BsPicker value={date} max={today()} onChange={setDate} />
-          {draft && <SyncBadge draft={draft} online={online} incomplete={incomplete} onRetry={syncNow} />}
-        </>
-      }
-    >
-      {(needLogin || draft?.need_login) && (
-        <div className="banner danger" role="alert">
-          <span>Your login expired. Entries are safe on this phone.</span>
-          <a className="btn small" href={LOGIN_URL}><LogIn size={18} aria-hidden /> Log in</a>
-        </div>
+    <div className={`app ${tabbed ? 'tabbed' : ''}`} lang={getLang()}>
+      {needLogin && (
+        <div className="banner danger" role="alert"><span>Your login expired. Entries are safe on this phone.</span>
+          <a className="btn small" href={LOGIN_URL}><LogIn size={18} aria-hidden /> Log in</a></div>
       )}
       {saveError && <div className="banner danger" role="alert">Could not save on this phone (storage full?). Free some space and try again.</div>}
-      {draft?.message && (
-        <div className={`banner ${draft.status === 'failed' ? 'danger' : 'warn'}`} role={draft.status === 'failed' ? 'alert' : 'status'}>
-          {draft.message}
-        </div>
-      )}
-      {locked && <div className="banner ok" role="status"><Check size={18} aria-hidden /> This log is {serverState}. Changes are made in the office.</div>}
-      {!project && <div className="card empty"><p>No projects are shared with you yet.</p></div>}
-
-      {draft && project && (
-        <fieldset disabled={locked}>
-          <Card icon={<Ruler />} title="Work done" count={draft.work.length} onAdd={() => addLine('work')} addLabel="Add work">
-            {draft.work.map((l, i) => {
-              const item = boq.find((b) => b.id === l.boq_item_id)
-              return (
-                <LineBox key={l.uuid} label={`work line ${i + 1}`} incomplete={!isComplete('work', l)} onRemove={() => removeLine('work', l.uuid)}>
-                  <Select label="BOQ item" value={l.boq_item_id} onChange={(v) => setField('work', l.uuid, 'boq_item_id', v)}
-                    options={boq.map((b) => [b.id, `${b.code} · ${b.name}`])} />
-                  <Select label="Location" value={l.location_id} onChange={(v) => setField('work', l.uuid, 'location_id', v)}
-                    options={locations.map((x) => [x.id, x.name])} />
-                  <Num label="Quantity" unit={item?.unit} value={l.quantity} onChange={(v) => setField('work', l.uuid, 'quantity', v)} />
-                  {item?.photo_required && !draft.photos.length && (
-                    <p className="hint warn"><Camera size={16} aria-hidden /> This item needs photos before submitting.</p>
-                  )}
-                </LineBox>
-              )
-            })}
-          </Card>
-
-          <Card icon={<Users />} title="Labour" count={draft.labour.reduce((n, l) => n + (Number(l.headcount) || 0), 0)}
-            countLabel="workers" onAdd={() => addLine('labour')} addLabel="Add trade">
-            {draft.labour.map((l, i) => (
-              <LineBox key={l.uuid} label={`labour line ${i + 1}`} incomplete={!isComplete('labour', l)} onRemove={() => removeLine('labour', l.uuid)}>
-                <Select label="Trade" value={l.trade} onChange={(v) => setField('labour', l.uuid, 'trade', v)} options={masters.trades} />
-                <Stepper label="Workers" value={Number(l.headcount) || 0} onChange={(v) => setField('labour', l.uuid, 'headcount', v)} />
-                <div className="row">
-                  <Text label="Gang / Mistri" value={l.gang} onChange={(v) => setField('labour', l.uuid, 'gang', v)} />
-                  <Num label="Overtime" unit="h" value={l.ot_hours} onChange={(v) => setField('labour', l.uuid, 'ot_hours', v)} />
-                </div>
-              </LineBox>
-            ))}
-          </Card>
-
-          <Card icon={<Package />} title="Materials used" count={draft.material.length} onAdd={() => addLine('material')} addLabel="Add material">
-            {draft.material.map((l, i) => (
-              <LineBox key={l.uuid} label={`material line ${i + 1}`} incomplete={!isComplete('material', l)} onRemove={() => removeLine('material', l.uuid)}>
-                <Select label="Material" value={l.product_id} onChange={(v) => setField('material', l.uuid, 'product_id', v)}
-                  options={masters.products.map((p) => [p.id, p.name])} />
-                <Num label="Quantity" unit={masters.products.find((p) => p.id === l.product_id)?.uom} value={l.quantity}
-                  onChange={(v) => setField('material', l.uuid, 'quantity', v)} />
-              </LineBox>
-            ))}
-          </Card>
-
-          <Card icon={<Truck />} title="Equipment" count={draft.equipment.length} onAdd={() => addLine('equipment')} addLabel="Add equipment">
-            {draft.equipment.map((l, i) => (
-              <LineBox key={l.uuid} label={`equipment line ${i + 1}`} incomplete={!isComplete('equipment', l)} onRemove={() => removeLine('equipment', l.uuid)}>
-                <Select label="Equipment" value={l.equipment_id} onChange={(v) => setField('equipment', l.uuid, 'equipment_id', v)}
-                  options={masters.equipment.map((x) => [x.id, x.name])} />
-                <div className="row three">
-                  <Num label="Worked" unit="h" value={l.hours_worked} onChange={(v) => setField('equipment', l.uuid, 'hours_worked', v)} />
-                  <Num label="Idle" unit="h" value={l.idle_hours} onChange={(v) => setField('equipment', l.uuid, 'idle_hours', v)} />
-                  <Num label="Fuel" unit="L" value={l.fuel_litres} onChange={(v) => setField('equipment', l.uuid, 'fuel_litres', v)} />
-                </div>
-              </LineBox>
-            ))}
-          </Card>
-
-          <Card icon={<TriangleAlert />} title="Delays" count={draft.delay.length} onAdd={() => addLine('delay')} addLabel="Add delay">
-            {draft.delay.map((l, i) => (
-              <LineBox key={l.uuid} label={`delay line ${i + 1}`} incomplete={!isComplete('delay', l)} onRemove={() => removeLine('delay', l.uuid)}>
-                <Select label="Cause" value={l.cause} onChange={(v) => setField('delay', l.uuid, 'cause', v)} options={masters.delay_causes} />
-                <Num label="Hours lost" unit="h" value={l.hours} onChange={(v) => setField('delay', l.uuid, 'hours', v)} />
-                <Text label="What happened" value={l.note} onChange={(v) => setField('delay', l.uuid, 'note', v)} />
-              </LineBox>
-            ))}
-          </Card>
-
-          <Card icon={<Camera />} title="Photos" count={draft.photos.length}>
-            <div className="photos">
-              {draft.photos.map((p) => <Thumb key={p.uuid} id={p.uuid} uploaded={p.uploaded} />)}
-            </div>
-            <label className="btn secondary wide file-btn">
-              <Camera size={20} aria-hidden /> Take or add photos
-              <input className="visually-hidden" type="file" accept="image/*" capture="environment" multiple onChange={(e) => {
-                addPhotos(e.target.files)
-                e.target.value = ''
-              }} />
-            </label>
-          </Card>
-
-          <section className="card">
-            <Text label="Remarks" multiline value={draft.remarks} onChange={(v) => change((d) => void (d.remarks = v))} />
-          </section>
-        </fieldset>
-      )}
-
-      {draft && project && !locked && (
-        <footer className="actions">
-          <button className="btn secondary" onClick={syncNow} disabled={!online}>
-            <Send size={20} aria-hidden /> Send to office
-          </button>
-          {masters.user.can_submit && (
-            <button className="btn primary" onClick={submit} disabled={incomplete > 0}
-              title={incomplete ? 'Finish or remove the incomplete lines first' : undefined}>
-              <Check size={20} aria-hidden /> Submit DPR
+      {screen === 'report' ? <Report {...ctx} /> : screen === 'request' ? <Request {...ctx} key={request?.uuid ?? 'new'} />
+        : screen === 'requests' ? <Requests {...ctx} /> : screen === 'approvals' ? <Approvals {...ctx} />
+          : screen === 'more' ? <More {...ctx} onLanguage={(l) => { setLang(l); putPref('lang', l); redraw((n) => n + 1) }} /> : <Home {...ctx} />}
+      {tabbed && (
+        <nav className="tabs" aria-label="Main">
+          {tabs.map(([s, text, Icon]) => (
+            <button key={s} className={s === screen ? 'on' : ''} aria-current={s === screen ? 'page' : undefined} onClick={() => go(s)}>
+              <Icon size={22} aria-hidden /><span>{t(text)}</span>{s === 'approvals' && waiting > 0 && <b className="dot" aria-label={`${waiting} waiting`}>{waiting}</b>}
             </button>
-          )}
-        </footer>
+          ))}
+        </nav>
       )}
-    </Shell>
-  )
-}
-
-function Shell({ header, user, children }: { header?: React.ReactNode; user?: string; children: React.ReactNode }) {
-  return (
-    <div className="app">
-      <header className="top">
-        <div className="brand-row">
-          <h1 className="brand"><HardHat size={22} aria-hidden /> Site Log</h1>
-          {user && (
-            <a className="logout" href={LOGOUT_URL} aria-label={`Log out ${user}`}>
-              <span>{user}</span> <LogOut size={18} aria-hidden />
-            </a>
-          )}
-        </div>
-        {header}
-      </header>
-      <main>{children}</main>
-    </div>
-  )
-}
-
-function SyncBadge({ draft, online, incomplete, onRetry }: {
-  draft: Draft; online: boolean; incomplete: number; onRetry: () => void
-}) {
-  const dirty = isDirty(draft)
-  const [cls, text] =
-    draft.status === 'syncing' ? ['info', 'Syncing…']
-      : draft.status === 'failed' ? ['danger', 'Not sent – tap to retry']
-        : dirty ? ['warn', online ? 'Waiting to send' : 'Offline · will sync']
-          : incomplete ? ['warn', `${incomplete} incomplete line${incomplete > 1 ? 's' : ''} – not sent`]
-            : draft.server_id ? ['ok', `Synced · ${draft.server_state}`]
-              : ['muted', 'Nothing entered yet']
-  return (
-    <button className={`badge ${cls}`} onClick={onRetry} aria-live="polite">
-      {cls === 'ok' ? <Check size={16} aria-hidden /> : !online ? <CloudOff size={16} aria-hidden /> : <RefreshCw size={16} aria-hidden />}
-      {text}
-    </button>
-  )
-}
-
-function Card(props: {
-  icon: React.ReactNode; title: string; count: number; countLabel?: string; onAdd?: () => void; addLabel?: string
-  children: React.ReactNode
-}) {
-  return (
-    <section className="card">
-      <h2>{props.icon}{props.title}{props.count > 0 && <span className="count">{props.count} {props.countLabel ?? ''}</span>}</h2>
-      {props.children}
-      {props.onAdd && (
-        <button className="btn secondary wide" onClick={props.onAdd}><Plus size={20} aria-hidden /> {props.addLabel}</button>
-      )}
-    </section>
-  )
-}
-
-function LineBox({ label, incomplete, onRemove, children }: {
-  label: string; incomplete: boolean; onRemove: () => void; children: React.ReactNode
-}) {
-  return (
-    <div className="line" role="group" aria-label={label}>
-      {children}
-      <div className="line-foot">
-        {incomplete ? <span className="hint warn">Incomplete – not sent yet</span> : <span />}
-        <button className="icon-btn" aria-label={`Remove ${label}`} onClick={onRemove}><Trash2 size={20} aria-hidden /></button>
-      </div>
-    </div>
-  )
-}
-
-type Value = string | number | null | undefined
-
-function Select({ label, value, options, onChange }: {
-  label: string; value: Value; options: [string | number, string][]; onChange: (v: string | number | null) => void
-}) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      <select value={value ?? ''} onChange={(e) => {
-        const raw = e.target.value
-        onChange(raw === '' ? null : typeof options[0]?.[0] === 'number' ? Number(raw) : raw)
-      }}>
-        <option value="">Choose…</option>
-        {options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
-      </select>
-    </label>
-  )
-}
-
-function Num({ label, unit, value, onChange }: { label: string; unit?: string; value: Value; onChange: (v: number | null) => void }) {
-  return (
-    <label className="field">
-      <span>{label}{unit ? ` (${unit})` : ''}</span>
-      <input type="number" inputMode="decimal" min="0" step="any" value={value ?? ''}
-        onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />
-    </label>
-  )
-}
-
-function Text({ label, value, multiline, onChange }: { label: string; value: Value; multiline?: boolean; onChange: (v: string) => void }) {
-  return (
-    <label className="field">
-      <span>{label}</span>
-      {multiline
-        ? <textarea rows={3} value={value ?? ''} onChange={(e) => onChange(e.target.value)} />
-        : <input value={value ?? ''} onChange={(e) => onChange(e.target.value)} />}
-    </label>
-  )
-}
-
-function Stepper({ label, value, onChange }: { label: string; value: number; onChange: (v: number) => void }) {
-  return (
-    <div className="field" role="group" aria-label={label}>
-      <span aria-hidden>{label}</span>
-      <div className="stepper">
-        <button type="button" aria-label={`Fewer ${label.toLowerCase()}`} onClick={() => onChange(Math.max(1, value - 1))}><Minus size={22} /></button>
-        <output aria-live="polite">{value}</output>
-        <button type="button" aria-label={`More ${label.toLowerCase()}`} onClick={() => onChange(value + 1)}><Plus size={22} /></button>
-      </div>
-    </div>
-  )
-}
-
-function Thumb({ id, uploaded }: { id: string; uploaded: boolean }) {
-  const [url, setUrl] = useState<string>()
-  useEffect(() => {
-    let cancelled = false
-    let objectUrl: string | undefined
-    getPhoto(id).then((blob) => {
-      if (!blob || cancelled) return
-      objectUrl = URL.createObjectURL(blob)
-      setUrl(objectUrl)
-    })
-    return () => {
-      cancelled = true
-      if (objectUrl) URL.revokeObjectURL(objectUrl)
-    }
-  }, [id])
-  return (
-    <figure className="thumb">
-      {url && <img src={url} alt="Site photo" />}
-      <figcaption className={uploaded ? 'ok' : 'warn'}>{uploaded ? 'Sent' : 'On phone'}</figcaption>
-    </figure>
-  )
-}
-
-/** Pick the date the way site teams think: Bikram Sambat year / month / day. Kept in sync with the AD date. */
-function BsPicker({ value, max, onChange }: { value: string; max: string; onChange: (iso: string) => void }) {
-  const bs = toBs(value)
-  const latest = toBs(max)
-  if (!bs || !latest) return <p className="bs-na">BS date not available for this day</p>
-  const pick = (year: number, month: number, day: number) => {
-    const iso = toAd(year, month, Math.min(day, monthLength(year, month)))
-    if (iso) onChange(iso > max ? max : iso) // no future site logs
-  }
-  const years = [latest.year - 1, latest.year]
-  return (
-    <div className="bs-row" role="group" aria-label="Date in Bikram Sambat (BS)">
-      <span className="bs-tag" aria-hidden>BS</span>
-      <select aria-label="BS day" value={bs.day} onChange={(e) => pick(bs.year, bs.month, Number(e.target.value))}>
-        {Array.from({ length: monthLength(bs.year, bs.month) }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}
-      </select>
-      <select aria-label="BS month" value={bs.month} onChange={(e) => pick(bs.year, Number(e.target.value), bs.day)}>
-        {MONTHS.map((name, i) => <option key={name} value={i + 1}>{name}</option>)}
-      </select>
-      <select aria-label="BS year" value={bs.year} onChange={(e) => pick(Number(e.target.value), bs.month, bs.day)}>
-        {(years.includes(bs.year) ? years : [bs.year, ...years]).map((y) => <option key={y} value={y}>{y}</option>)}
-      </select>
     </div>
   )
 }

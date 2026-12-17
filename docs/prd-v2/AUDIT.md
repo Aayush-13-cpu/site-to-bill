@@ -7,9 +7,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 50 |
-| partial | 37 |
-| missing | 63 |
+| complete | 62 |
+| partial | 33 |
+| missing | 55 |
 | incompatible | 0 |
 | **total** | **150** |
 
@@ -48,16 +48,16 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M03 Planning and progress — B / P2 [C2,4–7,12,22; M4–5]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M03-01 | Schedule / Gantt / critical path | missing | Community has no Gantt |
-| M03-02 | Planned vs actual per BOQ item, bars | partial | cumulative progress `cm_dpr/models/cm_boq_item.py:9-18`; no daily plan |
+| M03-01 | Schedule / Gantt / critical path | complete | finish-to-start links, Saturdays off, spare days, chart with planned and done bars; `addons/cm_planning/models/activity.py, addons/cm_planning/static/src/gantt.js` |
+| M03-02 | Planned vs actual per BOQ item, bars | complete | bars on the phone and in the office chart; `addons/cm_planning/models/activity.py (_cm_planned), site-app/src/engineer/Home.tsx` |
 | M03-03 | DPR by BOQ item with delays | complete | `cm_dpr/models/cm_site_log.py:15`, delays `cm_site_log_lines.py:121`, tests `test_site_log.py` |
-| M03-04 | Weather on DPR (Clear/Cloudy/Rain) | missing | only delay cause "rain" |
+| M03-04 | Weather on DPR (Clear/Cloudy/Rain) | complete | ; `addons/cm_planning/models/site_log.py, addons/cm_planning/models/sync.py` |
 | M03-05 | Measurements feed RA without re-entry | complete | `cm_billing/models/cm_measurement.py:37`, `project_project.py:29`, `test_billing.py` |
-| M03-06 | Report steps Work/Labour/Machines/Photos | partial | single-page form `site-app/src/App.tsx`; no stepper |
-| M03-07 | Material suggestions from configured recipes, one-tap issue request, no auto-issue | missing | needs M01-14 |
-| M03-08 | Report due time | missing | — |
+| M03-06 | Report steps Work/Labour/Machines/Photos | complete | four steps; screenshots docs/prd-v2/screens/b-m5-daily-report.png, b-report-*.png; `site-app/src/engineer/Report.tsx` |
+| M03-07 | Material suggestions from configured recipes, one-tap issue request, no auto-issue | complete | configured recipes only; issues nothing by itself; `site-app/src/engineer/logic.ts, addons/cm_planning/models/site_log.py` |
+| M03-08 | Report due time | complete | ; `addons/cm_planning/models/activity.py (cm_report_due), addons/cm_planning/models/site_log.py` |
 | M03-09 | DPR draft survives restart | complete | IndexedDB drafts `site-app/src/store.ts:95`, `sync.test.ts` |
-| M03-10 | Photos on DPR | complete | `cm_site_app/models/cm_site_log.py:_cm_sync_photo`, tests |
+| M03-10 | Photos on DPR | complete | fixed: photos taken offline were refused when the report was submitted at the same time; `site-app/src/sync.ts, addons/cm_site_app/models/cm_site_log.py` |
 
 ## M04 Procurement — B / P1 [C2,12,16–20; M6]
 | ID | Requirement | Status | Evidence / gap |
@@ -179,14 +179,14 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | X-04 | Audit trail | complete | hash chain `cm_audit/models/cm_audit_log.py:11`, `test_audit.py` |
 | X-05 | Closed-period protection | complete | same as M10-08; phone receives error code `closed_period`; `addons/cm_ledger/models/closed_period.py` |
 | X-06 | Backup and export | partial | Odoo DB manager + list export; no runbook (final deliverable) |
-| X-07 | Nepali/English field labels | partial | Nepali on mockup tiles not yet built; A3 Nepali language pending |
+| X-07 | Nepali/English field labels | partial | Nepali switch for B's screens; wording needs a native speaker; office screens still English; `site-app/src/i18n.ts` |
 | X-08 | BS/AD dates, verified conversion | complete | `cm_base/bikram_sambat.py:31-70`, `test_bikram_sambat.py`, `site-app/src/bs.test.ts` |
 | X-09 | Shrawan–Ashadh fiscal year | complete | derived from the verified BS calendar, not a fixed AD date; `addons/cm_base/bikram_sambat.py (fiscal_year)` |
-| X-10 | Managers approve POs and payments on phone | partial | server side done; phone screen in P2; `addons/cm_procurement/models/approval.py` |
-| X-11 | Role-specific homes with 5–6 actions | missing | PWA is one DPR screen |
-| X-12 | ≤ 3 taps, dropdowns, favourites, last-used defaults, minimal mandatory fields | partial | dropdowns/pref store `store.ts:108`; no favourites |
+| X-10 | Managers approve POs and payments on phone | complete | requests, orders and vendor bill payments; `site-app/src/manager/Approvals.tsx, addons/cm_procurement/models/approval.py` |
+| X-11 | Role-specific homes with 5–6 actions | partial | engineer, supervisor and manager homes done; store, operator and crusher homes are A's; `site-app/src/App.tsx, site-app/src/engineer/Home.tsx` |
+| X-12 | ≤ 3 taps, dropdowns, favourites, last-used defaults, minimal mandatory fields | complete | last-used work item and location, frequent materials, few required fields (A's screens to follow); `site-app/src/engineer/Request.tsx, site-app/src/engineer/Report.tsx` |
 | X-13 | Barcode/QR where possible | missing | — |
-| X-14 | Short in-app tips | missing | — |
+| X-14 | Short in-app tips | complete | one-time tips and short how-to guides; `site-app/src/ui.tsx (Tip), site-app/src/engineer/More.tsx` |
 | X-15 | Decimal quantities and money (no float) | complete | P1: hour/fuel/OT/delay floats get `digits=(16, 2)` → numeric (`cm_site_log_lines.py` `HOURS`); `test_hours_and_fuel_are_decimal_not_float` |
 | X-16 | Sample PDF values only in fixtures/demo | complete | P0 fixture `addons/cm_site_app/tests/fixtures/ops_push_v1.json` |
 | X-17 | Phase-1 scope rule in CLAUDE.md ("no accounting/HR/payroll") | complete | CLAUDE.md rule 3 now = PRD v2 M01–M13 scope per ROADMAP (commit 34eb084) |
@@ -221,8 +221,8 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | DES-03 | M1 Store home | missing | P1 |
 | DES-04 | M2 Receive material | missing | P1 |
 | DES-05 | M3 Issue material | missing | P1 |
-| DES-06 | M4 Engineer home | missing | B / P2 |
-| DES-07 | M5 Daily report (Work step) | partial | DPR form exists, different layout (B / P2) |
-| DES-08 | M6 Request material | missing | B / P1–P2 |
+| DES-06 | M4 Engineer home | complete | ; `site-app/src/engineer/Home.tsx` |
+| DES-07 | M5 Daily report (Work step) | complete | ; `site-app/src/engineer/Report.tsx` |
+| DES-08 | M6 Request material | complete | ; `site-app/src/engineer/Request.tsx` |
 | DES-09 | Minimal wireframes for Stock, Transfer, Count, More | missing | P1 (A) |
 | DES-10 | Visual regression of six screens, small screens, Nepali labels | missing | when screens exist |

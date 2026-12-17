@@ -53,7 +53,7 @@ class CmApproval(models.AbstractModel):
             return []
         return [{"kind": kind, "id": record.id, **self._summary(kind, record)}
                 for kind, (model, domain, _ok, _no) in self._kinds().items()
-                for record in self.env[model].search(domain, limit=limit)]
+                for record in self.env[model].search(domain, limit=limit, order="priority desc, needed_by, id" if kind == "requisition" else None)]
 
     @api.model
     def decide(self, data):

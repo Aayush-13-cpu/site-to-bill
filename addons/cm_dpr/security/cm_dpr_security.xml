@@ -95,4 +95,13 @@
         <field name="domain_force">[('log_id.company_id', 'in', company_ids + [False])]</field>
         <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
     </record>
+
+    <!-- Core shows equipment only to its followers, so site staff had an empty machine list on the daily log. Read only. -->
+    <record id="rule_equipment_site_read" model="ir.rule">
+        <field name="name">Equipment: site roles can pick any machine of the company</field>
+        <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+        <field name="perm_write" eval="False"/><field name="perm_create" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>

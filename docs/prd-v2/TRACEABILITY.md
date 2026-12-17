@@ -28,16 +28,16 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M02-04 | B | P4 | — | — | missing |
 | M02-05 | B | P4 | cm_boq_item.py:46, cm_dpr/wizards/cm_eot_pack_wizard.py:14 | — | partial |
 | M02-06 | B | P4 | — | — | partial |
-| M03-01 | B | P2 | — | — | missing |
-| M03-02 | B | P2 | cm_dpr/models/cm_boq_item.py:9-18 | — | partial |
+| M03-01 | B | P2 | addons/cm_planning/models/activity.py, addons/cm_planning/static/src/gantt.js | cm_planning/tests/test_schedule.py::test_critical_path_skips_saturday, ::test_a_delay_moves_what_follows | complete |
+| M03-02 | B | P2 | addons/cm_planning/models/activity.py (_cm_planned), site-app/src/engineer/Home.tsx | cm_planning/tests/test_schedule.py::test_daily_plan_and_planned_vs_actual, site-app/src/engineer/logic.test.ts | complete |
 | M03-03 | B | P2 | cm_dpr/models/cm_site_log.py:15, cm_site_log_lines.py:121, test_site_log.py | cm_dpr/tests/test_site_log.py | complete |
-| M03-04 | B | P2 | — | — | missing |
+| M03-04 | B | P2 | addons/cm_planning/models/site_log.py, addons/cm_planning/models/sync.py | cm_planning/tests/test_report_and_sync.py::test_weather_is_kept_when_the_log_is_submitted_at_once | complete |
 | M03-05 | B | P2 | cm_billing/models/cm_measurement.py:37, project_project.py:29, test_billing.py | cm_billing/tests/test_billing.py | complete |
-| M03-06 | B | P2 | site-app/src/App.tsx | — | partial |
-| M03-07 | B | P2 | — | — | missing |
-| M03-08 | B | P2 | — | — | missing |
+| M03-06 | B | P2 | site-app/src/engineer/Report.tsx | scripts/e2e-phone.mjs | complete |
+| M03-07 | B | P2 | site-app/src/engineer/logic.ts, addons/cm_planning/models/site_log.py | site-app/src/engineer/logic.test.ts, cm_planning/tests/test_report_and_sync.py::test_issue_request_comes_from_recipes_only | complete |
+| M03-08 | B | P2 | addons/cm_planning/models/activity.py (cm_report_due), addons/cm_planning/models/site_log.py | cm_planning/tests/test_report_and_sync.py::test_late_report | complete |
 | M03-09 | B | P2 | site-app/src/store.ts:95, sync.test.ts | site-app/src/sync.test.ts | complete |
-| M03-10 | B | P2 | cm_site_app/models/cm_site_log.py:_cm_sync_photo | test_sync.py (photo tests) | complete |
+| M03-10 | B | P2 | site-app/src/sync.ts, addons/cm_site_app/models/cm_site_log.py | site-app/src/sync.test.ts (submitting with photos still on the phone) | complete |
 | M04-01 | B | P1 | addons/cm_procurement/models/requisition.py | cm_procurement/tests/test_procurement.py::test_mixed_request_routes_each_line_on_its_own, ::test_request_checks_project_and_unit, ::test_phone_request_is_idempotent_and_locked_after_sending | complete |
 | M04-02 | B | P1 | addons/cm_procurement/models/approval.py, addons/cm_procurement/models/product.py (_cm_budget_left) | cm_procurement/tests/test_procurement.py::test_manager_decides_from_the_phone, ::test_budget_left_counts_orders_once | complete |
 | M04-03 | B | P1 | addons/cm_procurement/models/requisition.py (_cm_route), addons/cm_procurement/models/stock_location.py | cm_procurement/tests/test_procurement.py::test_mixed_request_routes_each_line_on_its_own, ::test_crusher_gives_what_it_has_and_the_rest_is_bought, ::test_issue_request_uses_the_site_store_first | complete |
@@ -115,14 +115,14 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | X-04 | shared | all | cm_audit/models/cm_audit_log.py:11, test_audit.py | cm_audit/tests/test_audit.py | complete |
 | X-05 | B | all | addons/cm_ledger/models/closed_period.py | cm_ledger/tests/test_cost_ledger.py::test_closed_period_blocks_costs_and_site_records | complete |
 | X-06 | shared | all | — | — | partial |
-| X-07 | shared | all | — | — | partial |
+| X-07 | shared | all | site-app/src/i18n.ts | scripts/e2e-phone.mjs (home-nepali) | partial |
 | X-08 | shared | all | cm_base/bikram_sambat.py:31-70, test_bikram_sambat.py, site-app/src/bs.test.ts | cm_base/tests/test_bikram_sambat.py; site-app/src/bs.test.ts | complete |
 | X-09 | shared | all | addons/cm_base/bikram_sambat.py (fiscal_year) | cm_ledger/tests/test_cost_ledger.py::test_nepali_fiscal_year | complete |
-| X-10 | B | all | addons/cm_procurement/models/approval.py | cm_procurement/tests/test_procurement.py::test_manager_decides_from_the_phone | partial |
-| X-11 | A/B | all | — | — | missing |
-| X-12 | shared | all | store.ts:108 | — | partial |
+| X-10 | B | all | site-app/src/manager/Approvals.tsx, addons/cm_procurement/models/approval.py | cm_planning/tests/test_report_and_sync.py::test_mixed_request_through_the_outbox, site-app/src/requests.test.ts, scripts/e2e-phone.mjs | complete |
+| X-11 | A/B | all | site-app/src/App.tsx, site-app/src/engineer/Home.tsx | scripts/e2e-phone.mjs | partial |
+| X-12 | shared | all | site-app/src/engineer/Request.tsx, site-app/src/engineer/Report.tsx | scripts/e2e-phone.mjs | complete |
 | X-13 | shared | all | — | — | missing |
-| X-14 | shared | all | — | — | missing |
+| X-14 | shared | all | site-app/src/ui.tsx (Tip), site-app/src/engineer/More.tsx | — | complete |
 | X-15 | shared | all | cm_site_log_lines.py HOURS | cm_dpr/tests/test_site_log.py::test_hours_and_fuel_are_decimal_not_float | complete |
 | X-16 | shared | all | addons/cm_site_app/tests/fixtures/ops_push_v1.json | test_ops.py::test_contract_fixture_round_trip; outbox.test.ts::round-trips the shared contract fixture | complete |
 | X-17 | owner | all | CLAUDE.md | — (doc) | complete |
@@ -149,8 +149,8 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | DES-03 | A | P1 | — | — | missing |
 | DES-04 | A | P1 | — | — | missing |
 | DES-05 | A | P1 | — | — | missing |
-| DES-06 | B | P2 | — | — | missing |
-| DES-07 | B | P2 | — | — | partial |
-| DES-08 | B | P1 | — | — | missing |
+| DES-06 | B | P2 | site-app/src/engineer/Home.tsx | scripts/e2e-phone.mjs, docs/prd-v2/screens/b-m4-engineer-home.png | complete |
+| DES-07 | B | P2 | site-app/src/engineer/Report.tsx | scripts/e2e-phone.mjs, docs/prd-v2/screens/b-m5-daily-report.png | complete |
+| DES-08 | B | P1 | site-app/src/engineer/Request.tsx | scripts/e2e-phone.mjs, docs/prd-v2/screens/b-m6-request-material.png | complete |
 | DES-09 | A | P1 | — | — | missing |
 | DES-10 | A/B | P1–P4 | — | — | missing |

@@ -42,6 +42,19 @@ describe('syncDraft', () => {
     expect(calls).toHaveLength(2)
   })
 
+  it('submitting with photos still on the phone: photos first, then the submit that locks the log', async () => {
+    await updateDraft(KEY, (d) => ({ ...d, submit: true, weather: 'rain' }))
+    const seen: string[] = []
+    const { call } = fakeServer((route, params) => {
+      seen.push(route.endsWith('logs/push') ? `log submit=${params.log.submit} ${params.log.weather}` : 'photo')
+      return route.endsWith('logs/push') ? { id: 12, state: params.log.submit ? 'submitted' : 'draft' } : { id: 44 }
+    })
+    const d = (await syncDraft(KEY, call))!
+    expect(seen).toEqual(['log submit=false rain', 'photo', 'log submit=true rain'])
+    expect(d).toMatchObject({ server_state: 'submitted', status: 'idle' })
+    expect(d.photos[0].uploaded).toBe(true)
+  })
+
   it('does not send half-filled lines', async () => {
     await updateDraft(KEY, (d) => ({ ...d, work: [...d.work, { uuid: 'w2', boq_item_id: 9, location_id: null, quantity: 5 }] }))
     const { call, calls } = fakeServer((route) => (route.endsWith('logs/push') ? { id: 12, state: 'draft' } : { id: 44 }))
