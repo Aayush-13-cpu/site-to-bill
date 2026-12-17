@@ -166,6 +166,46 @@ class TestStore(TransactionCase):
         self.assertEqual(self.on_hand(self.store.view_location_id, self.rebar), 300)
         self.assertFalse(self.env["stock.quant"].search([("product_id", "=", self.rebar.id), ("quantity", "<", 0)]))
 
+    def test_locked_rows_return_retry_not_an_error(self):
+        """Another device holding the same stock rows (SELECT FOR UPDATE NOWAIT) surfaces as status "retry",
+        is never remembered in the ledger, and so can be replayed with the same op_id once the lock clears."""
+        from unittest.mock import patch
+        from odoo.exceptions import LockError
+        self.seed(self.store, self.rebar, 1000)
+        with patch("odoo.addons.stock.models.stock_quant.StockQuant.lock_for_update", side_effect=LockError("busy")):
+            res = self.issue(100, op_id="op-busy")
+        self.assertEqual(res["status"], "retry")
+        self.assertFalse(self.env["cm.sync.operation"].search([("op_id", "=", "op-busy")]),
+                          "a retried op must not be remembered, so the client's replay can still apply it")
+        self.assertEqual(self.on_hand(self.store.view_location_id, self.rebar), 1000, "nothing moved on retry")
+        # replay with the same op_id, lock now free: applies exactly once
+        replay = self.issue(100, op_id="op-busy")
+        self.assertEqual(replay["status"], "applied")
+        self.assertEqual(self.on_hand(self.store.view_location_id, self.rebar), 900)
+
+    def test_full_batch_of_max_ops_applies_in_order(self):
+        """A push at the contract's batch ceiling (100 ops) applies every op, each exactly once (SYNC-04/-09)."""
+        from odoo.addons.cm_site_app.models.cm_sync_operation import MAX_OPS
+        self.seed(self.store, self.rebar, MAX_OPS)
+        ops = [self.op("stock.issue", f"op-stress-{i}", uuid=f"stress-{i}", store_id=self.store.id,
+                       product_id=self.rebar.id, boq_item_id=self.item.id, quantity=1,
+                       recipient="Foreman, Pier P2 gang") for i in range(MAX_OPS)]
+        results = self.push(self.keeper, ops)
+        self.assertEqual(len(results), MAX_OPS)
+        self.assertTrue(all(r["status"] == "applied" for r in results), results)
+        self.assertEqual(self.on_hand(self.store.view_location_id, self.rebar), 0)
+        self.assertEqual(self.env["cm.sync.operation"].search_count([("op_id", "like", "op-stress-%")]), MAX_OPS)
+
+    def test_duplicate_retry_storm_applies_once(self):
+        """A flaky network retrying the same op many times in a row still moves stock exactly once (SYNC-09)."""
+        self.seed(self.store, self.rebar, 1000)
+        results = [self.issue(50, op_id="op-storm") for _ in range(20)]
+        self.assertEqual(results[0]["status"], "applied")
+        self.assertTrue(all(r["status"] == "duplicate" for r in results[1:]), results)
+        self.assertTrue(all(r["result"] == results[0]["result"] for r in results[1:]))
+        self.assertEqual(self.on_hand(self.store.view_location_id, self.rebar), 950)
+        self.assertEqual(self.env["stock.move"].search_count([("cm_client_uuid", "=", "i-1")]), 1)
+
     def test_issue_needs_store_role_and_same_project_work_item(self):
         self.seed(self.store, self.rebar, 100)
         self.assertEqual(self.issue(1, user=self.munshi)["error"]["code"], "access_denied")
