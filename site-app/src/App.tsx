@@ -366,7 +366,7 @@ function SyncBadge({ draft, online, incomplete, onRetry }: {
   const [cls, text] =
     draft.status === 'syncing' ? ['info', 'Syncing…']
       : draft.status === 'failed' ? ['danger', 'Not sent – tap to retry']
-        : dirty ? ['warn', online ? 'Waiting to send' : 'Saved on phone']
+        : dirty ? ['warn', online ? 'Waiting to send' : 'Offline · will sync']
           : incomplete ? ['warn', `${incomplete} incomplete line${incomplete > 1 ? 's' : ''} – not sent`]
             : draft.server_id ? ['ok', `Synced · ${draft.server_state}`]
               : ['muted', 'Nothing entered yet']
