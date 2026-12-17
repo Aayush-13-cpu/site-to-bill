@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_cm_equipment_rental" model="ir.sequence">
+        <field name="name">Equipment Rental</field>
+        <field name="code">cm.equipment.rental</field>
+        <field name="prefix">RENT/</field>
+        <field name="padding">4</field>
+    </record>
+</odoo>

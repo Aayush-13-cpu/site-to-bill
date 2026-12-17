@@ -60,25 +60,25 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M05-10 | A | P1 | cm_store/models/stock.py:_cm_po_balance | cm_store/tests/test_store.py::test_receipt_is_one_move_and_partial_receipt_leaves_po_balance | partial |
 | M05-11 | A | P1 | cm_store/models/stock.py, views/cm_store_views.xml | cm_store/tests/test_store.py::test_damaged_short_and_over_receipt_need_attention | partial |
 | M05-12 | A | P1 | cm_store/models/stock.py:_cm_store_data | cm_store/tests/test_store.py::test_store_masters_home_data | partial |
-| M06-01 | A | P2 | — | — | partial |
+| M06-01 | A | P2 | cm_equipment/models/equipment.py | cm_equipment/tests/test_equipment.py | done |
 | M06-02 | A | P2 | cm_site_log_lines.py:105-113 | — | partial |
 | M06-03 | A | P2 | cm_site_log_lines.py:12 | — | partial |
-| M06-04 | A | P2 | — | — | missing |
-| M06-05 | A | P2 | — | — | missing |
-| M06-06 | A | P2 | — | — | missing |
-| M06-07 | A | P2 | — | — | missing |
-| M06-08 | A | P2 | cm_audit/models/cm_audit_finding.py:11-13 | — | partial |
-| M06-09 | A | P2 | — | — | missing |
-| M06-10 | A | P2 | — | — | missing |
-| M06-11 | A | P2 | — | — | missing |
-| M06-12 | A | P2 | — | — | missing |
-| M07-01 | A | P2 | — | — | missing |
-| M07-02 | A | P2 | — | — | missing |
-| M07-03 | A | P2 | — | — | missing |
-| M07-04 | A | P2 | — | — | missing |
-| M07-05 | A | P2 | — | — | missing |
+| M06-04 | A | P2 | cm_equipment/models/equipment.py | — | done |
+| M06-05 | A | P2 | cm_equipment/models/site_log.py | test_owned_cost_posted_on_approve | done |
+| M06-06 | A | P2 | cm_equipment/models/rental.py | test_expiry_alert | done |
+| M06-07 | A | P2 | cm_equipment/models/rental.py | test_hired_minimum_billing_respected | done |
+| M06-08 | A | P2 | cm_equipment/models/site_log.py, rental.py | test_idle_alert, test_expiry_alert | done |
+| M06-09 | A | P2 | cm_equipment/wizards/rent_buy.py | test_rent_buy_break_even | done |
+| M06-10 | A | P2 | cm_equipment/models/equipment.py | test_equipment_needed | done |
+| M06-11 | A | P2 | cm_equipment/models/transport.py | test_transport_trip | done |
+| M06-12 | A | P2 | cm_equipment/models/site_log.py | test_wet_hire_zero_fuel_cost | done |
+| M07-01 | A | P2 | cm_crusher/models/batch.py | test_production_adds_grade_stock | done |
+| M07-02 | A | P2 | cm_crusher/models/batch.py | test_cost_per_tonne_reconciles | done |
+| M07-03 | A | P2 | cm_crusher/models/dispatch.py | test_dispatch_linked_picking_created | partial |
+| M07-04 | A | P2 | cm_crusher/models/dispatch.py | — | partial |
+| M07-05 | A | P2 | cm_crusher/models/location.py | test_permit_expiry_alert | done |
 | M07-06 | A | P2 | — | — | missing |
-| M07-07 | A | P2 | — | — | missing |
+| M07-07 | A | P2 | cm_crusher/models/batch.py | test_cost_per_tonne_reconciles | done |
 | M08-01 | B | P1–P2 | addons/cm_labour/models/attendance.py | cm_labour/tests/test_labour.py::test_approved_attendance_becomes_labour_cost_once, ::test_worker_listed_once_per_day, ::test_subcontract_gang_is_not_paid_as_wages | complete |
 | M08-02 | B | P1–P2 | addons/cm_labour/models/wage_rate.py, addons/cm_labour/models/attendance.py | cm_labour/tests/test_labour.py::test_most_specific_rate_wins, ::test_missing_rate_never_blocks_the_site_and_is_priced_later, ::test_nothing_is_charged_before_approval_and_reopening_reverses | complete |
 | M08-03 | B | P1–P2 | addons/cm_labour/models/payroll.py | cm_labour/tests/test_labour.py::test_payroll_uses_only_approved_rules_and_balances, ::test_attendance_is_paid_once | complete |

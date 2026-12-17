@@ -1,0 +1,99 @@
+from odoo import fields, models
+
+
+class CmSiteLogEquipment(models.Model):
+    """Extend DPR equipment line with cost posting and idle/wet-hire checks (M06)."""
+
+    _inherit = "cm.site.log.equipment"
+
+    # project's first site — informational only; cost entries carry project_id which is enough
+    site_id = fields.Many2one("cm.location", string="Site", compute="_compute_site", store=False)
+
+    def _compute_site(self):
+        for line in self:
+            line.site_id = line.log_id.project_id.cm_location_ids[:1] if line.log_id.project_id.cm_location_ids else False
+
+    idle_alert = fields.Boolean("Idle alert", compute="_compute_idle_alert", store=False)
+
+    def _compute_idle_alert(self):
+        for line in self:
+            eq = line.equipment_id
+            total = (line.hours_worked or 0) + (line.idle_hours or 0)
+            if total and eq.idle_alert_pct:
+                pct = (line.idle_hours or 0) / total * 100
+                line.idle_alert = pct > eq.idle_alert_pct
+            else:
+                line.idle_alert = False
+
+
+class CmEquipmentCostEntry(models.Model):
+    """One posted cost entry per approved DPR equipment line. Pattern mirrors cm.wage.entry."""
+
+    _name = "cm.equipment.cost.entry"
+    _description = "Equipment Cost Entry"
+    _order = "date desc, id desc"
+
+    log_line_id = fields.Many2one("cm.site.log.equipment", required=True, index=True, ondelete="restrict")
+    version = fields.Integer(required=True, default=1)
+    company_id = fields.Many2one("res.company", required=True)
+    currency_id = fields.Many2one(related="company_id.currency_id")
+    project_id = fields.Many2one("project.project", required=True, index=True)
+    date = fields.Date(required=True, index=True)
+    equipment_id = fields.Many2one("maintenance.equipment", required=True, index=True)
+    # For hired: billed hours = max(worked, min_guaranteed); for owned: worked hours
+    billed_hours = fields.Float("Billed hours", digits=(16, 2))
+    hourly_cost = fields.Monetary()
+    # Fuel cost only if dry hire or owned (wet hire → 0, fuel in rate)
+    fuel_cost = fields.Monetary("Fuel cost")
+    amount = fields.Monetary()
+    state = fields.Selection([("posted", "Posted"), ("reversed", "Reversed")], required=True, index=True)
+
+    def _cm_from_lines(self, lines):
+        """Create cost entries from approved DPR equipment lines."""
+        for line in lines:
+            eq = line.equipment_id
+            if not eq.hourly_cost:
+                continue
+            rental = self.env["cm.equipment.rental"].search(
+                [("equipment_id", "=", eq.id), ("state", "=", "active")], limit=1
+            )
+            if rental and eq.ownership_type == "hired":
+                billed = rental.billed_hours(line.hours_worked or 0)
+                fuel_cost = 0.0  # wet hire: fuel in rate; dry hire: rate requires config (Q6)
+            else:
+                billed = line.hours_worked or 0
+                fuel_cost = 0.0  # ponytail: fuel cost rate requires business config (Q6)
+            amount = billed * eq.hourly_cost + fuel_cost
+            if amount:
+                self.env["cm.equipment.cost.entry"].create({
+                    "log_line_id": line.id,
+                    "company_id": (line.log_id.company_id or self.env.company).id,
+                    "project_id": line.log_id.project_id.id,
+                    "date": line.log_id.date,
+                    "equipment_id": eq.id,
+                    "billed_hours": billed,
+                    "hourly_cost": eq.hourly_cost,
+                    "fuel_cost": fuel_cost,
+                    "amount": amount,
+                    "state": "posted",
+                })
+
+    def _cm_reverse(self, lines):
+        entries = self.env["cm.equipment.cost.entry"].search(
+            [("log_line_id", "in", lines.ids), ("state", "=", "posted")]
+        )
+        entries.write({"state": "reversed"})
+
+
+class CmSiteLog(models.Model):
+    _inherit = "cm.site.log"
+
+    def _set_state(self, vals):
+        reopening = self.filtered(lambda log: log.state == "approved") if vals.get("state") == "draft" else self.browse()
+        if reopening:
+            equipment_lines = reopening.mapped("equipment_ids")
+            self.env["cm.equipment.cost.entry"]._cm_reverse(equipment_lines)
+        super()._set_state(vals)
+        if vals.get("state") == "approved":
+            equipment_lines = self.mapped("equipment_ids")
+            self.env["cm.equipment.cost.entry"]._cm_from_lines(equipment_lines)
