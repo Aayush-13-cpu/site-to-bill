@@ -8,6 +8,9 @@ class CmSiteLogEquipment(models.Model):
 
     # project's first site — informational only; cost entries carry project_id which is enough
     site_id = fields.Many2one("cm.location", string="Site", compute="_compute_site", store=False)
+    boq_item_id = fields.Many2one("cm.boq.item", "Work item", domain="[('project_id', '=', project_id)]",
+                                  ondelete="restrict",
+                                  help="Charges the shared cost ledger. Left empty, the cost is flagged for the office.")
 
     def _compute_site(self):
         for line in self:
@@ -47,9 +50,15 @@ class CmEquipmentCostEntry(models.Model):
     fuel_cost = fields.Monetary("Fuel cost")
     amount = fields.Monetary()
     state = fields.Selection([("posted", "Posted"), ("reversed", "Reversed")], required=True, index=True)
+    cm_cost_missing = fields.Boolean(
+        "No work item", help="No work item on the log line, so this did not reach the project cost ledger.")
+
+    def _cm_event(self):
+        self.ensure_one()
+        return f"equipment:{self.log_line_id.id}:v{self.version}"
 
     def _cm_from_lines(self, lines):
-        """Create cost entries from approved DPR equipment lines."""
+        """Create cost entries from approved DPR equipment lines and post them to the shared cost ledger."""
         for line in lines:
             eq = line.equipment_id
             if not eq.hourly_cost:
@@ -64,24 +73,37 @@ class CmEquipmentCostEntry(models.Model):
                 billed = line.hours_worked or 0
                 fuel_cost = 0.0  # ponytail: fuel cost rate requires business config (Q6)
             amount = billed * eq.hourly_cost + fuel_cost
-            if amount:
-                self.env["cm.equipment.cost.entry"].create({
-                    "log_line_id": line.id,
-                    "company_id": (line.log_id.company_id or self.env.company).id,
-                    "project_id": line.log_id.project_id.id,
-                    "date": line.log_id.date,
-                    "equipment_id": eq.id,
-                    "billed_hours": billed,
-                    "hourly_cost": eq.hourly_cost,
-                    "fuel_cost": fuel_cost,
-                    "amount": amount,
-                    "state": "posted",
+            if not amount:
+                continue
+            entry = self.env["cm.equipment.cost.entry"].create({
+                "log_line_id": line.id,
+                "company_id": (line.log_id.company_id or self.env.company).id,
+                "project_id": line.log_id.project_id.id,
+                "date": line.log_id.date,
+                "equipment_id": eq.id,
+                "billed_hours": billed,
+                "hourly_cost": eq.hourly_cost,
+                "fuel_cost": fuel_cost,
+                "amount": amount,
+                "state": "posted",
+                "cm_cost_missing": not (line.boq_item_id and line.boq_item_id.cost_code_id),
+            })
+            if line.boq_item_id and line.boq_item_id.cost_code_id:
+                self.env["cm.cost.ledger"].post({
+                    "event_id": entry._cm_event(), "project_id": line.log_id.project_id.id,
+                    "boq_item_id": line.boq_item_id.id, "date": line.log_id.date,
+                    "cost_type": "equipment", "amount": amount,
+                    "name": f"Equipment: {eq.name}", "quantity": billed,
+                    "source_model": "cm.equipment.cost.entry", "source_id": entry.id,
                 })
 
     def _cm_reverse(self, lines):
         entries = self.env["cm.equipment.cost.entry"].search(
             [("log_line_id", "in", lines.ids), ("state", "=", "posted")]
         )
+        for entry in entries:
+            if not entry.cm_cost_missing:
+                self.env["cm.cost.ledger"].reverse(entry._cm_event())
         entries.write({"state": "reversed"})
 
 

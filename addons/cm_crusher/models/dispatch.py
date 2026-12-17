@@ -32,6 +32,13 @@ class CmCrusherDispatch(models.Model):
     state = fields.Selection([("draft", "Draft"), ("dispatched", "Dispatched"), ("cancelled", "Cancelled")],
                               default="draft", required=True, tracking=True)
     stock_picking_id = fields.Many2one("stock.picking", "Stock transfer", readonly=True, ondelete="set null")
+    boq_item_id = fields.Many2one("cm.boq.item", "Destination work item", ondelete="restrict",
+                                  domain="[('project_id', '=', destination_project_id)]",
+                                  help="Charges the shared cost ledger at the destination project. "
+                                       "Left empty, the cost is flagged for the office.")
+    destination_project_id = fields.Many2one("project.project", related="destination_location_id.project_id")
+    cm_cost_missing = fields.Boolean(
+        "No work item", help="No destination work item, so this did not reach the project cost ledger.")
 
     @api.depends("transfer_rate", "tonnes")
     def _compute_value(self):
@@ -52,6 +59,27 @@ class CmCrusherDispatch(models.Model):
             stock.qty_on_hand -= d.tonnes
             picking = d._create_stock_picking()
             d.write({"state": "dispatched", "stock_picking_id": picking.id})
+            d._cm_post_cost()
+
+    def _cm_event(self):
+        self.ensure_one()
+        return f"crusher_dispatch:{self.id}"
+
+    def _cm_post_cost(self):
+        """Internal sale at transfer rate becomes the destination project's cost (M07-04)."""
+        self.ensure_one()
+        if not (self.is_internal and self.transfer_rate and self.total_value):
+            return
+        has_code = self.boq_item_id and self.boq_item_id.cost_code_id
+        self.cm_cost_missing = not has_code
+        if has_code:
+            self.env["cm.cost.ledger"].post({
+                "event_id": self._cm_event(), "project_id": self.destination_project_id.id,
+                "boq_item_id": self.boq_item_id.id, "date": self.date,
+                "cost_type": "crusher", "amount": self.total_value,
+                "name": f"Crusher supply: {self.grade} ({self.name})", "quantity": self.tonnes,
+                "source_model": self._name, "source_id": self.id,
+            })
 
     def _create_stock_picking(self):
         """Create a stock.picking from crusher to destination for the dispatched grade."""
@@ -64,9 +92,11 @@ class CmCrusherDispatch(models.Model):
         )
         if not crusher_loc:
             crusher_loc = self.env.ref("stock.stock_location_stock")
-        dest_loc = self.env["stock.location"].search(
+        dest_loc = self.destination_location_id and self.env["stock.location"].search(
             [("name", "=", "Stock"), ("location_id.name", "ilike", self.destination_location_id.name)], limit=1
-        ) if self.destination_location_id else self.env.ref("stock.stock_location_customers")
+        )
+        if not dest_loc:
+            dest_loc = self.env.ref("stock.stock_location_customers")
 
         picking_type = self.env["stock.picking.type"].search(
             [("code", "=", "outgoing"), ("warehouse_id.lot_stock_id", "=", crusher_loc.id)], limit=1

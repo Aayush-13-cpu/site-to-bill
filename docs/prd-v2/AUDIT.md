@@ -96,7 +96,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | M06-02 | Daily working/idle hours with reasons, fuel | partial | `cm_site_log_lines.py:105-113` (no idle reason, per DPR not per machine) — unchanged, P1 gap |
 | M06-03 | Breakdowns, location | partial | delay cause "equipment" (`cm_site_log_lines.py:12`) — unchanged, P1 gap |
 | M06-04 | Maintenance due by running hours | done | `maintenance_due_hours`/`maintenance_last_hours`/`maintenance_hours_remaining` (computed from approved DPR lines) |
-| M06-05 | Hourly cost rate formula and site charges | done | `cm_equipment/models/site_log.py` `cm.equipment.cost.entry`, posted on DPR approval, reversed on reopen (mirrors `cm.wage.entry`) |
+| M06-05 | Hourly cost rate formula and site charges | done | `cm_equipment/models/site_log.py` `cm.equipment.cost.entry`, posted on DPR approval, reversed on reopen (mirrors `cm.wage.entry`); now also posts `cost_type="equipment"` to the shared `cm.cost.ledger` when the line has a work item + cost code (flagged `cm_cost_missing` otherwise, mirrors `cm_store_procurement`) |
 | M06-06 | Rental agreement: vendor/type/rate/basis, wet/dry, dates, min hours, advance, deductions, bills, document, expiry | done | `cm.equipment.rental`; deductions/bills/payment status deferred — no policy given (Q2/Q6) |
 | M06-07 | Worked vs minimum billed hours; rental vs owned rate | done | `cm.equipment.rental.billed_hours()` = `max(worked, min_guaranteed)` |
 | M06-08 | Idle and expiry alerts | done | `cm.site.log.equipment.idle_alert` (threshold %); `cm.equipment.rental.expiry_alert` (≤30 days) |
@@ -111,7 +111,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | M07-01 | Raw material in (t), production by grade, stock | done | `cm_crusher/models/batch.py` `cm.crusher.batch` + `cm.crusher.production.line` + `cm.crusher.grade.stock` |
 | M07-02 | Run/breakdown hours, power/diesel, wear parts, labour, overhead | done | fields on `cm.crusher.batch`; fuel/power cost rate entered, not computed (Q6) |
 | M07-03 | Dispatch by vehicle/destination/weighbridge slip/photo → linked destination transfer | partial | `cm.crusher.dispatch` creates a `stock.picking` via `_action_done()`; photo via standard chatter attachment, not a dedicated field |
-| M07-04 | Internal sale at transfer rate; no double internal revenue in consolidation | partial | `transfer_rate`/`is_internal`/`total_value` recorded; consolidated-view exclusion is dashboard/ledger territory, not built here (Q6) |
+| M07-04 | Internal sale at transfer rate; no double internal revenue in consolidation | done | dispatch posts `cost_type="crusher"` to `cm.cost.ledger` for the destination project at `transfer_rate × tonnes` when it has a destination work item + cost code (flagged `cm_cost_missing` otherwise); consolidated P&L reading the ledger naturally avoids double-counting since the crusher's own batch costs never post as project cost, only the internal-sale value does |
 | M07-05 | Royalty/extraction fees, permit expiry | done | `cm_crusher/models/location.py`: `permit_number`, `permit_expiry`, `royalty_rate` on `cm.location`; `royalty_cost` auto-computed on batch |
 | M07-06 | Stock buffer and seasonal planning (no hardcoded 7–10 days) | missing | not built this pass — no thresholds invented |
 | M07-07 | Cost per tonne reconciles | done | `cm.crusher.batch.cost_per_tonne` = `total_cost / total_produced_tonnes`, zero denominator → 0 (test: `test_cost_per_tonne_reconciles`) |

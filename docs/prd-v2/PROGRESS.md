@@ -15,8 +15,9 @@ Branch per task: `feat/a-<phase>-<task>`. Status of every requirement: AUDIT.md 
 | P0 | Mobile role shell (role homes, bottom nav) | X-11 | site-app/src | — | moved to P1 with first role screens (no placeholder screens, CONTRACT test gates) |
 | P1 | see "Phase 1 task list" below | M01, M05, SYNC | — | 1.2.0 | A side done (masters ✓ `feat/a-p1-masters`, stores ✓ `feat/a-p1-stores`); joint gate with B open |
 | P1 | Stores: `cm_store` + store sync actions + Store home/Receive/Issue PWA | M05-01…12, SYNC-06/08/11/14/15, DES-03/04/05/09, X-11, M12-02 | addons/cm_store/**, addons/cm_site_app/models/cm_sync_operation.py, site-app/src/{StoreApp.tsx,stores.ts,outbox.ts}, docs/api/* | 1.2.0 | done (PR into feat/a-p1-masters) |
-| P2 | Equipment & rental: `cm_equipment` new addon | M06-01…12 | addons/cm_equipment/** | — | done (`feat/a-p2-equip`) |
-| P2 | Crusher: `cm_crusher` new addon | M07-01…07 | addons/cm_crusher/** | — | done (`feat/a-p2-equip`) |
+| P2 | Equipment & rental: `cm_equipment` new addon | M06-01…12 | addons/cm_equipment/** | — | done (PR #10, merged) |
+| P2 | Crusher: `cm_crusher` new addon | M07-01…07 | addons/cm_crusher/** | — | done (PR #10, merged) |
+| P3 | Reconcile equipment/crusher costs into shared `cm.cost.ledger` | M06-05, M07-04 | cm_equipment/models/site_log.py, cm_crusher/models/dispatch.py | — | done (`feat/a-p3-reconcile`) |
 
 Dependency versions: Odoo 19.0 (Docker `odoo:19.0`), PostgreSQL 16, React 18.3.1, Vite 6.3.5, Vitest 3.1.4, idb-keyval 6.2.1.
 
@@ -193,4 +194,29 @@ Joint exit gate (with B): Request → PO → partial receipt → issue → match
 - Evidence: `-d cm_test_p2 -i cm_equipment` → 0 failed, 0 errors of 10 tests; `-i cm_crusher` → 0 failed, 0 errors of
   7 tests; full regression `-d cm_test_full -i <all 15 addons>` → **0 failed, 0 error(s) of 207 tests**.
 - Not yet done: PWA screens for crusher/equipment roles (DESIGN.md mockups don't cover these; no screens to invent
-  per C15/21-23 guidance) — phone UI deferred until a mockup or explicit ask exists. PR not yet opened.
+  per C15/21-23 guidance) — phone UI deferred until a mockup or explicit ask exists.
+- PR #10 opened, CI green (contracts/phone-app/odoo), merged into `main`.
+
+### 2026-12-17 — Phase 3, branch `feat/a-p3-reconcile` (Developer A)
+- Merged main again: B landed P2 progress (PR #8, already in) and P3 finance (`cm_finance`: RA invoices,
+  subcontracts, expenses, loans, P&L, cash forecast, PR #9). ROADMAP's P3 for A is "reconcile stock/plant/fleet cost
+  APIs" against this — found the gap by reading `cm_ledger/models/cost_line.py`'s `cm.cost.ledger` contract (every
+  module posts through `post()`/`reverse()`, keyed on `account.analytic.line`, which is what B's P&L reads) and
+  comparing against `cm_store_procurement/models/stock.py` (A/B's existing bridge: material issues post
+  `cost_type="material"`, flagging `cm_cost_missing` when no cost is known rather than inventing one).
+  **P2's equipment and crusher costs never reached this ledger** — built in isolation, invisible to B's P&L.
+- Closed the gap, same bridge pattern both sides:
+  - `cm.site.log.equipment` gets an optional `boq_item_id` (mirrors the labour/material line convention). On DPR
+    approval, `cm.equipment.cost.entry` now also posts `cost_type="equipment"` to `cm.cost.ledger` when the line has
+    a work item with a cost code; otherwise it is flagged `cm_cost_missing` and stays out of the ledger (M06-05).
+    Reopening a log reverses the ledger entry too, not just the local one.
+  - `cm.crusher.dispatch` gets an optional `boq_item_id` (destination work item) and `destination_project_id`
+    (related through `destination_location_id`). Internal dispatches post `cost_type="crusher"` at
+    `transfer_rate × tonnes` to the destination project's ledger when a work item + cost code exist, flagged
+    `cm_cost_missing` otherwise (M07-04 → done; was partial). `cm_crusher` now depends on `cm_ledger`.
+  - Fixed along the way: `_create_stock_picking`'s destination-location lookup returned an empty recordset (not the
+    customers-location fallback) whenever `destination_location_id` was set but had no matching `stock.location` —
+    masked until a test used a real destination project/site.
+- Evidence: `cm_equipment` 12→14 tests, `cm_crusher` 9→11 tests (4 new ledger-reconciliation tests total, all
+  passing); full regression across all 16 addons (adds `cm_finance`) → **0 failed, 0 error(s) of 225 tests**.
+- Not done: sync stress tests (ROADMAP's other P3 item for A) — next task.

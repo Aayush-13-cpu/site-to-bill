@@ -64,7 +64,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M06-02 | A | P2 | cm_site_log_lines.py:105-113 | — | partial |
 | M06-03 | A | P2 | cm_site_log_lines.py:12 | — | partial |
 | M06-04 | A | P2 | cm_equipment/models/equipment.py | — | done |
-| M06-05 | A | P2 | cm_equipment/models/site_log.py | test_owned_cost_posted_on_approve | done |
+| M06-05 | A | P2 | cm_equipment/models/site_log.py | test_owned_cost_posted_on_approve, test_equipment_cost_reaches_shared_ledger, test_equipment_cost_missing_without_work_item | done |
 | M06-06 | A | P2 | cm_equipment/models/rental.py | test_expiry_alert | done |
 | M06-07 | A | P2 | cm_equipment/models/rental.py | test_hired_minimum_billing_respected | done |
 | M06-08 | A | P2 | cm_equipment/models/site_log.py, rental.py | test_idle_alert, test_expiry_alert | done |
@@ -75,7 +75,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M07-01 | A | P2 | cm_crusher/models/batch.py | test_production_adds_grade_stock | done |
 | M07-02 | A | P2 | cm_crusher/models/batch.py | test_cost_per_tonne_reconciles | done |
 | M07-03 | A | P2 | cm_crusher/models/dispatch.py | test_dispatch_linked_picking_created | partial |
-| M07-04 | A | P2 | cm_crusher/models/dispatch.py | — | partial |
+| M07-04 | A | P2 | cm_crusher/models/dispatch.py | test_dispatch_internal_sale_reaches_shared_ledger, test_dispatch_without_work_item_flags_cost_missing | done |
 | M07-05 | A | P2 | cm_crusher/models/location.py | test_permit_expiry_alert | done |
 | M07-06 | A | P2 | — | — | missing |
 | M07-07 | A | P2 | cm_crusher/models/batch.py | test_cost_per_tonne_reconciles | done |

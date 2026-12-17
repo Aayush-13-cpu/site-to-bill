@@ -5,7 +5,7 @@
     "category": "Inventory/Inventory",
     "author": "Site-to-Bill",
     "license": "LGPL-3",
-    "depends": ["stock", "cm_base", "cm_store"],
+    "depends": ["stock", "cm_base", "cm_store", "cm_ledger"],
     "data": [
         "security/cm_crusher_security.xml",
         "security/ir.model.access.csv",
