@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_cm_document_form" model="ir.ui.view">
+        <field name="name">cm.document.form</field>
+        <field name="model">cm.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="is_latest" invisible="1"/>
+                    <button name="action_new_version_wizard" type="object" string="Upload new version"
+                            class="btn-primary" invisible="not is_latest or not id"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Superseded" bg_color="text-bg-warning" invisible="is_latest"/>
+                    <group>
+                        <group>
+                            <field name="name" readonly="id"/>
+                            <field name="category" readonly="id"/>
+                            <field name="project_id" readonly="id"/>
+                            <field name="version"/>
+                            <field name="previous_version_id" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="file_name" readonly="id"/>
+                            <field name="file_data" filename="file_name" readonly="id"/>
+                            <field name="res_model" readonly="id"/>
+                            <field name="res_id" readonly="id"/>
+                            <field name="date"/>
+                            <field name="date_bs"/>
+                            <field name="uploaded_by_id"/>
+                        </group>
+                    </group>
+                    <field name="note" placeholder="Note"/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cm_document_tree" model="ir.ui.view">
+        <field name="name">cm.document.tree</field>
+        <field name="model">cm.document</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="category"/>
+                <field name="project_id"/>
+                <field name="version"/>
+                <field name="is_latest" decoration-muted="not is_latest"/>
+                <field name="date"/>
+                <field name="uploaded_by_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cm_document_search" model="ir.ui.view">
+        <field name="name">cm.document.search</field>
+        <field name="model">cm.document</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="category"/>
+                <filter name="latest_only" string="Latest version" domain="[('is_latest', '=', True)]"/>
+                <group name="groupby">
+                    <filter name="group_by_project" string="Project" context="{'group_by': 'project_id'}"/>
+                    <filter name="group_by_category" string="Category" context="{'group_by': 'category'}"/>
+                    <filter name="group_by_name" string="Document" context="{'group_by': 'name'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cm_document" model="ir.actions.act_window">
+        <field name="name">Documents</field>
+        <field name="res_model">cm.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'search_default_latest_only': 1}</field>
+    </record>
+
+    <menuitem id="menu_cm_document_root" name="Documents" sequence="86" parent="project.menu_main_pm"
+              action="action_cm_document"/>
+</odoo>

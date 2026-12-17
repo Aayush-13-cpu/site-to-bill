@@ -99,10 +99,10 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M11-03 | A | P4 | cm_audit_finding.py:24 | — | partial |
 | M11-04 | A | P4 | cm_quality/models/test_record.py:50-66 | cm_quality/tests/test_quality.py::test_confirm_with_lab_bill_posts_to_ledger, ::test_confirm_without_cost_code_flags_missing | complete |
 | M11-05 | A | P4 | cm_quality/models/permit.py | cm_quality/tests/test_quality.py::test_permit_expiry_alert_within_30_days | complete |
-| M12-01 | A | P4 | — | — | missing |
+| M12-01 | A | P4 | cm_documents/models/document.py | cm_documents/tests/test_documents.py::test_new_version_supersedes_without_changing_the_old_one, ::test_old_version_cannot_be_edited, ::test_cannot_delete_a_version, ::test_cannot_supersede_an_already_superseded_version | complete |
 | M12-02 | A | P4 | cm_site_app/models/cm_sync_operation.py:_cm_attach, cm_store/models/sync.py | cm_store/tests/test_store.py::test_challan_photo_attaches_to_receipt_by_uuid_and_hash; cm_site_app/tests/test_ops.py::test_attachment_only_for_registered_models | partial |
 | M12-03 | A | P4 | site-app/src/store.ts:107 | site-app/src/sync.test.ts; test_sync.py photo idempotency | complete |
-| M12-04 | A | P4 | cm_dpr/models/ir_attachment.py:10 | — | partial |
+| M12-04 | A | P4 | cm_documents/security/cm_documents_security.xml, cm_dpr/models/ir_attachment.py:10 | cm_documents/tests/test_documents.py::test_hidden_project_is_not_visible | complete |
 | M13-01 | B | P3 | addons/cm_finance/models/alerts.py, addons/cm_finance/models/report.py (_report_daily) | cm_finance/tests/test_reports.py::test_alerts_open_the_right_records | complete |
 | M13-02 | B | P3 | addons/cm_finance/models/report.py | cm_finance/tests/test_reports.py::test_earned_value_cost_and_profit_reconcile_to_source | complete |
 | M13-03 | B | P3 | addons/cm_finance/models/report.py (_value, _report_items) | cm_finance/tests/test_reports.py::test_unknown_figures_are_not_zero | complete |

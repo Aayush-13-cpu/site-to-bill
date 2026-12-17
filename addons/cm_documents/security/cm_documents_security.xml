@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Visibility mirrors cm.location's project rule (cm_base/security/cm_security.xml). -->
+    <record id="cm_document_project_visibility_rule" model="ir.rule">
+        <field name="name">Document: only projects the user can see</field>
+        <field name="model_id" ref="model_cm_document"/>
+        <field name="domain_force">['|',
+            ('project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+
+    <record id="cm_document_pm_rule" model="ir.rule">
+        <field name="name">Document: project manager sees all</field>
+        <field name="model_id" ref="model_cm_document"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+</odoo>
