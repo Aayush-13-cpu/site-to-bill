@@ -1,0 +1,15 @@
+// Tokens from design-system/site-to-bill/MASTER.md (mockup theme).
+.o_cm_gantt {
+    background: #f3f1ec;
+    .o_cm_row { display: grid; grid-template-columns: 240px 1fr 170px; gap: 12px; align-items: center; background: #fff; border: 1px solid #dad8d1; border-radius: 16px; padding: 10px 14px; margin-bottom: 8px; }
+    .o_cm_name { display: grid; }
+    .o_cm_track { position: relative; height: 28px; background: #f3f1ec; border-radius: 8px; }
+    .o_cm_bar { position: absolute; top: 4px; height: 20px; border-radius: 6px; background: #dad8d1; }
+    .o_cm_bar.critical { outline: 2px solid #b3261e; }
+    .o_cm_bar.actual { background: #b34b00; }
+    .o_cm_today { position: absolute; top: -4px; bottom: -4px; width: 2px; background: #1c2023; z-index: 1; }
+    .o_cm_key { display: inline-block; width: 18px; height: 12px; border-radius: 4px; margin-left: 12px; background: #dad8d1; }
+    .o_cm_key.actual { background: #b34b00; }
+    .o_cm_key.critical { outline: 2px solid #b3261e; }
+    @media (max-width: 768px) { .o_cm_row { grid-template-columns: 1fr; } }
+}

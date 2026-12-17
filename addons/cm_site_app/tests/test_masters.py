@@ -21,8 +21,8 @@ class TestMasters(SyncCommon):
         self.loc.user_ids = self.munshi
         m = self.env["cm.site.log"].with_user(self.munshi)._cm_sync_masters()
         self.assertEqual(m["contract"], FIXTURE["contract"])
-        self.assertEqual(set(m), set(FIXTURE) - {"_doc"})
-        self.assertEqual(set(m["user"]), set(FIXTURE["user"]))
+        self.assertLessEqual(set(FIXTURE), set(m))  # other add-ons may add keys (cm_planning, cm_store)
+        self.assertLessEqual(set(FIXTURE["user"]), set(m["user"]))
         for key in ("locations", "boq_items", "cost_codes", "recipes"):
             self.assertTrue(m[key], key)
             self.assertEqual(set(m[key][0]), set(FIXTURE[key][0]), key)

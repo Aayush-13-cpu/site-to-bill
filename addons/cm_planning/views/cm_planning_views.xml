@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_activity_list" model="ir.ui.view"><field name="name">cm.activity.list</field><field name="model">cm.activity</field><field name="arch" type="xml">
+        <list editable="bottom" decoration-danger="is_critical"><field name="project_id"/><field name="boq_item_id"/><field name="name"/><field name="planned_qty"/><field name="unit"/><field name="duration"/><field name="not_before" optional="show"/><field name="predecessor_ids" widget="many2many_tags"/>
+            <field name="date_start"/><field name="date_start_bs" optional="hide"/><field name="date_end"/><field name="date_end_bs" optional="hide"/><field name="slack"/><field name="is_critical"/><field name="planned_pct" widget="progressbar"/><field name="actual_pct" widget="progressbar"/></list></field></record>
+    <record id="cm_activity_search" model="ir.ui.view"><field name="name">cm.activity.search</field><field name="model">cm.activity</field><field name="arch" type="xml">
+        <search><field name="project_id"/><field name="boq_item_id"/><filter name="critical" string="Critical path" domain="[('is_critical', '=', True)]"/>
+            <group><filter name="g_project" string="Project" context="{'group_by': 'project_id'}"/></group></search></field></record>
+    <record id="cm_activity_action" model="ir.actions.act_window"><field name="name">Schedule</field><field name="res_model">cm.activity</field><field name="view_mode">list</field><field name="context">{'search_default_g_project': 1}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_smiling_face">Plan the first activity</p><p>Set the project's start date, then add activities with their working days and what they wait for. Dates and the critical path are worked out for you.</p></field></record>
+    <menuitem id="menu_cm_schedule" name="Schedule" parent="cm_base.menu_cm_root" action="cm_activity_action" sequence="8" groups="cm_base.group_site_engineer"/>
+
+    <record id="project_form_cm_planning" model="ir.ui.view"><field name="name">project.form.cm.planning</field><field name="model">project.project</field><field name="inherit_id" ref="project.edit_project"/><field name="arch" type="xml">
+        <xpath expr="//header" position="inside"><button name="action_cm_schedule" type="object" string="Schedule chart"/></xpath>
+        <xpath expr="//notebook" position="inside"><page name="cm_planning" string="Site reporting"><group><field name="cm_report_due" widget="float_time"/></group></page></xpath></field></record>
+    <record id="cm_site_log_form_planning" model="ir.ui.view"><field name="name">cm.site.log.form.planning</field><field name="model">cm.site.log</field><field name="inherit_id" ref="cm_dpr.cm_site_log_view_form"/><field name="arch" type="xml">
+        <xpath expr="//header" position="inside"><button name="action_create_issue_request" type="object" string="Create issue request" invisible="not work_ids" groups="cm_base.group_site_engineer"/></xpath>
+        <field name="date" position="after"><field name="weather" readonly="state != 'draft'"/><field name="report_late" invisible="not report_late"/></field>
+        <xpath expr="//field[@name='work_ids']/list/field[@name='quantity']" position="before"><field name="planned_qty" optional="show"/></xpath>
+        <xpath expr="//field[@name='work_ids']/list/field[@name='quantity']" position="after"><field name="is_variation" optional="show"/></xpath></field></record>
+</odoo>

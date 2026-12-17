@@ -1,4 +1,4 @@
-# Site App Sync API (v1) — contract 1.1.0
+# Site App Sync API (v1) — contract 1.2.0
 
 Contract between the offline site app (`site-app/`) and Odoo (`addons/cm_site_app`).
 Change this file first, then both sides. All calls are Odoo JSON-RPC (`type="jsonrpc"`), same origin, Odoo session cookie.
@@ -14,7 +14,7 @@ Session expired → JSON-RPC error `code: 100`. The app keeps queuing and asks t
 Params: none. Result:
 ```json
 {
-  "contract": "1.1.0",
+  "contract": "1.2.0",
   "user": {"id": 7, "name": "Hari", "can_submit": true, "site_ids": [5]},
   "projects":  [{"id": 2, "name": "Hospital Block B"}],
   "locations": [{"id": 5, "project_id": 2, "name": "Block B", "site_type": "site"},
@@ -73,13 +73,23 @@ Params: `{"log_id": 12, "uuid": "…", "name": "pour.jpg", "mimetype": "image/jp
 - The app compresses to ~1600 px / JPEG 0.7 (~200 KB) and uploads after the log push returns its `id`.
 Result: `{"id": 44}`
 
+Added in **1.2.0** by `cm_planning` (backward compatible: new optional keys):
+- `projects[].report_due`: `"18:00"`, or `null` when the project has no due time.
+- `user.roles`: any of `manager`, `engineer`, `store`, `finance`. The phone picks the home screen from these.
+- `plan`: `[{project_id, boq_item_id, date, quantity}]` for today and the next 6 days, so targets show without signal.
+- `done_today`: `[{project_id, boq_item_id, quantity}]` already on today's log on the server.
+- `materials`: `[{project_id, product_id, on_hand, days_left, lead_days}]`. `days_left` is `null` until daily use is configured.
+- `crusher`: `[{product_id, quantity}]` in crusher yards. `workers`: `[{id, name, trade}]`. `uoms`: `[{id, name}]` used by recipes.
+- `requisitions`: open and recent material requests with their lines and routes. `approvals`: what waits for this manager, else `[]`.
+- Daily log (§2): optional `weather` (`clear`, `cloudy`, `rain`); labour lines accept `employee_id`, `subcontractor_id`, `boq_item_id`, `hours`.
+
 ## 4. `POST /cm/api/v1/ops/push`  → generic, idempotent operation outbox (since 1.0.0)
 The phone writes every confirmed entry as an **operation** to its IndexedDB outbox (`site-app/src/outbox.ts`) *before*
 showing local success, then sends pending ops in write order. New entities (receipt, issue, transfer, count, equipment
 log, crusher production/dispatch, request …) are added as new `action`s here; no new routes.
 
 Params: `{"ops": [{"op_id": "uuid", "action": "site_log.upsert", "payload": {...}}, …]}` (max 100, sent in order).
-Result: `{"contract": "1.1.0", "results": [{"op_id": "…", "status": "…", "result": {...}?, "error": {"code", "message"}?}]}`
+Result: `{"contract": "1.2.0", "results": [{"op_id": "…", "status": "…", "result": {...}?, "error": {"code", "message"}?}]}`
 
 | status | meaning | phone does |
 |---|---|---|
@@ -95,6 +105,12 @@ Rules (tested in `addons/cm_site_app/tests/test_ops.py`, `site-app/src/outbox.te
   and re-sent with the same `op_id`.
 - Ops belong to the user who queued them; logout never deletes the outbox.
 - Actions in 1.0.0: `site_log.upsert` (payload = §2 `log`).
+- Actions in 1.2.0 (`cm_planning`):
+  - `requisition.upsert`: `{uuid, project_id, boq_item_id, kind: "purchase"|"issue", needed_by, priority: "normal"|"urgent", note, submit, lines: [{uuid, product_id, quantity, uom_id?}]}`.
+    The line list is complete: a line left out was removed. Result `{id, name, state, warning?}`. Already sent and changed: `conflict`.
+  - `approval.decide`: `{kind: "requisition"|"purchase_order"|"bill", id, approve, reason?}`. Managers only. Queued offline it is only an
+    intent: the server checks again on arrival and answers `conflict` if somebody decided first.
+- Error code `closed_period`: the date is before the accounting lock date. Nothing was saved.
 - Shared fixture: `addons/cm_site_app/tests/fixtures/ops_push_v1.json` (both test suites load it; `@name` = test id).
 
 ## 5. Attachments (contract 1.0.0)
@@ -115,5 +131,5 @@ pending. P1 generalises §3 to any owning record (`res_model` + server id) when 
 | `base_version` optimistic concurrency for master edits | planned P1 | add optional `base_version` to op; reject `stale_version` |
 | Cursor/tombstone pull | planned P1 | masters is a full download today (small data) |
 | Dependency-ordered ops (PO → receipt) | partial | ops are sent and applied in write order |
-| Closed-period rejection (`closed_period`) | planned with B (M10) | error code reserved |
+| Closed-period rejection (`closed_period`) | done | `cm_ledger`, `test_closed_period_reaches_the_phone_with_its_code` |
 | Negative-stock prevention on concurrent issues | planned P1 (M05) | stock.quant check inside the op savepoint |

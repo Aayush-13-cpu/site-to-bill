@@ -1,0 +1,205 @@
+{
+ "_doc": "Keys cm_planning adds to POST /cm/api/v1/masters (docs/api/sync.md §3, contract 1.2.0). Figures are the PRD mockups M4 to M6: fixtures only. Loaded by addons/cm_planning/tests/test_report_and_sync.py and site-app/src/engineer/*.test.ts.",
+ "user": {
+  "id": 7,
+  "name": "Asha",
+  "can_submit": true,
+  "roles": [
+   "engineer"
+  ]
+ },
+ "projects": [
+  {
+   "id": 2,
+   "name": "Bridge B-7, Site B",
+   "report_due": "18:00"
+  }
+ ],
+ "locations": [
+  {
+   "id": 5,
+   "project_id": 2,
+   "name": "Pier P2"
+  }
+ ],
+ "boq_items": [
+  {
+   "id": 21,
+   "project_id": 2,
+   "code": "2.1",
+   "name": "Pier P2 footing, M25 concrete",
+   "unit": "m³",
+   "photo_required": false
+  },
+  {
+   "id": 22,
+   "project_id": 2,
+   "code": "2.2",
+   "name": "Rebar fixing, Fe500",
+   "unit": "t",
+   "photo_required": false
+  },
+  {
+   "id": 23,
+   "project_id": 2,
+   "code": "2.3",
+   "name": "Pier P2 shuttering",
+   "unit": "m²",
+   "photo_required": false
+  }
+ ],
+ "products": [
+  {
+   "id": 31,
+   "name": "Cement OPC 53",
+   "uom_id": 1,
+   "uom": "bags"
+  },
+  {
+   "id": 32,
+   "name": "Rebar 16 mm, Fe500",
+   "uom_id": 2,
+   "uom": "kg"
+  },
+  {
+   "id": 33,
+   "name": "Aggregate 20 mm",
+   "uom_id": 3,
+   "uom": "m³"
+  }
+ ],
+ "equipment": [
+  {
+   "id": 41,
+   "name": "Excavator EX-03"
+  },
+  {
+   "id": 42,
+   "name": "Transit mixer TM-02"
+  }
+ ],
+ "trades": [
+  [
+   "mason",
+   "Mason (Dakarmi)"
+  ],
+  [
+   "helper",
+   "Helper / Labour"
+  ]
+ ],
+ "delay_causes": [
+  [
+   "rain",
+   "Rain / Weather"
+  ]
+ ],
+ "logs": [],
+ "recipes": [
+  {
+   "id": 1,
+   "boq_item_id": 21,
+   "product_id": 31,
+   "quantity": 7.5,
+   "uom_id": 1,
+   "wastage_pct": 0
+  },
+  {
+   "id": 2,
+   "boq_item_id": 22,
+   "product_id": 32,
+   "quantity": 1000,
+   "uom_id": 2,
+   "wastage_pct": 0
+  }
+ ],
+ "plan": [
+  {
+   "project_id": 2,
+   "boq_item_id": 21,
+   "date": "2026-12-16",
+   "quantity": 24
+  },
+  {
+   "project_id": 2,
+   "boq_item_id": 22,
+   "date": "2026-12-16",
+   "quantity": 2.5
+  },
+  {
+   "project_id": 2,
+   "boq_item_id": 23,
+   "date": "2026-12-16",
+   "quantity": 60
+  }
+ ],
+ "done_today": [],
+ "materials": [
+  {
+   "project_id": 2,
+   "product_id": 31,
+   "on_hand": 120,
+   "days_left": 1.5,
+   "lead_days": 2
+  },
+  {
+   "project_id": 2,
+   "product_id": 32,
+   "on_hand": 3240,
+   "days_left": 4,
+   "lead_days": 0
+  },
+  {
+   "project_id": 2,
+   "product_id": 33,
+   "on_hand": 90,
+   "days_left": 9,
+   "lead_days": 0
+  }
+ ],
+ "crusher": [
+  {
+   "product_id": 33,
+   "quantity": 400
+  }
+ ],
+ "workers": [
+  {
+   "id": 51,
+   "name": "Hari",
+   "trade": "mason"
+  }
+ ],
+ "requisitions": [
+  {
+   "id": 88,
+   "uuid": null,
+   "name": "R-088",
+   "project_id": 2,
+   "boq_item_id": 21,
+   "needed_by": "2026-12-18",
+   "priority": "normal",
+   "state": "approved",
+   "reason": null,
+   "lines": [
+    {
+     "product_id": 33,
+     "quantity": 40,
+     "unit": "m³",
+     "route": "crusher"
+    }
+   ]
+  }
+ ],
+ "approvals": [],
+ "uoms": [
+  {
+   "id": 1,
+   "name": "bags"
+  },
+  {
+   "id": 2,
+   "name": "kg"
+  }
+ ]
+}

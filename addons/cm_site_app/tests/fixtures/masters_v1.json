@@ -1,7 +1,7 @@
 {
   "_doc": "Contract fixture for POST /cm/api/v1/masters (docs/api/sync.md §1), contract 1.1.0. Keys added in 1.1.0: user.site_ids, locations[].site_type, boq_items[].cost_code_id, cost_codes, recipes, stores. Checked by addons/cm_site_app/tests/test_masters.py and site-app/src/masters.test.ts. 'stores' stays [] until cm_store is installed.",
   "response": {
-    "contract": "1.1.0",
+    "contract": "1.2.0",
     "user": {"id": 7, "name": "Hari", "can_submit": true, "site_ids": [5]},
     "projects": [{"id": 2, "name": "Hospital Block B"}],
     "locations": [

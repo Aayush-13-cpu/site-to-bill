@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Site-to-Bill phone sync API
-  version: 1.1.0
+  version: 1.2.0
   description: |
     Machine-readable view of docs/api/sync.md (the prose contract wins on conflict).
     Transport is Odoo JSON-RPC 2.0 over POST, same origin, Odoo session cookie:
@@ -67,7 +67,7 @@ components:
       required: [op_id, action, payload]
       properties:
         op_id: {type: string, minLength: 1, maxLength: 64, description: client UUID; idempotency key}
-        action: {type: string, enum: [site_log.upsert], description: 'P1 adds stock.receipt, stock.issue, stock.transfer, stock.count'}
+        action: {type: string, enum: [site_log.upsert, requisition.upsert, approval.decide], description: 'payloads: sync.md §4. P1 adds stock.receipt, stock.issue, stock.transfer, stock.count'}
         payload: {description: 'action-specific; site_log.upsert -> SiteLog'}
     OpResult:
       type: object
@@ -85,7 +85,7 @@ components:
       type: object
       required: [contract, results]
       properties:
-        contract: {type: string, const: 1.1.0}
+        contract: {type: string, const: 1.2.0}
         results: {type: array, items: {$ref: '#/components/schemas/OpResult'}}
     Masters:
       type: object
