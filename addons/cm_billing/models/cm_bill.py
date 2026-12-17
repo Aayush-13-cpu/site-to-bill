@@ -224,6 +224,9 @@ class CmBill(models.Model):
         for bill in self:
             if bill.state != "draft":
                 raise UserError(_("Only draft bills can be submitted."))
+            if not bill.project_id.cm_billing_terms_confirmed:
+                raise UserError(_("Confirm the project's billing terms (retention, advance, TDS, VAT, payment days) "
+                                  "before submitting a bill."))
             measurements = bill._cm_fill_lines()
             if not any(line.current_qty > 0 for line in bill.line_ids):
                 raise UserError(_("Nothing new to bill: no approved, unbilled measurements up to %s.", bill.period_to))
