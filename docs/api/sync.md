@@ -1,4 +1,4 @@
-# Site App Sync API (v1) — contract 1.0.0
+# Site App Sync API (v1) — contract 1.1.0
 
 Contract between the offline site app (`site-app/`) and Odoo (`addons/cm_site_app`).
 Change this file first, then both sides. All calls are Odoo JSON-RPC (`type="jsonrpc"`), same origin, Odoo session cookie.
@@ -14,11 +14,16 @@ Session expired → JSON-RPC error `code: 100`. The app keeps queuing and asks t
 Params: none. Result:
 ```json
 {
-  "contract": "1.0.0",
-  "user": {"id": 7, "name": "Hari", "can_submit": true},
+  "contract": "1.1.0",
+  "user": {"id": 7, "name": "Hari", "can_submit": true, "site_ids": [5]},
   "projects":  [{"id": 2, "name": "Hospital Block B"}],
-  "locations": [{"id": 5, "project_id": 2, "name": "Block B / Ground Floor"}],
-  "boq_items": [{"id": 9, "project_id": 2, "code": "2.1", "name": "M20 RCC…", "unit": "Cu.M", "photo_required": true}],
+  "locations": [{"id": 5, "project_id": 2, "name": "Block B", "site_type": "site"},
+                {"id": 6, "project_id": 2, "name": "Block B / Ground Floor", "site_type": false}],
+  "boq_items": [{"id": 9, "project_id": 2, "code": "2.1", "name": "M20 RCC…", "unit": "Cu.M", "photo_required": true,
+                 "cost_code_id": 11}],
+  "cost_codes": [{"id": 11, "project_id": 2, "code": "HB-RCC", "name": "RCC works"}],
+  "recipes":   [{"id": 21, "boq_item_id": 9, "product_id": 3, "quantity": 6.5, "uom_id": 31, "wastage_pct": 0}],
+  "stores":    [{"id": 4, "project_id": 2, "location_id": 5, "name": "Block B store"}],
   "products":  [{"id": 3, "name": "OPC Cement", "uom_id": 31, "uom": "Bag (50 kg)"}],
   "equipment": [{"id": 4, "name": "Concrete pump"}],
   "trades":    [["mason", "Mason (Dakarmi)"], …],
@@ -27,6 +32,16 @@ Params: none. Result:
 }
 ```
 `logs` = the user's visible logs of the last 7 days (to show server status). Full download each time (small data).
+
+Added in **1.1.0** (backward compatible: new optional keys; a phone with 1.0.0 masters cached keeps working):
+- `user.site_ids`: top-level locations (sites) the user is assigned to (M01-15).
+- `locations[].site_type`: `site` | `crusher` on top-level locations, `false` on sub-locations (M01-02, M01-11).
+- `boq_items[].cost_code_id` (or `false`) and `cost_codes`: a work item resolves its cost code (M01-05).
+- `recipes`: material per **one BOQ unit** of `boq_item_id`, in `uom_id`, with `wastage_pct` (M01-14). Empty unless the
+  contractor configured them; the app must show "no plan", never a default (PROGRESS.md Q4).
+- `stores`: stores the user may pick. Always `[]` until `cm_store` is installed (it overrides `_cm_sync_stores`).
+- Server rejects a quantity whose unit does not convert to the product's unit (M01-17), e.g. cement bags in litres.
+- Fixture: `addons/cm_site_app/tests/fixtures/masters_v1.json` (checked by `test_masters.py` and `site-app/src/masters.test.ts`).
 
 ## 2. `POST /cm/api/v1/logs/push`  → create/update one day's log (idempotent)
 Params: `{"log": {...}}`
@@ -64,7 +79,7 @@ showing local success, then sends pending ops in write order. New entities (rece
 log, crusher production/dispatch, request …) are added as new `action`s here; no new routes.
 
 Params: `{"ops": [{"op_id": "uuid", "action": "site_log.upsert", "payload": {...}}, …]}` (max 100, sent in order).
-Result: `{"contract": "1.0.0", "results": [{"op_id": "…", "status": "…", "result": {...}?, "error": {"code", "message"}?}]}`
+Result: `{"contract": "1.1.0", "results": [{"op_id": "…", "status": "…", "result": {...}?, "error": {"code", "message"}?}]}`
 
 | status | meaning | phone does |
 |---|---|---|

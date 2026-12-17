@@ -1,0 +1,21 @@
+{
+  "_doc": "Contract fixture for POST /cm/api/v1/masters (docs/api/sync.md §1), contract 1.1.0. Keys added in 1.1.0: user.site_ids, locations[].site_type, boq_items[].cost_code_id, cost_codes, recipes, stores. Checked by addons/cm_site_app/tests/test_masters.py and site-app/src/masters.test.ts. 'stores' stays [] until cm_store is installed.",
+  "response": {
+    "contract": "1.1.0",
+    "user": {"id": 7, "name": "Hari", "can_submit": true, "site_ids": [5]},
+    "projects": [{"id": 2, "name": "Hospital Block B"}],
+    "locations": [
+      {"id": 5, "project_id": 2, "name": "Block B", "site_type": "site"},
+      {"id": 6, "project_id": 2, "name": "Block B / Ground Floor", "site_type": false}
+    ],
+    "boq_items": [{"id": 9, "project_id": 2, "code": "2.1", "name": "M20 RCC", "unit": "Cu.M", "photo_required": true, "cost_code_id": 11}],
+    "cost_codes": [{"id": 11, "project_id": 2, "code": "HB-RCC", "name": "RCC works"}],
+    "recipes": [{"id": 21, "boq_item_id": 9, "product_id": 3, "quantity": 6.5, "uom_id": 31, "wastage_pct": 0}],
+    "stores": [{"id": 4, "project_id": 2, "location_id": 5, "name": "Block B store"}],
+    "products": [{"id": 3, "name": "OPC Cement", "uom_id": 31, "uom": "Bag (50 kg)"}],
+    "equipment": [{"id": 4, "name": "Concrete pump"}],
+    "trades": [["mason", "Mason (Dakarmi)"]],
+    "delay_causes": [["rain", "Rain / Weather"]],
+    "logs": [{"id": 12, "project_id": 2, "date": "2026-11-17", "state": "submitted"}]
+  }
+}

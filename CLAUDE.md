@@ -14,9 +14,12 @@ Promise: *Record once. Know daily. Bill faster.* Source concept: `Construction_S
 - **BS dates (A2, done):** `cm_base/bikram_sambat.py` + `cm_base/static/bs_calendar.json` (majority of 3 open-source
   tables, BS 2000–2086 = 1943-04-14…2030-04-13; outside → "n/a", never guessed). Add a BS field with
   `bs_date_field("date", "date_bs")`; phone app uses the same JSON via `site-app/src/bs.ts`.
-- Roadmap: `docs/planned-improvements.md`. A1, A2, A4, A5 done. **Next: A3 Nepali language**, then deployment
-  (needs a Docker server + domain; Vercel cannot run Odoo).
-- Git: push to the private GitHub repo only when the owner asks. Never commit `.env`, `config/odoo.conf` or database dumps.
+- **Requirements: `Construction_PRD_v2/` is authoritative** (PRD, CONTRACT, DESIGN, ROADMAP, EXECUTION + both PDFs). Two developers:
+  A = masters, stores, transfers, equipment, crusher, quality, documents, sync/theme/migrations; B = tender, DPR, procurement,
+  payroll, payables, finance, dashboards. Status: `docs/prd-v2/` (AUDIT, TRACEABILITY, PROGRESS). Older roadmap
+  `docs/planned-improvements.md` is background only.
+- Git: short-lived branches `feat/<a|b>-<phase>-<task>`, push them and merge to `main` via PR when automated checks pass (ROADMAP.md).
+  Never force-push `main`. Never commit `.env`, `config/odoo.conf` or database dumps.
 - Dev DB `cm_dev` exists only on the owner's first device; a new device starts empty (README). It is in NPR and has demo project "Demo – Hospital Block B", RA-01 (submitted), audit runs, and demo
   logins `engineer` (site engineer) and `manager` (PM + auditor).
 - Upstream: **https://github.com/odoo/odoo.git** (Odoo Community, LGPL-3), branch **`19.0`**, in `odoo/` as a shallow, sparse checkout: all 407 addons **except `l10n_*`** country packs. Add one with `git -C odoo sparse-checkout add addons/l10n_xx`.
@@ -26,18 +29,21 @@ Promise: *Record once. Know daily. Bill faster.* Source concept: `Construction_S
 - **Odoo backend** = system of record. Reuse core apps first: `project`, `stock`, `purchase`, `account`, `uom`, `mail`, `portal`, `maintenance`.
 - **Custom addons** in `addons/`, all prefixed `cm_` (see `docs/PLAN.md` §4).
 - **Site PWA** in `site-app/` (React + TypeScript + Vite, IndexedDB queue). Built output is served **by an Odoo addon** (same origin: no CORS, same session).
-- **Design system**: `design-system/site-to-bill/MASTER.md` (source of truth for colours, type, touch rules).
+- **Design system**: mockup theme from `Construction_PRD_v2/DESIGN.md` + `references/Site app mockups.pdf`, tokens in
+  `design-system/site-to-bill/MASTER.md` and `site-app/src/styles.css`.
 
 ## Non-negotiable rules
 1. **Reuse before build.** Check Odoo core → OCA → only then write a `cm_` model. (skill: `ecc:search-first`)
 2. **Never patch Odoo core.** Extend with `_inherit`, views with `inherit_id` + xpath.
-3. **Phase 1 is site-to-bill only** (DPR → BOQ/measurement → RA/IPC bill). No accounting, HR, or payroll modules until the pilot proves value.
+3. **Scope = PRD v2 modules M01–M13**, phased per `Construction_PRD_v2/ROADMAP.md`. Nothing outside the PRD. Unconfirmed business
+   policy (tax rates, thresholds, wastage, internal rates) is configuration with no invented default; record gaps in PROGRESS.md.
 4. **Approved records are locked.** Changes after approval require a revision; history is kept via `mail.thread` tracking.
 5. **Money** uses `Monetary` fields in NPR. **Quantities** use `uom` rounding and `float_compare`, never `==`.
 6. **Every sync write is idempotent** (`client_uuid` unique per record).
 7. **Dual dates**: store AD (`fields.Date`), display BS + AD. Never store BS as the source of truth.
 8. Every business rule from the slides' "System checks" columns becomes a constraint or check **with a test**.
-9. Site UI follows `MASTER.md`: 48px touch targets, minimal typing, visible sync state, works fully offline.
+9. Site UI follows the mockups and `MASTER.md`: 48px touch targets, minimal typing, visible sync state, works fully offline.
+10. Quantities and hours are decimal (`digits=` on every Float, stored as numeric), never plain float.
 
 ## Project skills (custom, in `.claude/skills/`)
 | Skill | Use when |

@@ -18,6 +18,7 @@ class TestReceivables(TransactionCase):
         cls.project = cls.env["project.project"].create({
             "name": "AR Site", "privacy_visibility": "employees", "partner_id": cls.client.id, "user_id": cls.pm.id,
             "cm_retention_pct": 5, "cm_tds_pct": 0, "cm_vat_pct": 0, "cm_payment_days": 42,
+            "cm_billing_terms_confirmed": True,
         })
         cls.loc = cls.env["cm.location"].create({"name": "Block A", "project_id": cls.project.id})
         cls.item = cls.env["cm.boq.item"].create({"project_id": cls.project.id, "code": "1", "name": "Slab",

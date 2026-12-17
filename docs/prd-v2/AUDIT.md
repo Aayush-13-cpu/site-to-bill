@@ -7,32 +7,32 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 25 |
-| partial | 36 |
-| missing | 85 |
-| incompatible | 4 |
+| complete | 31 |
+| partial | 38 |
+| missing | 81 |
+| incompatible | 0 |
 | **total** | **150** |
 
 ## M01 Master data — A / P0–P1 [C12–13]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
 | M01-01 | Projects | complete | `project.project` reused; `addons/cm_base/models/project_project.py:4` |
-| M01-02 | Sites | partial | root `cm.location` (`addons/cm_base/models/cm_location.py:5`); no site/crusher kind or own cost centre |
+| M01-02 | Sites | partial | root `cm.location` with `site_type` site/crusher (P1, `cm_base/models/cm_location.py`); own cost centre not yet (needs Q10) |
 | M01-03 | BOQ items | complete | `addons/cm_boq/models/cm_boq_item.py:25`, tests `addons/cm_boq/tests/test_boq.py` |
 | M01-04 | Work packages | partial | free-text `section` only (`cm_boq_item.py:36`) |
-| M01-05 | Cost codes; a work item resolves its cost code | missing | no cost-code model or field |
+| M01-05 | Cost codes; a work item resolves its cost code | complete | P1: `cm.cost.code` + `cm.boq.item.cost_code_id` (`cm_boq/models/cm_masters.py`); `cm_boq/tests/test_masters.py` |
 | M01-06 | Vendors / clients | partial | `res.partner` (core); client = `project.partner_id` used in `cm_billing/models/cm_bill.py:66`; no vendor fields |
 | M01-07 | Employees | missing | `hr` not installed |
 | M01-08 | Materials | partial | `product.product` in masters (`cm_site_app/models/cm_site_log.py:77`); no catalog categories |
 | M01-09 | Machines | partial | `maintenance.equipment` (`cm_dpr/__manifest__.py:8`); no ownership/cost fields |
 | M01-10 | Stores | missing | `stock` not installed |
-| M01-11 | Crusher | missing | — |
+| M01-11 | Crusher | partial | P1: top-level location `site_type = crusher`; crusher operations are M07 (P2) |
 | M01-12 | Units | complete | Nepali units `addons/cm_base/data/uom_data.xml:5-17`, aliases `cm_boq_item.py:5` |
 | M01-13 | Internal rates | missing | — |
-| M01-14 | Material recipes with wastage | missing | — |
-| M01-15 | Role and site assignments | partial | groups `cm_base/security/cm_security.xml`; project-level visibility only (ROLES.md) |
+| M01-14 | Material recipes with wastage | complete | P1: `cm.recipe.line` (qty per BOQ unit, unit, wastage %), no seeded values (Q4); `test_masters.py` |
+| M01-15 | Role and site assignments | partial | groups + P1 `cm.location.user_ids` on sites (synced as `user.site_ids`); access still project-level, site filter used by stores (P1) |
 | M01-16 | Invalid references rejected | partial | same-project checks `cm_dpr/models/cm_site_log_lines.py:65`, `cm_location.py:37` |
-| M01-17 | Incompatible units rejected | missing | no unit-category check on issue/receipt |
+| M01-17 | Incompatible units rejected | partial | P1: `check_unit_compatible` (Odoo 19 common reference unit) on DPR material + recipe lines; receipt/issue in `cm_store` |
 | M01-18 | Offline users select cached authorized masters | complete | `/cm/api/v1/masters` as user + IndexedDB cache `site-app/src/store.ts:104`, test `test_sync.py:test_masters_respect_visibility_and_roles` |
 
 ## M02 Tender, estimation, contracts — B / P4 [C2–3,12,14,19]
@@ -135,7 +135,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 |---|---|---|---|
 | M10-01 | Ledger via existing Odoo accounting, no parallel ledger | missing | `account` not installed |
 | M10-02 | RA bill, payment certificate | complete | `cm_billing/models/cm_bill.py:23`, `test_billing.py` |
-| M10-03 | Retention, mobilisation advance/recovery, VAT/TDS using **approved policy** | incompatible | computed correctly but hardcoded defaults VAT 13 %, TDS 1.5 %, retention 5 % (`cm_billing/models/project_project.py:9-14`) are not an approved policy record; must become explicit unset config |
+| M10-03 | Retention, mobilisation advance/recovery, VAT/TDS using **approved policy** | complete | no invented defaults; `cm_billing_terms_confirmed` gates submit (`cm_billing/models/cm_bill.py` action_submit); migration `cm_billing/migrations/19.0.1.1.0/post-migrate.py`; tests `test_billing.py::test_billing_terms_have_no_invented_defaults`, `::test_submit_requires_confirmed_billing_terms`; rates themselves remain business config (Q5) |
 | M10-04 | Receivables, due dates, ageing | complete | `cm_bill.py:66-73`, `test_receivables.py` |
 | M10-05 | Site daily expense/payable note | missing | — |
 | M10-06 | Project costing / P&L, cost-code totals reconcile | missing | — |
@@ -187,9 +187,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | X-12 | ≤ 3 taps, dropdowns, favourites, last-used defaults, minimal mandatory fields | partial | dropdowns/pref store `store.ts:108`; no favourites |
 | X-13 | Barcode/QR where possible | missing | — |
 | X-14 | Short in-app tips | missing | — |
-| X-15 | Decimal quantities and money (no float) | incompatible | money is `Monetary` (numeric) ✓; `hours_worked`, `idle_hours`, `fuel_litres`, `ot_hours`, delay `hours` are `fields.Float` without digits → `float8` (`cm_site_log_lines.py:81,111-113,127`); quantities with `digits` are numeric ✓ |
+| X-15 | Decimal quantities and money (no float) | complete | P1: hour/fuel/OT/delay floats get `digits=(16, 2)` → numeric (`cm_site_log_lines.py` `HOURS`); `test_hours_and_fuel_are_decimal_not_float` |
 | X-16 | Sample PDF values only in fixtures/demo | complete | P0 fixture `addons/cm_site_app/tests/fixtures/ops_push_v1.json` |
-| X-17 | Phase-1 scope rule in CLAUDE.md ("no accounting/HR/payroll") | incompatible | PRD v2 P1 includes accounting + payroll; PRD wins (ADR 0001) — CLAUDE.md needs owner update |
+| X-17 | Phase-1 scope rule in CLAUDE.md ("no accounting/HR/payroll") | complete | CLAUDE.md rule 3 now = PRD v2 M01–M13 scope per ROADMAP (commit 34eb084) |
 
 ## SYNC Offline-first protocol (CONTRACT.md 1–6, PWA rules) — A / P0
 | ID | Requirement | Status | Evidence / gap |
@@ -217,7 +217,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
 | DES-01 | Theme tokens from mockup | complete (P0) | `site-app/src/styles.css :root`, ADR 0003 |
-| DES-02 | Previous theme (MASTER.md navy/amber) | incompatible | replaced in P0 for PWA + office brand var; MASTER.md marked superseded |
+| DES-02 | Previous theme (MASTER.md navy/amber) | complete | MASTER.md colour tokens rewritten to mockup theme; CLAUDE.md design-system line updated (commit 34eb084) |
 | DES-03 | M1 Store home | missing | P1 |
 | DES-04 | M2 Receive material | missing | P1 |
 | DES-05 | M3 Issue material | missing | P1 |

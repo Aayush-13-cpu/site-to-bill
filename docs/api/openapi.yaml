@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Site-to-Bill phone sync API
-  version: 1.0.0
+  version: 1.1.0
   description: |
     Machine-readable view of docs/api/sync.md (the prose contract wins on conflict).
     Transport is Odoo JSON-RPC 2.0 over POST, same origin, Odoo session cookie:
@@ -85,19 +85,25 @@ components:
       type: object
       required: [contract, results]
       properties:
-        contract: {type: string, const: 1.0.0}
+        contract: {type: string, const: 1.1.0}
         results: {type: array, items: {$ref: '#/components/schemas/OpResult'}}
     Masters:
       type: object
       required: [contract, user, projects, locations, boq_items, products, equipment, trades, delay_causes, logs]
       properties:
         contract: {type: string}
-        user: {type: object, properties: {id: {type: integer}, name: {type: string}, can_submit: {type: boolean}}}
+        user: {type: object, properties: {id: {type: integer}, name: {type: string}, can_submit: {type: boolean}, site_ids: {type: array, items: {type: integer}, description: since 1.1.0}}}
         projects: {type: array, items: {type: object, properties: {id: {type: integer}, name: {type: string}}}}
-        locations: {type: array, items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, name: {type: string}}}}
+        locations: {type: array, items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, name: {type: string}, site_type: {enum: [site, crusher, false], description: 'since 1.1.0; false on sub-locations'}}}}
         boq_items:
           type: array
-          items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, code: {type: string}, name: {type: string}, unit: {type: string}, photo_required: {type: boolean}}}
+          items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, code: {type: string}, name: {type: string}, unit: {type: string}, photo_required: {type: boolean}, cost_code_id: {type: [integer, boolean], description: since 1.1.0}}}
+        cost_codes: {description: since 1.1.0, type: array, items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, code: {type: string}, name: {type: string}}}}
+        recipes:
+          description: since 1.1.0. Material per one BOQ unit; configured values only, never defaults.
+          type: array
+          items: {type: object, properties: {id: {type: integer}, boq_item_id: {type: integer}, product_id: {type: integer}, quantity: {type: number}, uom_id: {type: [integer, boolean]}, wastage_pct: {type: number}}}
+        stores: {description: 'since 1.1.0; empty until cm_store is installed', type: array, items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, location_id: {type: integer}, name: {type: string}}}}
         products: {type: array, items: {type: object, properties: {id: {type: integer}, name: {type: string}, uom_id: {type: [integer, boolean]}, uom: {type: string}}}}
         equipment: {type: array, items: {type: object, properties: {id: {type: integer}, name: {type: string}}}}
         trades: {type: array, items: {type: array, items: {type: string}, minItems: 2, maxItems: 2}}

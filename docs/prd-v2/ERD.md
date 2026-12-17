@@ -7,13 +7,13 @@ in its own contract docs; they attach to the same Project / CostCode / Product /
 | CONTRACT entity | Model | Status | Phase |
 |---|---|---|---|
 | Project | `project.project` | done | — |
-| Site | `cm.location` root row (`parent_id = False`) | done (no site/crusher kind flag) | P1 add flag |
+| Site | `cm.location` root row (`parent_id = False`) | done; `site_type` site/crusher, `user_ids` assignment (P1) | done |
 | CostCentre | `account.analytic.account` (project analytic; plant/fleet own accounts) | missing (account not installed) | P1 with B (M10) |
 | WorkItem / BOQ | `cm.boq.item` | done | — |
-| CostCode | `cm.cost.code` (code, name, project, analytic link); `cm.boq.item.cost_code_id` | missing | P1 (M01) |
+| CostCode | `cm.cost.code` (code, name, project; analytic link when B's accounting needs it); `cm.boq.item.cost_code_id` | done | P1 (M01) |
 | Material | `product.product` (+ `product.category` seeded from C16–17 catalog as config) | partial | P1 |
 | Unit | `uom.uom` + `cm_base` Nepali units + `UNIT_ALIASES` | done | — |
-| Recipe | `cm.recipe.line` (boq_item, product, qty per BOQ unit, wastage %) — values configured, never sample | missing | P1 (M01) |
+| Recipe | `cm.recipe.line` (boq_item, product, qty per BOQ unit, uom, wastage %) — values configured, never sample | done | P1 (M01) |
 | Store | `stock.warehouse` per site / crusher (`cm_project_id`, `cm_location_id`) | missing | P1 (M05) |
 | StockMovement | `stock.move` (+ `cm_boq_item_id`, `cm_cost_code_id`, `client_uuid`) | missing | P1 |
 | Receipt | incoming `stock.picking` from B's `purchase.order` (+ vehicle, challan no., condition, photo) | missing | P1 |

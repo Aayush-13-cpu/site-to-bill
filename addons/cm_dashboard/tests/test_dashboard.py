@@ -72,7 +72,8 @@ class TestOverview(TransactionCase):
         client = self.env["res.partner"].create({"name": "Dashboard Client"})
         project = self.env["project.project"].create({
             "name": "AAC Billed Site", "privacy_visibility": "employees", "partner_id": client.id,
-            "cm_retention_pct": 0, "cm_tds_pct": 0, "cm_vat_pct": 0})
+            "cm_retention_pct": 0, "cm_tds_pct": 0, "cm_vat_pct": 0, "cm_payment_days": 42,
+            "cm_billing_terms_confirmed": True})
         loc = self.env["cm.location"].create({"name": "Block A", "project_id": project.id})
         item = self.env["cm.boq.item"].create({"project_id": project.id, "code": "1", "name": "Slab", "unit": "cum",
                                                "quantity": 10, "rate": 1000})
