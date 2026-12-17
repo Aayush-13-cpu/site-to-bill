@@ -11,6 +11,7 @@
   locked from the moment the order is sent for approval.
 - Users with the role Crusher Supervisor could not record production or dispatch.
 - The vendor list was empty until a vendor had a bill.
+- After login, the office opened Odoo's chat. It now opens Construction > Overview.
 - The Nepali text on the store's two main buttons was hard to read.
 
 **New**

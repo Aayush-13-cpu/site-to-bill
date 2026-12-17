@@ -6,7 +6,7 @@ descriptions; no two branches bump the same module version — rebase and take t
 
 | Module | Version | Migration scripts | Notes |
 |---|---|---|---|
-| cm_base | 19.0.1.1.1 | none | B, P4 (1.1.1): three abstract mixins, no schema change. A, P1: `cm.location.site_type` (stored compute: existing top-level rows become `site`), `user_ids` (new m2m table) |
+| cm_base | 19.0.1.1.2 | none | B (1.1.2): Construction is the first app after login; no schema change. B, P4 (1.1.1): three abstract mixins, no schema change. A, P1: `cm.location.site_type` (stored compute: existing top-level rows become `site`), `user_ids` (new m2m table) |
 | cm_boq | 19.0.1.1.0 | none | P1: new models `cm.cost.code`, `cm.recipe.line`, field `cost_code_id`; new dependency `product` (already installed via cm_dpr) |
 | cm_dpr | 19.0.1.1.0 | none | P1 (X-15): `ot_hours`, `hours_worked`, `idle_hours`, `fuel_litres`, delay `hours` float8 → numeric; the ORM casts the column in place on `-u` (Float `column_cast_from` includes float8), values kept, rounded to 2 decimals |
 | cm_plant_finance | 19.0.1.0.0 | none | B: new, installs itself when cm_equipment, cm_crusher, cm_finance and cm_store_procurement are present |

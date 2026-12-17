@@ -99,3 +99,11 @@ class TestOverview(TransactionCase):
         data = self.env["cm.dashboard"].with_user(self.munshi).get_overview()
         self.assertEqual(data["kpis"]["findings"]["high"], 0)  # not assigned to the munshi
         self.assertFalse(data["user"]["is_auditor"])
+
+    def test_login_opens_the_construction_overview(self):
+        """X-11: Odoo opens the first app, so ours must come before its chat."""
+        Menu = self.env["ir.ui.menu"].with_user(self.munshi)
+        visible = Menu.browse(Menu._visible_menu_ids()).sorted(lambda m: (m.sequence, m.id))
+        first = visible.filtered(lambda m: not m.parent_id)[:1]
+        self.assertEqual(first, self.env.ref("cm_base.menu_cm_root"))
+        self.assertEqual(visible.filtered(lambda m: m.parent_id == first)[:1], self.env.ref("cm_dashboard.menu_cm_overview"))
