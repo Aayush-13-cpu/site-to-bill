@@ -1,0 +1,52 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  phone-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm, cache-dependency-path: site-app/package-lock.json}
+      - run: npm ci
+        working-directory: site-app
+      - run: npm test
+        working-directory: site-app
+      - run: npm run build
+        working-directory: site-app
+      - name: Committed build is up to date
+        run: git diff --exit-code --stat -- addons/cm_site_app/static/app && test -z "$(git status --porcelain -- addons/cm_site_app/static/app)"
+  odoo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Settings files with throwaway passwords
+        run: |
+          sed "s/change-me/$(openssl rand -hex 24)/" .env.example > .env
+          sed "s/change-me/$(openssl rand -hex 24)/" config/odoo.conf.example > config/odoo.conf
+      - run: scripts/test-odoo.sh
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fixtures and API descriptions are valid
+        run: |
+          pip install --quiet pyyaml
+          python3 - <<'PY'
+          import json, pathlib, yaml
+          for f in sorted(pathlib.Path(".").glob("addons/*/tests/fixtures/*.json")): json.loads(f.read_text()); print("ok", f)
+          for f in sorted(pathlib.Path("docs/api").glob("*.yaml")):
+              spec = yaml.safe_load(f.read_text()); assert str(spec["openapi"]).startswith("3."), f; print("ok", f, len(spec["paths"]), "paths")
+          PY
+      - name: No secrets committed
+        run: "! git ls-files | grep -E '(^|/)\\.env$|odoo\\.conf$|\\.dump$'"
