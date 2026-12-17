@@ -17,6 +17,7 @@ export function More(c: Ctx & { onLanguage: (l: 'en' | 'ne') => void; onStore?: 
       <main>
         <section className="card"><h2>{t('Project')}</h2>
           <select aria-label="Project" value={c.projectId} onChange={(e) => c.setProject(Number(e.target.value))}>{c.masters.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></section>
+        <button className="btn secondary wide" onClick={() => c.go('expense')}>Enter a site expense</button>
         {c.onStore && <button className="btn secondary wide" onClick={c.onStore}>Open the store</button>}
         <section className="card"><h2>{t('Language')}</h2><Chips label="Language" options={[['en', 'English'], ['ne', 'नेपाली']]} value={getLang()} onChange={c.onLanguage} /></section>
         <section className="card"><h2>Sending</h2><p className="hint">{c.lastSync ? `Last sent and updated: ${new Date(c.lastSync).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}` : 'Not updated yet on this phone.'}</p>

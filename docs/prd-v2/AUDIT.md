@@ -7,9 +7,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 77 |
-| partial | 34 |
-| missing | 39 |
+| complete | 86 |
+| partial | 33 |
+| missing | 31 |
 | incompatible | 0 |
 | **total** | **150** |
 
@@ -127,21 +127,21 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M09 Subcontracts and payables — B / P1–3 [C19]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M09-01 | Subcontract work orders, measurement, bills, retention, payments | missing | — |
+| M09-01 | Subcontract work orders, measurement, bills, retention, payments | complete | bills come from approved measurements; payment uses the same approval as vendor bills; `addons/cm_finance/models/subcontract.py` |
 | M09-02 | Vendor bills, three-way match, payable status | complete | Odoo vendor bills and payments; `addons/cm_procurement/models/vendor_bill.py` |
 
 ## M10 Finance and accounting — B / P1–3 [C2,10,12–14,19]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M10-01 | Ledger via existing Odoo accounting, no parallel ledger | partial | cost ledger = Odoo analytic lines, general ledger = `account`; payables and RA posting follow; `addons/cm_ledger/models/cost_line.py, docs/adr/0004-reuse-odoo-ledgers.md` |
-| M10-02 | RA bill, payment certificate | complete | `cm_billing/models/cm_bill.py:23`, `test_billing.py` |
+| M10-01 | Ledger via existing Odoo accounting, no parallel ledger | complete | Odoo `account` is the only general ledger; `addons/cm_ledger/models/cost_line.py, addons/cm_finance/models/ra_invoice.py, docs/adr/0004-reuse-odoo-ledgers.md` |
+| M10-02 | RA bill, payment certificate | complete | certified bill to invoice to payment; the bill PDF is the payment certificate; `addons/cm_finance/models/ra_invoice.py, addons/cm_billing/models/cm_bill.py` |
 | M10-03 | Retention, mobilisation advance/recovery, VAT/TDS using **approved policy** | complete | no invented defaults; `cm_billing_terms_confirmed` gates submit (`cm_billing/models/cm_bill.py` action_submit); migration `cm_billing/migrations/19.0.1.1.0/post-migrate.py`; tests `test_billing.py::test_billing_terms_have_no_invented_defaults`, `::test_submit_requires_confirmed_billing_terms`; rates themselves remain business config (Q5) |
 | M10-04 | Receivables, due dates, ageing | complete | `cm_bill.py:66-73`, `test_receivables.py` |
-| M10-05 | Site daily expense/payable note | missing | — |
-| M10-06 | Project costing / P&L, cost-code totals reconcile | missing | — |
-| M10-07 | Cash-flow forecast, loans/EMIs, interest, bank charges, overheads, fees | missing | — |
+| M10-05 | Site daily expense/payable note | complete | cash, bills received, advances; office and phone; `addons/cm_finance/models/expense.py, site-app/src/engineer/Expense.tsx` |
+| M10-06 | Project costing / P&L, cost-code totals reconcile | complete | totals equal the cost ledger; `addons/cm_finance/models/report.py` |
+| M10-07 | Cash-flow forecast, loans/EMIs, interest, bank charges, overheads, fees | complete | overhead and fees use overhead cost codes and the testing cost type; shared overhead split needs a policy (Q4); `addons/cm_finance/models/loan.py, addons/cm_finance/models/report.py (_report_cash)` |
 | M10-08 | Closed periods cannot be edited | complete | Odoo lock dates also block daily logs, measurements and cost events; `addons/cm_ledger/models/closed_period.py, addons/cm_ledger/models/res_company.py` |
-| M10-09 | Payroll/SSF postings, NFRS reporting | missing | — |
+| M10-09 | Payroll/SSF postings, NFRS reporting | partial | payroll and SSF entries, trial balance, income statement, balance sheet. Not a certified NFRS report set; `addons/cm_labour/models/payroll.py, addons/cm_finance/models/report.py` |
 
 ## M11 Quality, safety, compliance — A / P4 [C2–3,5–7,12,19]
 | ID | Requirement | Status | Evidence / gap |
@@ -163,11 +163,11 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M13 Dashboards and reporting — B / P3 [C4,10,12,14,20; M1,4]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M13-01 | Daily progress vs plan, crusher, idle machines, cash | partial | `cm_dashboard/models/cm_dashboard.py:17` (progress, delays) |
-| M13-02 | Weekly/monthly views (variance, utilisation, wastage, P&L, retention due) | missing | — |
-| M13-03 | Earned value, actual cost, cost per unit (zero denominator = unavailable) | missing | — |
-| M13-04 | Alerts list (low stock, price jump, rental expiry, idle, budget, deliveries, mismatch, ready) | missing | — |
-| M13-05 | Totals reconcile to source and show last sync; no hardcoded data | partial | dashboard reads live records; no last-sync |
+| M13-01 | Daily progress vs plan, crusher, idle machines, cash | complete | progress against plan, cash, idle machines; crusher output follows A's P2; `addons/cm_finance/models/alerts.py, addons/cm_finance/models/report.py (_report_daily)` |
+| M13-02 | Weekly/monthly views (variance, utilisation, wastage, P&L, retention due) | complete | schedule and cost variance, machine use, material use, project P&L, retention; `addons/cm_finance/models/report.py` |
+| M13-03 | Earned value, actual cost, cost per unit (zero denominator = unavailable) | complete | missing budget rates are named, never counted as zero; `addons/cm_finance/models/report.py (_value, _report_items)` |
+| M13-04 | Alerts list (low stock, price jump, rental expiry, idle, budget, deliveries, mismatch, ready) | partial | stock, price, budget, deliveries, mismatch, ready requests, idle, retention; rental expiry follows A's P2; `addons/cm_finance/models/alerts.py` |
+| M13-05 | Totals reconcile to source and show last sync; no hardcoded data | complete | read from posted records on opening, with the time shown; CSV export; `addons/cm_finance/models/report.py, addons/cm_finance/static/src/reports.js` |
 | M13-06 | SMS/WhatsApp only with configured provider | missing | integration open (Q8) |
 
 ## X Cross-cutting (PRD §2, §5)

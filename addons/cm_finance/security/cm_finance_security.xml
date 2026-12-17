@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_subcontract_company" model="ir.rule"><field name="name">Subcontract: company</field><field name="model_id" ref="model_cm_subcontract"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+    <record id="rule_loan_company" model="ir.rule"><field name="name">Loan: company</field><field name="model_id" ref="model_cm_loan"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+    <record id="rule_expense_own" model="ir.rule"><field name="name">Site expense: own entries</field><field name="model_id" ref="model_cm_site_expense"/><field name="domain_force">[('create_uid', '=', user.id)]</field><field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/></record>
+    <record id="rule_expense_finance" model="ir.rule"><field name="name">Site expense: finance sees all</field><field name="model_id" ref="model_cm_site_expense"/><field name="domain_force">[('company_id', 'in', company_ids)]</field><field name="groups" eval="[(4, ref('cm_ledger.group_accountant'))]"/></record>
+    <!-- Finance reads RA bills to post them; measuring and certifying stay with QS and PM. -->
+    <record id="access_bill_accountant" model="ir.model.access"><field name="name">cm.bill accountant</field><field name="model_id" ref="cm_billing.model_cm_bill"/><field name="group_id" ref="cm_ledger.group_accountant"/><field name="perm_read" eval="True"/></record>
+    <record id="access_bill_line_accountant" model="ir.model.access"><field name="name">cm.bill.line accountant</field><field name="model_id" ref="cm_billing.model_cm_bill_line"/><field name="group_id" ref="cm_ledger.group_accountant"/><field name="perm_read" eval="True"/></record>
+    <record id="rule_bill_accountant" model="ir.rule"><field name="name">Bill: finance reads all</field><field name="model_id" ref="cm_billing.model_cm_bill"/><field name="domain_force">[('company_id', 'in', company_ids)]</field><field name="groups" eval="[(4, ref('cm_ledger.group_accountant'))]"/></record>
+    <record id="rule_bill_line_accountant" model="ir.rule"><field name="name">Bill line: finance reads all</field><field name="model_id" ref="cm_billing.model_cm_bill_line"/><field name="domain_force">[('bill_id.company_id', 'in', company_ids)]</field><field name="groups" eval="[(4, ref('cm_ledger.group_accountant'))]"/></record>
+</odoo>

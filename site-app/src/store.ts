@@ -58,6 +58,7 @@ export type Masters = {
   crusher?: { product_id: number; quantity: number }[]
   workers?: { id: number; name: string; trade: string | null }[]
   uoms?: { id: number; name: string }[]
+  overhead_codes?: number[]
   requisitions?: ServerRequest[]
   approvals?: Approval[]
   // 1.2.0, filled by cm_store for users with the store role (docs/api/sync.md §1)

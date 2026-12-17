@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_subcontract_qs,cm.subcontract qs,model_cm_subcontract,cm_base.group_qs,1,1,1,1
+access_subcontract_accountant,cm.subcontract accountant,model_cm_subcontract,cm_ledger.group_accountant,1,0,0,0
+access_subcontract_line_qs,cm.subcontract.line qs,model_cm_subcontract_line,cm_base.group_qs,1,1,1,1
+access_subcontract_line_accountant,cm.subcontract.line accountant,model_cm_subcontract_line,cm_ledger.group_accountant,1,0,0,0
+access_subcontract_measure_qs,cm.subcontract.measure qs,model_cm_subcontract_measure,cm_base.group_qs,1,1,1,1
+access_subcontract_measure_accountant,cm.subcontract.measure accountant,model_cm_subcontract_measure,cm_ledger.group_accountant,1,0,0,0
+access_expense_munshi,cm.site.expense munshi,model_cm_site_expense,cm_base.group_munshi,1,1,1,1
+access_loan_accountant,cm.loan accountant,model_cm_loan,cm_ledger.group_accountant,1,1,1,1
+access_loan_line_accountant,cm.loan.line accountant,model_cm_loan_line,cm_ledger.group_accountant,1,1,1,1
+access_retention_wizard,cm.retention.wizard accountant,model_cm_retention_wizard,cm_ledger.group_accountant,1,1,1,1
