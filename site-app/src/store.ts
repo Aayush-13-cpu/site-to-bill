@@ -32,11 +32,19 @@ export type Draft = {
   server_state?: string
 }
 
+// Keys marked "1.1.0" are optional: a phone may still hold masters cached from a 1.0.0 server.
 export type Masters = {
-  user: { id: number; name: string; can_submit: boolean }
+  contract?: string
+  user: { id: number; name: string; can_submit: boolean; site_ids?: number[] }
   projects: { id: number; name: string }[]
-  locations: { id: number; project_id: number; name: string }[]
-  boq_items: { id: number; project_id: number; code: string; name: string; unit: string; photo_required: boolean }[]
+  locations: { id: number; project_id: number; name: string; site_type?: 'site' | 'crusher' | false }[]
+  boq_items: {
+    id: number; project_id: number; code: string; name: string; unit: string; photo_required: boolean
+    cost_code_id?: number | false
+  }[]
+  cost_codes?: { id: number; project_id: number; code: string; name: string }[] // 1.1.0
+  recipes?: { id: number; boq_item_id: number; product_id: number; quantity: number; uom_id: number | false; wastage_pct: number }[] // 1.1.0
+  stores?: { id: number; project_id: number; location_id: number; name: string }[] // 1.1.0, filled by cm_store
   products: { id: number; name: string; uom_id: number | false; uom: string }[]
   equipment: { id: number; name: string }[]
   trades: [string, string][]

@@ -27,7 +27,7 @@
     ]
   },
   "response": {
-    "contract": "1.0.0",
+    "contract": "1.1.0",
     "results": [
       {"op_id": "0b7d3c1e-5f4a-4c2e-9a51-2f1d7e8c9a01", "status": "applied", "result": {"id": 12, "state": "draft"}},
       {"op_id": "0b7d3c1e-5f4a-4c2e-9a51-2f1d7e8c9a02", "status": "rejected", "error": {"code": "unknown_action", "message": "Unknown action: stock.teleport"}}

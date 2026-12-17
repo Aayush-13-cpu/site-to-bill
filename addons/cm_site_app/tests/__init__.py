@@ -1,1 +1,1 @@
-from . import test_ops, test_sync
+from . import test_masters, test_ops, test_sync
