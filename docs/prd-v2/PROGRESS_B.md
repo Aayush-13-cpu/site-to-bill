@@ -72,6 +72,9 @@ approve again (`cm_plant_finance/tests/test_plant_gate.py`). It found these, now
 **17 Dec 2026, upgrade test.** On a copy of the old database, installing accounting changed the company from NPR to USD and its country to
 the US. `cm_ledger` now keeps what the owner set. See MIGRATIONS.md.
 
+**17 Dec 2026, release 2.0.0-beta.1.** Added the server setup with HTTPS, the tested backup and restore procedure, guides per job,
+workflow diagrams, release notes and INTEGRATION_REPORT.md. Office roles can export to Excel. Vendors are under Procurement > Vendors.
+
 ## Business settings that are still empty (nothing invented)
 
 | Setting | Needed for | Until it is set |

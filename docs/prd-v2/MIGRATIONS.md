@@ -17,8 +17,8 @@ descriptions; no two branches bump the same module version — rebase and take t
 | cm_store_procurement | 19.0.1.0.0 | none | B: new, installs itself when cm_store and cm_procurement are present; marks existing store locations |
 | cm_planning | 19.0.1.0.0 | none | B, P2: new addon; adds `weather` to `cm.site.log`, `cm_report_due` to projects |
 | cm_labour | 19.0.1.0.0 | none | B, P1: new addon; adds worker, work item, subcontractor and hours to `cm.site.log.labour`. Existing lines keep working |
-| cm_procurement | 19.0.1.0.0 | none | B, P1: new addon; adds fields to `purchase.order(.line)`, `account.move`, `stock.location`, `stock.move` |
-| cm_ledger | 19.0.1.0.0 | none | B, P0: new addon; adds `budget_rate`, `is_overhead`, `allowance_qty` |
+| cm_procurement | 19.0.1.0.1 | none | B, release (1.0.1): vendor menu only. P1: new addon; adds fields to `purchase.order(.line)`, `account.move`, `stock.location`, `stock.move` |
+| cm_ledger | 19.0.1.0.1 | none | B, release (1.0.1): export permission only. P0: new addon; adds `budget_rate`, `is_overhead`, `allowance_qty` |
 | cm_site_app | 19.0.1.2.0 | none | P0 (1.1.0): `cm.sync.operation`; P1 (1.2.0): masters contract 1.1.0, no schema change |
 | cm_store | 19.0.1.0.0 | none (new) | P1: fields on `stock.warehouse` / `stock.move`, unique keys on `cm_client_uuid` and `cm_dispatch_move_id`; implies stock groups for storekeeper/PM. Installs `stock` (new dependency in existing DBs) |
 | cm_audit | 19.0.1.0.0 | none | |

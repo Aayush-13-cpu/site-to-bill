@@ -1,0 +1,61 @@
+# Quick guide
+
+One page per job. Read only yours.
+
+The phone app is at your company's address followed by `/site`. Open it once with internet, then choose **Add to Home screen**. After that
+it works without a signal. Everything you save stays on the phone until it is sent.
+
+| On the phone you see | It means |
+|---|---|
+| Synced | The office has it |
+| Waiting to send, or Offline | It is saved on this phone and goes by itself when there is a signal |
+| Needs attention | The office system refused it. Open it to see why, correct it and send again |
+
+Do not clear the browser's data while something is waiting. Use **नेपाली / English** under More to change the language.
+
+## Site engineer
+
+1. Open **Daily report** and follow the steps: Work, Labour, Machines, Photos.
+2. Enter today's quantity for each work item. Yesterday's workers can be copied.
+3. Tap **Send report** before the report time shown on the home screen.
+4. To get material, open **Request material**. The app suggests what today's work needs. Check it, choose the date, and send.
+
+A sent report is locked. If something is wrong, ask the office to send it back.
+
+## Storekeeper
+
+1. **Receive:** choose the order or truck, enter what really arrived, and take a photo of the challan. Mark what is damaged or short.
+2. **Issue:** choose the material, the work item and who takes it. The app warns you when it is more than the work needs.
+3. **Transfer** sends stock to another site. The other store must receive it.
+4. **Count:** enter what you counted. The difference is kept for the office to decide.
+
+## Manager
+
+**On the phone,** open **Approvals**. Each card shows the quantity, the price and the budget left. Approve, or reject with a reason. Approvals
+made offline are sent later, and the office checks them again at that moment.
+
+**In the office,** start at **Construction > Overview**. "Needs attention" lists what is late, over budget, expiring or does not match.
+Click a line to open it.
+
+## Quantity surveyor
+
+1. **BOQ:** import from Excel, then connect each item to a cost code.
+2. **Daily Site Logs:** check and approve. The measurement entries come from the approved reports.
+3. **Measurement Book:** check and approve.
+4. **Bills:** choose the project and the date. Quantities, retention, advance, TDS and VAT are filled in. Submit, then print.
+5. **Contracts:** tenders, estimates, guarantees, variations and extensions of time. Extra work can be billed after its variation is approved.
+
+## Buyer
+
+1. **Procurement > Requests:** open an approved request and create quotes for up to three vendors.
+2. Compare, click **Choose** and write why.
+3. Send the order for approval. A price jump is shown before you order.
+
+## Finance
+
+1. **Configuration > Finance Setup:** set the accounts and rates first. Nothing is guessed.
+2. **Vendor bills:** a bill must match the order and the receipt before the manager can approve payment.
+3. **Wages:** approved attendance becomes wages. Calculate the payroll, have it approved, then post it.
+4. **Project:** set a machine cost code under Site reporting, so machine hours reach the project's cost.
+5. **Finance > Reports:** choose a report and period. **Export CSV** opens in Excel.
+6. To close a month, set **Closed up to** in Finance Setup. After that, nobody can post into it.

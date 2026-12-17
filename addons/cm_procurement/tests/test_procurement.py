@@ -142,3 +142,15 @@ class TestProcurement(ProcurementCase):
         decision = {"kind": "requisition", "id": req.id, "approve": True}
         self.assertEqual(Approval.with_user(self.pm).decide(decision)["state"], "approved")
         self.assertIn("error", Approval.with_user(self.pm).decide(decision))  # decided already: nothing happens twice
+
+    def test_vendor_master(self):
+        """M04: the manager keeps the vendor list, buyers use it and cannot change a vendor's details, sites do not see it."""
+        menu = self.env.ref("cm_procurement.menu_cm_vendors")
+        visible = {u: menu.id in self.env["ir.ui.menu"].with_user(u)._visible_menu_ids() for u in (self.pm, self.buyer, self.engineer)}
+        self.assertEqual(visible, {self.pm: True, self.buyer: True, self.engineer: False})
+        vendor = self.env[menu.action.res_model].with_user(self.pm).with_context(default_supplier_rank=1).create(
+            {"name": "Narayani Steel", "vat": "301234567", "phone": "056-520000"})
+        found = self.env["res.partner"].with_user(self.buyer).search([("supplier_rank", ">", 0), ("vat", "=", "301234567")])
+        self.assertEqual(found, vendor)
+        with self.assertRaises(AccessError):
+            found.write({"vat": "300000000"})

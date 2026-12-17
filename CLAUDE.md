@@ -5,12 +5,17 @@ Promise: *Record once. Know daily. Bill faster.* Source concept: `Construction_S
 
 ## Status
 - New device? Set up with `README.md` first.
-- Built, tested (99 Odoo tests + the phone app's) and installed in `cm_dev`: `cm_base` (roles, locations, Nepali units, navy brand),
-  `cm_boq` (BOQ + Excel import), `cm_dpr` (daily site log, approval/lock, DPR PDF, BOQ progress, delay register, EOT evidence pack),
-  `cm_site_app` (sync API + offline phone app at `/site`, source `site-app/`, contract `docs/api/sync.md`),
-  `cm_audit` (hash-chained append-only trail, 8 checks, findings → closure, audit PDF),
-  `cm_dashboard` (Construction Overview home), `cm_billing` (Measurement Book + RA/IPC bill: retention, advance
-  recovery, TDS, VAT; due dates, ageing, overdue reminders, receivables per client).
+- **Version 2.0.0-beta.1** (`CHANGELOG.md`, `docs/prd-v2/INTEGRATION_REPORT.md`). Requirement status: `docs/prd-v2/TRACEABILITY.md`.
+  - Base: `cm_base` (roles, locations, Nepali units, brand, approval-lock mixins), `cm_boq` (BOQ, cost codes, recipes, Excel import),
+    `cm_audit` (hash-chained trail, checks, findings), `cm_dashboard` (Overview, Needs attention).
+  - Site: `cm_dpr` (daily log, approval/lock, delays, EOT pack), `cm_planning`, `cm_labour` (attendance, wages, payroll),
+    `cm_site_app` (sync API + offline phone app at `/site`, source `site-app/`, contract `docs/api/sync.md`).
+  - Supply: `cm_procurement`, `cm_store`, `cm_equipment`, `cm_crusher`; bridges that install themselves: `cm_store_procurement`,
+    `cm_plant_finance`.
+  - Money: `cm_ledger` (the only way to post a project cost: `env["cm.cost.ledger"].post`), `cm_billing` (MB, RA/IPC bills),
+    `cm_finance` (invoices, subcontracts, loans, reports), `cm_tender` (tenders, estimates, contracts, variations).
+- New approval models inherit `cm.draft.mixin`, their lines `cm.line.lock.mixin`; otherwise the API can skip the approval.
+- Servers, backup, restore: `docs/OPERATIONS.md` (`docker-compose.prod.yml` + `deploy/Caddyfile`).
 - **BS dates (A2, done):** `cm_base/bikram_sambat.py` + `cm_base/static/bs_calendar.json` (majority of 3 open-source
   tables, BS 2000–2086 = 1943-04-14…2030-04-13; outside → "n/a", never guessed). Add a BS field with
   `bs_date_field("date", "date_bs")`; phone app uses the same JSON via `site-app/src/bs.ts`.
@@ -65,8 +70,11 @@ docker compose up -d                       # Odoo at http://127.0.0.1:8069
 docker compose logs -f odoo
 # Create/init the dev DB once (no demo data; Odoo 19 default)
 docker compose run --rm odoo -- -d cm_dev -i base --stop-after-init
-# Install / upgrade an addon
-docker compose run --rm odoo -- -d cm_dev -i <addon> --stop-after-init   # -u to upgrade
+# Install everything / upgrade everything (always -u cm_base: the others share its abstract models)
+docker compose run --rm odoo -- -d cm_dev -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance --stop-after-init
+docker compose run --rm odoo -- -d cm_dev -u cm_base --stop-after-init
+# All Odoo tests on a fresh database
+scripts/test-odoo.sh
 # Odoo tests for one addon (throwaway DB). Already installed in cm_test? Use -u, or 0 tests run.
 docker compose run --rm odoo -- -d cm_test -i <addon> --test-enable --stop-after-init --test-tags /<addon>
 # odoo/ (source checkout) is for reading core code only; Docker runs the image's Odoo.
