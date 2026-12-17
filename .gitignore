@@ -21,3 +21,7 @@ site-app/dist/
 *.tar
 # Book build temp file
 /docs/book/book.html
+# Zip of the PRD package (the unpacked folder is committed)
+/Construction_Development_Package_v2.zip
+# Unfinished book: local only for now
+/docs/book/
