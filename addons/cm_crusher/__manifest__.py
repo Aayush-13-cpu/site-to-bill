@@ -7,7 +7,6 @@
     "license": "LGPL-3",
     "depends": ["stock", "cm_base", "cm_store", "cm_ledger"],
     "data": [
-        "security/cm_crusher_security.xml",
         "security/ir.model.access.csv",
         "data/sequences.xml",
         "views/cm_crusher_views.xml",

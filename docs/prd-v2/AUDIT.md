@@ -95,7 +95,7 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 | M06-01 | Register owned/hired/internal, site, operator | done | `cm_equipment/models/equipment.py`: `ownership_type`, `site_id`, `operator_id` on `maintenance.equipment` |
 | M06-02 | Daily working/idle hours with reasons, fuel | partial | `cm_site_log_lines.py:105-113` (no idle reason, per DPR not per machine) — unchanged, P1 gap |
 | M06-03 | Breakdowns, location | partial | delay cause "equipment" (`cm_site_log_lines.py:12`) — unchanged, P1 gap |
-| M06-04 | Maintenance due by running hours | done | `maintenance_due_hours`/`maintenance_last_hours`/`maintenance_hours_remaining` (computed from approved DPR lines) |
+| M06-04 | Maintenance due by running hours | done | `maintenance_due_hours`/`maintenance_last_hours`/`maintenance_hours_remaining` (computed from approved DPR lines); daily `ir.cron` (`cm_equipment/data/cron.xml`) calls `_cm_check_maintenance_due()`, which opens one `maintenance.request` (`maintenance_type="preventive"`) per machine and never duplicates while one is open — test: `test_preventive_maintenance_triggers_once`, `test_preventive_maintenance_not_due_yet` |
 | M06-05 | Hourly cost rate formula and site charges | done | `cm_equipment/models/site_log.py` `cm.equipment.cost.entry`, posted on DPR approval, reversed on reopen (mirrors `cm.wage.entry`); now also posts `cost_type="equipment"` to the shared `cm.cost.ledger` when the line has a work item + cost code (flagged `cm_cost_missing` otherwise, mirrors `cm_store_procurement`) |
 | M06-06 | Rental agreement: vendor/type/rate/basis, wet/dry, dates, min hours, advance, deductions, bills, document, expiry | done | `cm.equipment.rental`; deductions/bills/payment status deferred — no policy given (Q2/Q6) |
 | M06-07 | Worked vs minimum billed hours; rental vs owned rate | done | `cm.equipment.rental.billed_hours()` = `max(worked, min_guaranteed)` |
@@ -146,11 +146,11 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M11 Quality, safety, compliance — A / P4 [C2–3,5–7,12,19]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M11-01 | Test records (cube, slump, rebar, density/CBR, pile, pressure) linked to work/site/date | missing | — |
-| M11-02 | Inspection and safety checklists, incidents | missing | — |
+| M11-01 | Test records (cube, slump, rebar, density/CBR, pile, pressure) linked to work/site/date | done | `cm.quality.test`, `boq_item_id`/`location_id`/`date`+`date_bs` (`addons/cm_quality/models/test_record.py`); `test_confirm_without_lab_bill_does_not_post` |
+| M11-02 | Inspection and safety checklists, incidents | done | `cm.safety.checklist`(.line) with `any_fail`, `cm.safety.incident` with `action_close` guard (`addons/cm_quality/models/checklist.py`, `incident.py`); `test_checklist_any_fail_computed_from_lines`, `test_incident_close_requires_corrective_action` |
 | M11-03 | Audit evidence | partial | `cm_audit` findings → closure (`cm_audit_finding.py:24`) |
-| M11-04 | Lab bills linked to pour/layer and cost ledger | missing | — |
-| M11-05 | Permits/licences/EIA dates, fees, renewals, expiry visible | missing | — |
+| M11-04 | Lab bills linked to pour/layer and cost ledger | done | `cm.quality.test.action_confirm()` posts `cost_type="testing"` via `cm.cost.ledger`, `cm_cost_missing` fallback when the work item has no cost code (`test_record.py:50-66`); `test_confirm_with_lab_bill_posts_to_ledger`, `test_confirm_without_cost_code_flags_missing` |
+| M11-05 | Permits/licences/EIA dates, fees, renewals, expiry visible | done | `cm.compliance.permit`, `expiry_alert`/`days_until_expiry` at ≤30 days (`addons/cm_quality/models/permit.py`); `test_permit_expiry_alert_within_30_days` |
 
 ## M12 Document control — A / P4 [C2,12–13]
 | ID | Requirement | Status | Evidence / gap |

@@ -1,5 +1,5 @@
 import math
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 
 
 OWNERSHIP = [
@@ -57,3 +57,23 @@ class MaintenanceEquipment(models.Model):
         if target_qty <= 0 or daily_productivity <= 0 or efficiency_factor <= 0:
             raise ValueError("All inputs must be positive")
         return math.ceil(target_qty / daily_productivity / efficiency_factor)
+
+    @api.model
+    def _cm_check_maintenance_due(self):
+        """Preventive maintenance by running hours (deferred from M06 to P4): one open request per machine,
+        never duplicated while one is already open. Scheduled daily by ir.cron."""
+        due = self.search([("maintenance_due_hours", ">", 0)])
+        for eq in due:
+            if eq.maintenance_hours_remaining > 0:
+                continue
+            open_request = self.env["maintenance.request"].search([
+                ("equipment_id", "=", eq.id), ("maintenance_type", "=", "preventive"), ("stage_id.done", "=", False),
+            ], limit=1)
+            if open_request:
+                continue
+            self.env["maintenance.request"].create({
+                "name": _("Preventive maintenance: %(equipment)s is due (%(hours)s running hours since last service)",
+                          equipment=eq.name, hours=int(eq.running_hours_total)),
+                "equipment_id": eq.id,
+                "maintenance_type": "preventive",
+            })

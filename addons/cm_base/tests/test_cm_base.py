@@ -22,11 +22,16 @@ class TestCmBase(TransactionCase):
 
     # Roles -----------------------------------------------------------------
     def test_role_hierarchy(self):
-        for group in ("qs", "site_engineer", "storekeeper", "munshi"):
+        for group in ("qs", "site_engineer", "storekeeper", "operator", "crusher", "munshi"):
             self.assertTrue(self.pm.has_group(f"cm_base.group_{group}"), group)
         self.assertTrue(self.pm.has_group("project.group_project_manager"))
         self.assertTrue(self.engineer.has_group("cm_base.group_munshi"))
         self.assertFalse(self.engineer.has_group("cm_base.group_qs"))
+        operator = new_test_user(self.env, "cm_operator", groups="cm_base.group_operator")
+        self.assertTrue(operator.has_group("cm_base.group_munshi"))
+        self.assertFalse(operator.has_group("cm_base.group_storekeeper"))
+        crusher = new_test_user(self.env, "cm_crusher_sup", groups="cm_base.group_crusher")
+        self.assertTrue(crusher.has_group("cm_base.group_storekeeper"))
         # Munshi must not inherit task/stage delete rights, but can still read projects.
         self.assertFalse(self.munshi.has_group("project.group_project_user"))
         self.assertEqual(self.open_project.with_user(self.munshi).name, "Open Site")

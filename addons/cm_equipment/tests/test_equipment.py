@@ -163,6 +163,34 @@ class TestEquipmentCost(TransactionCase):
         self.assertGreater(wiz.break_even_hours, 0)
         self.assertIn("h", wiz.recommendation)
 
+    def test_preventive_maintenance_triggers_once(self):
+        """Running hours past maintenance_due_hours creates exactly one open preventive request, never duplicated."""
+        eq = self.env["maintenance.equipment"].create({
+            "name": "Roller-01", "ownership_type": "owned", "maintenance_due_hours": 10, "maintenance_last_hours": 0,
+        })
+        log = self.env["cm.site.log"].create({"project_id": self.project.id, "date": "2082-04-21"})
+        self.env["cm.site.log.equipment"].create({"log_id": log.id, "equipment_id": eq.id, "hours_worked": 12})
+        log._set_state({"state": "approved"})
+        self.assertLessEqual(eq.maintenance_hours_remaining, 0)
+        Equipment = self.env["maintenance.equipment"]
+        Equipment._cm_check_maintenance_due()
+        requests = self.env["maintenance.request"].search([("equipment_id", "=", eq.id), ("maintenance_type", "=", "preventive")])
+        self.assertEqual(len(requests), 1)
+        Equipment._cm_check_maintenance_due()  # running again must not duplicate the still-open request
+        self.assertEqual(self.env["maintenance.request"].search_count(
+            [("equipment_id", "=", eq.id), ("maintenance_type", "=", "preventive")]), 1)
+
+    def test_preventive_maintenance_not_due_yet(self):
+        """Below the running-hour threshold, no maintenance request is created."""
+        eq = self.env["maintenance.equipment"].create({
+            "name": "Roller-02", "ownership_type": "owned", "maintenance_due_hours": 100, "maintenance_last_hours": 0,
+        })
+        log = self.env["cm.site.log"].create({"project_id": self.project.id, "date": "2082-04-22"})
+        self.env["cm.site.log.equipment"].create({"log_id": log.id, "equipment_id": eq.id, "hours_worked": 5})
+        log._set_state({"state": "approved"})
+        self.env["maintenance.equipment"]._cm_check_maintenance_due()
+        self.assertFalse(self.env["maintenance.request"].search([("equipment_id", "=", eq.id)]))
+
     def test_transport_trip(self):
         """Transport trip: total_cost = cost_per_trip × tonnes."""
         trip = self.env["cm.transport.trip"].create({

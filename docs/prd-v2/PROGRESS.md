@@ -242,3 +242,30 @@ Joint exit gate (with B): Request → PO → partial receipt → issue → match
     moves stock exactly once; every repeat returns `"duplicate"` with the identical cached result (SYNC-09).
 - Evidence: `cm_store` 15→18 tests, all passing. Full regression across all 16 addons unaffected.
 - P3 for Developer A (reconcile cost APIs + sync stress tests) is now complete per ROADMAP.
+
+### 2026-12-17 — Phase 4, branch `feat/a-p4-quality` (Developer A)
+- Reviewed `docs/prd-v2/ROLES.md` before starting P4 and found P2's equipment/crusher roles were ad-hoc,
+  module-local groups (`cm_equipment.group_cm_equipment_manager`, `cm_crusher.group_cm_crusher_operator`)
+  instead of the `cm_base.group_operator`/`cm_base.group_crusher` roles ROLES.md had already planned. Fixed:
+  added both to `cm_base/security/cm_security.xml` (implied by `group_pm`, mirroring the existing
+  `group_storekeeper`/`group_site_engineer` pattern), deleted the ad-hoc security files, rewrote both addons'
+  `ir.model.access.csv` to reference the shared roles. `cm_base` 13→15 tests.
+- Built `cm_quality` (M11 Quality, Safety & Compliance), reusing the `boq_item_id`/`cost_code_id`/
+  `cm_cost_missing` ledger-bridge pattern from P3's equipment/crusher reconciliation:
+  - `cm.quality.test` (M11-01): cube/slump/rebar/density/pile/pressure test records linked to work item, site,
+    date (+ BS date). `action_confirm()` posts the lab bill as `cost_type="testing"` to `cm.cost.ledger` when the
+    work item has a cost code, else flags `cm_cost_missing` (M11-04).
+  - `cm.safety.checklist`(.line) and `cm.safety.incident` (M11-02): checklists with computed `any_fail`;
+    incidents whose `action_close()` requires a recorded `corrective_action`.
+  - `cm.compliance.permit` (M11-05): permits/licences/EIA with `expiry_alert`/`days_until_expiry`, same ≤30-day
+    pattern as the crusher permit and equipment rental expiry alerts.
+- Closed the deferred M06-04 "maintenance planning" gap: `cm_equipment/data/cron.xml` runs
+  `_cm_check_maintenance_due()` daily, opening one `maintenance.request` per machine past its running-hours
+  threshold and never duplicating one already open. `cm_equipment` 12→14 tests.
+- Evidence: `cm_quality` new addon, 8 tests, all passing on a clean install. Full regression (CI's
+  `scripts/test-odoo.sh`, all 18 addons) → **0 failed, 0 error(s) of 250 tests**.
+- Updated AUDIT.md/TRACEABILITY.md for M06-04 and all of M11 (M11-01/-02/-04/-05 missing → done; M11-03 unchanged,
+  owned by `cm_audit`).
+- Remaining for Developer A per ROADMAP P4: M12 document control (versioned drawings/contracts/correspondence —
+  not started) and the P4 joint exit gate (full requirement matrix, backup/restore/export, permission/offline
+  regression, acceptance evidence — shared with B, not started).
