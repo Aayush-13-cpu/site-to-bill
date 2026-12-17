@@ -9,6 +9,8 @@ Minimal, Swiss, grid-based, high contrast. A **site tool, not an accounting pack
 Dials: variance 3 (calm), motion 2 (subtle), density 7 for office screens and 4 for the site app.
 
 ## Colour tokens
+> **Superseded (2026-12-17):** colours now follow the mockup theme in `Construction_PRD_v2/DESIGN.md` (burnt orange `#B34B00`, warm off-white `#F3F1EC`, charcoal `#1C2023`); live tokens are in `site-app/src/styles.css` `:root`. Touch, type and form rules below still apply. See `docs/adr/0003-mockup-theme.md`.
+
 | Token | Hex | Use | Contrast |
 |---|---|---|---|
 | `--color-navy` | `#0B1F33` | Text, headers, dark surfaces | 16.7:1 on white |

@@ -1,0 +1,156 @@
+# Requirement → test traceability (PRD v2)
+Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD §3 / ROADMAP.md. Python tests live in
+`addons/<module>/tests/`; phone tests in `site-app/src/`. "—" = no project-specific test (core Odoo behaviour, or not built yet).
+
+| ID | Owner | Phase | Implementing file(s) | Test | Status |
+|---|---|---|---|---|---|
+| M01-01 | A | P0–P1 | addons/cm_base/models/project_project.py:4 | — | complete |
+| M01-02 | A | P0–P1 | addons/cm_base/models/cm_location.py:5 | — | partial |
+| M01-03 | A | P0–P1 | addons/cm_boq/models/cm_boq_item.py:25, addons/cm_boq/tests/test_boq.py | cm_boq/tests/test_boq.py | complete |
+| M01-04 | A | P0–P1 | cm_boq_item.py:36 | — | partial |
+| M01-05 | A | P0–P1 | — | — | missing |
+| M01-06 | A | P0–P1 | cm_billing/models/cm_bill.py:66 | — | partial |
+| M01-07 | A | P0–P1 | — | — | missing |
+| M01-08 | A | P0–P1 | cm_site_app/models/cm_site_log.py:77 | — | partial |
+| M01-09 | A | P0–P1 | cm_dpr/__manifest__.py:8 | — | partial |
+| M01-10 | A | P0–P1 | — | — | missing |
+| M01-11 | A | P0–P1 | — | — | missing |
+| M01-12 | A | P0–P1 | addons/cm_base/data/uom_data.xml:5-17, cm_boq_item.py:5 | cm_boq/tests/test_boq.py (unit aliases) | complete |
+| M01-13 | A | P0–P1 | — | — | missing |
+| M01-14 | A | P0–P1 | — | — | missing |
+| M01-15 | A | P0–P1 | cm_base/security/cm_security.xml | — | partial |
+| M01-16 | A | P0–P1 | cm_dpr/models/cm_site_log_lines.py:65, cm_location.py:37 | — | partial |
+| M01-17 | A | P0–P1 | — | — | missing |
+| M01-18 | A | P0–P1 | site-app/src/store.ts:104, test_sync.py:test_masters_respect_visibility_and_roles | test_sync.py::test_masters_respect_visibility_and_roles | complete |
+| M02-01 | B | P4 | cm_boq_item.py:44 | — | partial |
+| M02-02 | B | P4 | — | — | missing |
+| M02-03 | B | P4 | — | — | missing |
+| M02-04 | B | P4 | — | — | missing |
+| M02-05 | B | P4 | cm_boq_item.py:46, cm_dpr/wizards/cm_eot_pack_wizard.py:14 | — | partial |
+| M02-06 | B | P4 | — | — | partial |
+| M03-01 | B | P2 | — | — | missing |
+| M03-02 | B | P2 | cm_dpr/models/cm_boq_item.py:9-18 | — | partial |
+| M03-03 | B | P2 | cm_dpr/models/cm_site_log.py:15, cm_site_log_lines.py:121, test_site_log.py | cm_dpr/tests/test_site_log.py | complete |
+| M03-04 | B | P2 | — | — | missing |
+| M03-05 | B | P2 | cm_billing/models/cm_measurement.py:37, project_project.py:29, test_billing.py | cm_billing/tests/test_billing.py | complete |
+| M03-06 | B | P2 | site-app/src/App.tsx | — | partial |
+| M03-07 | B | P2 | — | — | missing |
+| M03-08 | B | P2 | — | — | missing |
+| M03-09 | B | P2 | site-app/src/store.ts:95, sync.test.ts | site-app/src/sync.test.ts | complete |
+| M03-10 | B | P2 | cm_site_app/models/cm_site_log.py:_cm_sync_photo | test_sync.py (photo tests) | complete |
+| M04-01 | B | P1 | — | — | missing |
+| M04-02 | B | P1 | — | — | missing |
+| M04-03 | B | P1 | — | — | missing |
+| M04-04 | B | P1 | — | — | partial |
+| M04-05 | B | P1 | — | — | missing |
+| M04-06 | B | P1 | — | — | missing |
+| M04-07 | B | P1 | — | — | missing |
+| M04-08 | B | P1 | — | — | missing |
+| M04-09 | B | P1 | — | — | missing |
+| M04-10 | B | P1 | — | — | missing |
+| M05-01 | A | P1 | — | — | missing |
+| M05-02 | A | P1 | cm_site_log_lines.py:88 | — | missing |
+| M05-03 | A | P1 | — | — | missing |
+| M05-04 | A | P1 | — | — | missing |
+| M05-05 | A | P1 | — | — | missing |
+| M05-06 | A | P1 | — | — | missing |
+| M05-07 | A | P1 | — | — | missing |
+| M05-08 | A | P1 | — | — | missing |
+| M05-09 | A | P1 | — | test_ops.py (ledger only) | partial |
+| M05-10 | A | P1 | — | — | missing |
+| M05-11 | A | P1 | — | — | missing |
+| M05-12 | A | P1 | — | — | missing |
+| M06-01 | A | P2 | — | — | partial |
+| M06-02 | A | P2 | cm_site_log_lines.py:105-113 | — | partial |
+| M06-03 | A | P2 | cm_site_log_lines.py:12 | — | partial |
+| M06-04 | A | P2 | — | — | missing |
+| M06-05 | A | P2 | — | — | missing |
+| M06-06 | A | P2 | — | — | missing |
+| M06-07 | A | P2 | — | — | missing |
+| M06-08 | A | P2 | cm_audit/models/cm_audit_finding.py:11-13 | — | partial |
+| M06-09 | A | P2 | — | — | missing |
+| M06-10 | A | P2 | — | — | missing |
+| M06-11 | A | P2 | — | — | missing |
+| M06-12 | A | P2 | — | — | missing |
+| M07-01 | A | P2 | — | — | missing |
+| M07-02 | A | P2 | — | — | missing |
+| M07-03 | A | P2 | — | — | missing |
+| M07-04 | A | P2 | — | — | missing |
+| M07-05 | A | P2 | — | — | missing |
+| M07-06 | A | P2 | — | — | missing |
+| M07-07 | A | P2 | — | — | missing |
+| M08-01 | B | P1–P2 | cm_site_log_lines.py:74-85 | — | partial |
+| M08-02 | B | P1–P2 | — | — | missing |
+| M08-03 | B | P1–P2 | — | — | missing |
+| M08-04 | B | P1–P2 | cm_site_app/models/cm_site_log.py:142 | test_sync.py::test_push_is_idempotent_and_updates_by_uuid | partial |
+| M09-01 | B | P1–P3 | — | — | missing |
+| M09-02 | B | P1–P3 | — | — | missing |
+| M10-01 | B | P1–P3 | — | — | missing |
+| M10-02 | B | P1–P3 | cm_billing/models/cm_bill.py:23, test_billing.py | cm_billing/tests/test_billing.py | complete |
+| M10-03 | B | P1–P3 | cm_billing/models/project_project.py:9-14 | cm_billing/tests/test_billing.py | incompatible |
+| M10-04 | B | P1–P3 | cm_bill.py:66-73, test_receivables.py | cm_billing/tests/test_receivables.py | complete |
+| M10-05 | B | P1–P3 | — | — | missing |
+| M10-06 | B | P1–P3 | — | — | missing |
+| M10-07 | B | P1–P3 | — | — | missing |
+| M10-08 | B | P1–P3 | — | — | missing |
+| M10-09 | B | P1–P3 | — | — | missing |
+| M11-01 | A | P4 | — | — | missing |
+| M11-02 | A | P4 | — | — | missing |
+| M11-03 | A | P4 | cm_audit_finding.py:24 | — | partial |
+| M11-04 | A | P4 | — | — | missing |
+| M11-05 | A | P4 | — | — | missing |
+| M12-01 | A | P4 | — | — | missing |
+| M12-02 | A | P4 | cm_site_app/models/cm_site_log.py:_cm_sync_photo | — | partial |
+| M12-03 | A | P4 | site-app/src/store.ts:107 | site-app/src/sync.test.ts; test_sync.py photo idempotency | complete |
+| M12-04 | A | P4 | cm_dpr/models/ir_attachment.py:10 | — | partial |
+| M13-01 | B | P3 | cm_dashboard/models/cm_dashboard.py:17 | — | partial |
+| M13-02 | B | P3 | — | — | missing |
+| M13-03 | B | P3 | — | — | missing |
+| M13-04 | B | P3 | — | — | missing |
+| M13-05 | B | P3 | — | — | partial |
+| M13-06 | B | P3 | — | — | missing |
+| X-01 | shared | all | — | — | partial |
+| X-02 | shared | all | cm_security.xml, test_cm_base.py | cm_base/tests/test_cm_base.py | complete |
+| X-03 | shared | all | cm_site_log.py:70-80 | cm_dpr/tests/test_site_log.py | complete |
+| X-04 | shared | all | cm_audit/models/cm_audit_log.py:11, test_audit.py | cm_audit/tests/test_audit.py | complete |
+| X-05 | B | all | — | — | missing |
+| X-06 | shared | all | — | — | partial |
+| X-07 | shared | all | — | — | partial |
+| X-08 | shared | all | cm_base/bikram_sambat.py:31-70, test_bikram_sambat.py, site-app/src/bs.test.ts | cm_base/tests/test_bikram_sambat.py; site-app/src/bs.test.ts | complete |
+| X-09 | shared | all | — | — | missing |
+| X-10 | B | all | — | — | missing |
+| X-11 | A/B | all | — | — | missing |
+| X-12 | shared | all | store.ts:108 | — | partial |
+| X-13 | shared | all | — | — | missing |
+| X-14 | shared | all | — | — | missing |
+| X-15 | shared | all | cm_site_log_lines.py:81,111-113,127 | — | incompatible |
+| X-16 | shared | all | addons/cm_site_app/tests/fixtures/ops_push_v1.json | test_ops.py::test_contract_fixture_round_trip; outbox.test.ts::round-trips the shared contract fixture | complete |
+| X-17 | owner | all | — | — | incompatible |
+| SYNC-01 | A | P0 | App.tsx:78 | test_sync.py::test_masters_respect_visibility_and_roles | complete |
+| SYNC-02 | A | P0 | — | — | missing |
+| SYNC-03 | A | P0 | site-app/src/outbox.ts: enqueue, outbox.test.ts | outbox.test.ts::is durable before success… | complete (P0) |
+| SYNC-04 | A | P0 | cm_site_app/models/cm_sync_operation.py, test_ops.py | test_ops.py::test_applied_once_then_duplicate_returns_original_result; outbox.test.ts::keeps everything when offline… | complete (P0) |
+| SYNC-05 | A | P0 | — | — | missing |
+| SYNC-06 | A | P0 | — | outbox.test.ts | partial |
+| SYNC-07 | A | P0 | — | — | missing |
+| SYNC-08 | A | P0 | App.tsx:106-108 | — | partial |
+| SYNC-09 | A | P0 | — | test_ops.py::test_rejected_op_is_isolated_and_not_remembered | complete (P0) |
+| SYNC-10 | A | P0 | — | test_ops.py::test_hidden_project_is_access_denied, ::test_op_id_of_another_user_is_not_replayed | partial |
+| SYNC-11 | A | P0 | — | — | missing |
+| SYNC-12 | A | P0 | outbox.test.ts | test_ops.py::test_locked_log_is_conflict_and_can_be_resubmitted; outbox.test.ts::round-trips… | complete (P0) |
+| SYNC-13 | A | P0 | cm_site_log.py:_cm_sync_push | — | partial |
+| SYNC-14 | A | P0 | sync.ts, store.ts:64 | site-app/src/sync.test.ts | complete |
+| SYNC-15 | A | P0 | — | — (manual: App.tsx pill) | partial |
+| SYNC-16 | A | P0 | main.tsx | — (one-line browser API; manual) | complete (P0) |
+| SYNC-17 | A | P0 | store.ts:56, outbox.ts: opsFor | outbox.test.ts::is durable before success… (per-user) | complete |
+| SYNC-18 | A | P0 | api.ts | — | partial |
+| DES-01 | A | P0 | site-app/src/styles.css :root | — (visual regression pending P1) | complete (P0) |
+| DES-02 | A | P0 | — | — | incompatible |
+| DES-03 | A | P1 | — | — | missing |
+| DES-04 | A | P1 | — | — | missing |
+| DES-05 | A | P1 | — | — | missing |
+| DES-06 | B | P2 | — | — | missing |
+| DES-07 | B | P2 | — | — | partial |
+| DES-08 | B | P1 | — | — | missing |
+| DES-09 | A | P1 | — | — | missing |
+| DES-10 | A/B | P1–P4 | — | — | missing |
