@@ -52,6 +52,8 @@ Promise: *Record once. Know daily. Bill faster.* Source concept: `Construction_S
 | `nepal-construction` | Any domain logic: DPR, BOQ, MB, RA/IPC, retention, VAT/TDS, BS dates, units, roles |
 | `site-pwa-offline` | Anything in `site-app/` or the sync API |
 
+Third-party skill: `headroom` (cuts LLM input tokens in code that calls an LLM; nothing in this app does yet). Unmodified copy from https://github.com/headroomlabs-ai/headroom, v0.46.0, 17 Dec 2026, Apache-2.0.
+
 Full skill routing (ECC + ui-ux-pro-max), by phase: `docs/SKILLS.md`.
 
 ## Commands
