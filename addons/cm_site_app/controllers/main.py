@@ -20,3 +20,7 @@ class SiteApp(http.Controller):
     @http.route("/cm/api/v1/photos/push", type="jsonrpc", auth="user")
     def push_photo(self, log_id, uuid, name, mimetype, data):
         return request.env["cm.site.log"]._cm_sync_photo(log_id, uuid, name, mimetype, data)
+
+    @http.route("/cm/api/v1/ops/push", type="jsonrpc", auth="user")
+    def push_ops(self, ops):
+        return request.env["cm.sync.operation"]._cm_push(ops)

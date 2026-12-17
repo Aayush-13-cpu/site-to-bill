@@ -269,6 +269,7 @@
                 <page name="cm_billing" string="Billing terms" groups="cm_base.group_qs">
                     <group>
                         <group>
+                            <field name="cm_billing_terms_confirmed"/>
                             <field name="cm_retention_pct"/>
                             <field name="cm_advance_amount"/>
                             <field name="cm_advance_recovery_pct"/>

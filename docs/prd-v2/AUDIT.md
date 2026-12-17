@@ -1,0 +1,228 @@
+# PRD v2 audit — existing repo vs Construction_PRD_v2 (Phase 0, 2026-12-17)
+Auditor: Developer A. Baseline commit `33049be` (+ P0 commits on `feat/a-p0-contracts`). One row per requirement;
+IDs are the traceability keys used in TRACEABILITY.md. Owner/phase from PRD §3 and ROADMAP.md.
+Status: **complete** = meets the acceptance text with tests · **partial** = some behaviour exists · **missing** ·
+**incompatible** = exists but conflicts with PRD v2 (must change). Source refs: C = Claude(1).PDF page, M = mockup page.
+
+## Summary
+| Status | Count |
+|---|---|
+| complete | 35 |
+| partial | 38 |
+| missing | 77 |
+| incompatible | 0 |
+| **total** | **150** |
+
+## M01 Master data — A / P0–P1 [C12–13]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M01-01 | Projects | complete | `project.project` reused; `addons/cm_base/models/project_project.py:4` |
+| M01-02 | Sites | partial | root `cm.location` with `site_type` site/crusher (P1, `cm_base/models/cm_location.py`); own cost centre not yet (needs Q10) |
+| M01-03 | BOQ items | complete | `addons/cm_boq/models/cm_boq_item.py:25`, tests `addons/cm_boq/tests/test_boq.py` |
+| M01-04 | Work packages | partial | free-text `section` only (`cm_boq_item.py:36`) |
+| M01-05 | Cost codes; a work item resolves its cost code | complete | P1: `cm.cost.code` + `cm.boq.item.cost_code_id` (`cm_boq/models/cm_masters.py`); `cm_boq/tests/test_masters.py` |
+| M01-06 | Vendors / clients | partial | `res.partner` (core); client = `project.partner_id` used in `cm_billing/models/cm_bill.py:66`; no vendor fields |
+| M01-07 | Employees | missing | `hr` not installed |
+| M01-08 | Materials | partial | `product.product` in masters (`cm_site_app/models/cm_site_log.py:77`); no catalog categories |
+| M01-09 | Machines | partial | `maintenance.equipment` (`cm_dpr/__manifest__.py:8`); no ownership/cost fields |
+| M01-10 | Stores | missing | `stock` not installed |
+| M01-11 | Crusher | partial | P1: top-level location `site_type = crusher`; crusher operations are M07 (P2) |
+| M01-12 | Units | complete | Nepali units `addons/cm_base/data/uom_data.xml:5-17`, aliases `cm_boq_item.py:5` |
+| M01-13 | Internal rates | missing | — |
+| M01-14 | Material recipes with wastage | complete | P1: `cm.recipe.line` (qty per BOQ unit, unit, wastage %), no seeded values (Q4); `test_masters.py` |
+| M01-15 | Role and site assignments | partial | groups + P1 `cm.location.user_ids` on sites (synced as `user.site_ids`); access still project-level, site filter used by stores (P1) |
+| M01-16 | Invalid references rejected | partial | same-project checks `cm_dpr/models/cm_site_log_lines.py:65`, `cm_location.py:37` |
+| M01-17 | Incompatible units rejected | partial | P1: `check_unit_compatible` (Odoo 19 common reference unit) on DPR material + recipe lines; receipt/issue in `cm_store` |
+| M01-18 | Offline users select cached authorized masters | complete | `/cm/api/v1/masters` as user + IndexedDB cache `site-app/src/store.ts:104`, test `test_sync.py:test_masters_respect_visibility_and_roles` |
+
+## M02 Tender, estimation, contracts — B / P4 [C2–3,12,14,19]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M02-01 | BOQ build-up and rate analysis | partial | BOQ with rates (`cm_boq_item.py:44`); no rate analysis |
+| M02-02 | Bid tracking incl. e-GP tracker (integration = open decision) | missing | — |
+| M02-03 | Contract register, deadlines | missing | — |
+| M02-04 | Guarantees (bid/performance/advance), insurance, expiry, bank charges | missing | — |
+| M02-05 | Variations, EOT, claims traceable to contract/BOQ | partial | `is_extra` flag `cm_boq_item.py:46`; EOT evidence pack `cm_dpr/wizards/cm_eot_pack_wizard.py:14` |
+| M02-06 | Approved estimate supplies budget rates | partial | BOQ `rate` is the budget rate; no estimate approval |
+
+## M03 Planning and progress — B / P2 [C2,4–7,12,22; M4–5]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M03-01 | Schedule / Gantt / critical path | missing | Community has no Gantt |
+| M03-02 | Planned vs actual per BOQ item, bars | partial | cumulative progress `cm_dpr/models/cm_boq_item.py:9-18`; no daily plan |
+| M03-03 | DPR by BOQ item with delays | complete | `cm_dpr/models/cm_site_log.py:15`, delays `cm_site_log_lines.py:121`, tests `test_site_log.py` |
+| M03-04 | Weather on DPR (Clear/Cloudy/Rain) | missing | only delay cause "rain" |
+| M03-05 | Measurements feed RA without re-entry | complete | `cm_billing/models/cm_measurement.py:37`, `project_project.py:29`, `test_billing.py` |
+| M03-06 | Report steps Work/Labour/Machines/Photos | partial | single-page form `site-app/src/App.tsx`; no stepper |
+| M03-07 | Material suggestions from configured recipes, one-tap issue request, no auto-issue | missing | needs M01-14 |
+| M03-08 | Report due time | missing | — |
+| M03-09 | DPR draft survives restart | complete | IndexedDB drafts `site-app/src/store.ts:95`, `sync.test.ts` |
+| M03-10 | Photos on DPR | complete | `cm_site_app/models/cm_site_log.py:_cm_sync_photo`, tests |
+
+## M04 Procurement — B / P1 [C2,12,16–20; M6]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M04-01 | Requisition by work item, needed-by, priority, multi-line, note | missing | — |
+| M04-02 | Approval sees qty, price, budget left | missing | — |
+| M04-03 | Own crusher first; per-line routing transfer vs purchase | missing | mixed-routing test mandatory |
+| M04-04 | Vendor master | partial | `res.partner` |
+| M04-05 | Three-quote comparison, chosen vendor + reason | missing | `purchase` not installed |
+| M04-06 | PO, approvals, lead times | missing | — |
+| M04-07 | Reorder and seasonal stockpile flags | missing | — |
+| M04-08 | Price history latest/lowest/average, price-jump alert | missing | — |
+| M04-09 | Required vs purchased vs issued; wastage warnings | missing | — |
+| M04-10 | Three-way match blocks payment approval | missing | — |
+
+## M05 Stores and inventory — A / P1 [C4,12,17,19–20; M1–3]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M05-01 | Receive against PO: stepper, vehicle, challan no./photo, Good/Damaged/Short, note, confirm or draft | missing | — |
+| M05-02 | Issue frequent item to work item, auto cost code, qty, recipient | missing | DPR material line is a consumption note only (`cm_site_log_lines.py:88`) |
+| M05-03 | Stock and BOQ allowance check (Within plan / Exceeded) | missing | — |
+| M05-04 | Transfers between sites and crusher, no double count | missing | — |
+| M05-05 | Stock count with traceable variance | missing | — |
+| M05-06 | Stock balance per store | missing | — |
+| M05-07 | Alerts: low stock / days left, due delivery, challan mismatch, ready request | missing | — |
+| M05-08 | Daily receipt/issue totals | missing | — |
+| M05-09 | Confirmed receipt/issue = exactly one movement; drafts do not post | partial | idempotency infrastructure done (P0 `cm.sync.operation`); no stock entities |
+| M05-10 | Stock and PO balance reconcile | missing | needs B's PO |
+| M05-11 | Damage/short/over-receipt disposition per approved policy | missing | policy not documented (PROGRESS Q2) |
+| M05-12 | Wastage and reorder alerts | missing | — |
+
+## M06 Equipment and rental — A / P2 [C8–10,12,17–19]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M06-01 | Register owned/hired/internal, site, operator | partial | `maintenance.equipment`; no ownership/site/operator |
+| M06-02 | Daily working/idle hours with reasons, fuel | partial | `cm_site_log_lines.py:105-113` (no idle reason, per DPR not per machine) |
+| M06-03 | Breakdowns, location | partial | delay cause "equipment" (`cm_site_log_lines.py:12`) |
+| M06-04 | Maintenance due by running hours | missing | — |
+| M06-05 | Hourly cost rate formula and site charges | missing | — |
+| M06-06 | Rental agreement: vendor/type/rate/basis, wet/dry, dates, min hours, advance, deductions, bills, document, expiry | missing | — |
+| M06-07 | Worked vs minimum billed hours; rental vs owned rate | missing | — |
+| M06-08 | Idle and expiry alerts | partial | audit checks `idle_high`, `fuel_rate`, `fuel_no_hours` (`cm_audit/models/cm_audit_finding.py:11-13`); no rental expiry |
+| M06-09 | Rent vs buy tool with break-even | missing | — |
+| M06-10 | Equipment requirement = ceil(target/productivity/efficiency) | missing | — |
+| M06-11 | Transport trips by route and tonne, own/hired, haul distance | missing | — |
+| M06-12 | Fuel not double counted | missing | rule documented in ERD.md |
+
+## M07 Crusher — A / P2 [C7–10,12,17,19]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M07-01 | Raw material in (t), production by grade, stock | missing | — |
+| M07-02 | Run/breakdown hours, power/diesel, wear parts, labour, overhead | missing | — |
+| M07-03 | Dispatch by vehicle/destination/weighbridge slip/photo → linked destination transfer | missing | — |
+| M07-04 | Internal sale at transfer rate; no double internal revenue in consolidation | missing | accounting rule to confirm (Q6) |
+| M07-05 | Royalty/extraction fees, permit expiry | missing | — |
+| M07-06 | Stock buffer and seasonal planning (no hardcoded 7–10 days) | missing | — |
+| M07-07 | Cost per tonne reconciles | missing | — |
+
+## M08 Labour, HR, payroll — B / P1–2 [C2,4,12,19]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M08-01 | Attendance by trade, hours, OT, supervisor, gangs | partial | headcount per trade/gang `cm_site_log_lines.py:74-85`; not per worker |
+| M08-02 | Daily wages, rates, labour cost to site/work | missing | — |
+| M08-03 | Payroll, SSF and tax deductions (approved configurable rules) | missing | — |
+| M08-04 | Repeated attendance sync does not duplicate wages | partial | line uuid upsert (`cm_site_app/models/cm_site_log.py:142`) |
+
+## M09 Subcontracts and payables — B / P1–3 [C19]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M09-01 | Subcontract work orders, measurement, bills, retention, payments | missing | — |
+| M09-02 | Vendor bills, three-way match, payable status | missing | — |
+
+## M10 Finance and accounting — B / P1–3 [C2,10,12–14,19]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M10-01 | Ledger via existing Odoo accounting, no parallel ledger | partial | cost ledger = Odoo analytic lines, general ledger = `account`; payables and RA posting follow; `addons/cm_ledger/models/cost_line.py, docs/adr/0004-reuse-odoo-ledgers.md` |
+| M10-02 | RA bill, payment certificate | complete | `cm_billing/models/cm_bill.py:23`, `test_billing.py` |
+| M10-03 | Retention, mobilisation advance/recovery, VAT/TDS using **approved policy** | complete | no invented defaults; `cm_billing_terms_confirmed` gates submit (`cm_billing/models/cm_bill.py` action_submit); migration `cm_billing/migrations/19.0.1.1.0/post-migrate.py`; tests `test_billing.py::test_billing_terms_have_no_invented_defaults`, `::test_submit_requires_confirmed_billing_terms`; rates themselves remain business config (Q5) |
+| M10-04 | Receivables, due dates, ageing | complete | `cm_bill.py:66-73`, `test_receivables.py` |
+| M10-05 | Site daily expense/payable note | missing | — |
+| M10-06 | Project costing / P&L, cost-code totals reconcile | missing | — |
+| M10-07 | Cash-flow forecast, loans/EMIs, interest, bank charges, overheads, fees | missing | — |
+| M10-08 | Closed periods cannot be edited | complete | Odoo lock dates also block daily logs, measurements and cost events; `addons/cm_ledger/models/closed_period.py, addons/cm_ledger/models/res_company.py` |
+| M10-09 | Payroll/SSF postings, NFRS reporting | missing | — |
+
+## M11 Quality, safety, compliance — A / P4 [C2–3,5–7,12,19]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M11-01 | Test records (cube, slump, rebar, density/CBR, pile, pressure) linked to work/site/date | missing | — |
+| M11-02 | Inspection and safety checklists, incidents | missing | — |
+| M11-03 | Audit evidence | partial | `cm_audit` findings → closure (`cm_audit_finding.py:24`) |
+| M11-04 | Lab bills linked to pour/layer and cost ledger | missing | — |
+| M11-05 | Permits/licences/EIA dates, fees, renewals, expiry visible | missing | — |
+
+## M12 Document control — A / P4 [C2,12–13]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M12-01 | Versioned drawings/contracts/approvals/correspondence, no overwrite | missing | — |
+| M12-02 | Agreements, challans, weighbridge slips, bills attached to records | partial | photos on site log only (`cm_site_app/models/cm_site_log.py:_cm_sync_photo`) |
+| M12-03 | Offline captured attachments survive restart and sync | complete | IndexedDB blobs `site-app/src/store.ts:107`, upload idempotent by uuid, tests |
+| M12-04 | Authorized access to documents | partial | attachment access follows record (Odoo); locked-log photo guard `cm_dpr/models/ir_attachment.py:10` |
+
+## M13 Dashboards and reporting — B / P3 [C4,10,12,14,20; M1,4]
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| M13-01 | Daily progress vs plan, crusher, idle machines, cash | partial | `cm_dashboard/models/cm_dashboard.py:17` (progress, delays) |
+| M13-02 | Weekly/monthly views (variance, utilisation, wastage, P&L, retention due) | missing | — |
+| M13-03 | Earned value, actual cost, cost per unit (zero denominator = unavailable) | missing | — |
+| M13-04 | Alerts list (low stock, price jump, rental expiry, idle, budget, deliveries, mismatch, ready) | missing | — |
+| M13-05 | Totals reconcile to source and show last sync; no hardcoded data | partial | dashboard reads live records; no last-sync |
+| M13-06 | SMS/WhatsApp only with configured provider | missing | integration open (Q8) |
+
+## X Cross-cutting (PRD §2, §5)
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| X-01 | Every posting carries project, BOQ/work package, cost code, date | complete | the cost ledger refuses a posting without project, work item, cost code or date (overhead codes may skip the work item); `addons/cm_ledger/models/cost_line.py` |
+| X-02 | Role-based access | complete | `cm_security.xml`, record rules, tests in `test_cm_base.py` |
+| X-03 | Approvals; approved records locked, revision history | complete | DPR `cm_site_log.py:70-80`, MB/RA states, `mail.thread` tracking |
+| X-04 | Audit trail | complete | hash chain `cm_audit/models/cm_audit_log.py:11`, `test_audit.py` |
+| X-05 | Closed-period protection | complete | same as M10-08; phone receives error code `closed_period`; `addons/cm_ledger/models/closed_period.py` |
+| X-06 | Backup and export | partial | Odoo DB manager + list export; no runbook (final deliverable) |
+| X-07 | Nepali/English field labels | partial | Nepali on mockup tiles not yet built; A3 Nepali language pending |
+| X-08 | BS/AD dates, verified conversion | complete | `cm_base/bikram_sambat.py:31-70`, `test_bikram_sambat.py`, `site-app/src/bs.test.ts` |
+| X-09 | Shrawan–Ashadh fiscal year | complete | derived from the verified BS calendar, not a fixed AD date; `addons/cm_base/bikram_sambat.py (fiscal_year)` |
+| X-10 | Managers approve POs and payments on phone | missing | B (M04/M10) |
+| X-11 | Role-specific homes with 5–6 actions | missing | PWA is one DPR screen |
+| X-12 | ≤ 3 taps, dropdowns, favourites, last-used defaults, minimal mandatory fields | partial | dropdowns/pref store `store.ts:108`; no favourites |
+| X-13 | Barcode/QR where possible | missing | — |
+| X-14 | Short in-app tips | missing | — |
+| X-15 | Decimal quantities and money (no float) | complete | P1: hour/fuel/OT/delay floats get `digits=(16, 2)` → numeric (`cm_site_log_lines.py` `HOURS`); `test_hours_and_fuel_are_decimal_not_float` |
+| X-16 | Sample PDF values only in fixtures/demo | complete | P0 fixture `addons/cm_site_app/tests/fixtures/ops_push_v1.json` |
+| X-17 | Phase-1 scope rule in CLAUDE.md ("no accounting/HR/payroll") | complete | CLAUDE.md rule 3 now = PRD v2 M01–M13 scope per ROADMAP (commit 34eb084) |
+
+## SYNC Offline-first protocol (CONTRACT.md 1–6, PWA rules) — A / P0
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| SYNC-01 | Online bootstrap caches authorized masters; first login needs network | complete | `App.tsx:78`, masters as user |
+| SYNC-02 | Server cursor + tombstones for pull | missing | full download today (sync.md §6) |
+| SYNC-03 | Atomic durable save before local success; quota failure surfaces | complete (P0) | `site-app/src/outbox.ts: enqueue`, `outbox.test.ts` |
+| SYNC-04 | client UUID, op ID idempotency, duplicate returns original result | complete (P0) | `cm_site_app/models/cm_sync_operation.py`, `test_ops.py` |
+| SYNC-05 | base_version / optimistic concurrency for masters | missing | reserved `stale_version` |
+| SYNC-06 | Draft vs confirmed-local states distinct | partial | DPR draft/submit flag; outbox `pending`; per-entity drafts in P1 |
+| SYNC-07 | Pending stock/cost shown separately from confirmed balances | missing | P1 with stock |
+| SYNC-08 | Sync on online, foreground, periodic; bounded backoff | partial | online + 30 s timer `App.tsx:106-108`; no `visibilitychange`, no exponential backoff |
+| SYNC-09 | Each op validated in a transaction, as the user | complete (P0) | savepoint per op, `test_rejected_op_is_isolated_and_not_remembered` |
+| SYNC-10 | Reject stale versions / closed periods / unauthorized | partial | unauthorized ✓ (`test_hidden_project_is_access_denied`); stale/closed missing |
+| SYNC-11 | No negative server stock from concurrent issues | missing | P1 |
+| SYNC-12 | Conflict keeps local payload, shows reason, allows resubmit | complete (P0) | `conflict`/`needs_attention`, `test_locked_log_is_conflict_and_can_be_resubmitted`, `outbox.test.ts` |
+| SYNC-13 | Approval offline is pending intent only | partial | DPR submit is re-validated server-side (`cm_site_log.py:_cm_sync_push` warning) |
+| SYNC-14 | Attachments: local blob + uuid, retryable upload, ack; never "synced" while files pending | complete | `sync.ts`, `isDirty` (`store.ts:64`); hash not stored (gap: content hash) |
+| SYNC-15 | Status pills: Synced, Offline · will sync, syncing, needs attention; last successful sync | partial | pills done (P0 wording); no last-sync timestamp |
+| SYNC-16 | Persistent storage request | complete (P0) | `main.tsx` → `requestPersistentStorage()` |
+| SYNC-17 | Never discard queue on timeout/logout; per-account | complete | drafts and outbox keyed by user (`store.ts:56`, `outbox.ts: opsFor`) |
+| SYNC-18 | Service worker update with pending records, two tabs, expired session tests | partial | session-expiry handled (`api.ts` code 100); no SW-update/two-tab tests |
+
+## DES Visual specification (DESIGN.md, mockups M1–M6)
+| ID | Requirement | Status | Evidence / gap |
+|---|---|---|---|
+| DES-01 | Theme tokens from mockup | complete (P0) | `site-app/src/styles.css :root`, ADR 0003 |
+| DES-02 | Previous theme (MASTER.md navy/amber) | complete | MASTER.md colour tokens rewritten to mockup theme; CLAUDE.md design-system line updated (commit 34eb084) |
+| DES-03 | M1 Store home | missing | P1 |
+| DES-04 | M2 Receive material | missing | P1 |
+| DES-05 | M3 Issue material | missing | P1 |
+| DES-06 | M4 Engineer home | missing | B / P2 |
+| DES-07 | M5 Daily report (Work step) | partial | DPR form exists, different layout (B / P2) |
+| DES-08 | M6 Request material | missing | B / P1–P2 |
+| DES-09 | Minimal wireframes for Stock, Transfer, Count, More | missing | P1 (A) |
+| DES-10 | Visual regression of six screens, small screens, Nepali labels | missing | when screens exist |

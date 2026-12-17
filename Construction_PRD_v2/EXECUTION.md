@@ -1,0 +1,8 @@
+# Execution checklist and artifact ownership
+For each M01–M13 create a coverage row with source page, requirement, existing code path, owner, implementation commit, test ID, result and gap. A owns shared ERD, migration inventory, sync specification, theme tokens, role matrix and stock/plant/equipment state diagrams. B owns procurement/finance/report contracts, accounting mapping, CI and request-to-payment/DPR-to-RA diagrams. Both publish module-specific tests, screenshots, setup notes and integration evidence. Store artifacts in existing docs structure.
+
+P0: audit, architecture ADR, contract fixtures, offline shell and sync round trip. P1: master/PO/receipt/issue/bill/payment and payroll foundation. P2: DPR/attendance/equipment/crusher/transfer with cost posting. P3: RA/cash/P&L and reconciliation. P4: remaining tender, quality, documents, maintenance and analytics. At each phase run unit, contract, migration, integration, permission and offline tests relevant to changes. No manual approval gate.
+
+Required end-to-end scenarios: partial receipt and mismatch; mixed request routing; concurrent offline issues; duplicate sync after timeout; interrupted photo upload; crusher dispatch/receipt; machine rental and fuel cost without duplication; DPR/attendance to earned value and RA; retention/advance/payment reconciliation; closed period protection; role/site access; backup restore and export. Use sample PDF values only in fixtures.
+
+Original artifacts: both PDFs are bundled. Hidden Claude canvas/mind maps and unpublished purchasing/rental layouts are not recoverable; reconstruct only documented workflows, not invented original designs.

@@ -17,7 +17,7 @@ class TestBilling(TransactionCase):
         cls.project = cls.env["project.project"].create({
             "name": "Bill Site", "privacy_visibility": "employees",
             "cm_retention_pct": 5, "cm_tds_pct": 1.5, "cm_vat_pct": 13,
-            "cm_advance_amount": 100000, "cm_advance_recovery_pct": 10,
+            "cm_advance_amount": 100000, "cm_advance_recovery_pct": 10, "cm_billing_terms_confirmed": True,
         })
         cls.loc = cls.env["cm.location"].create({"name": "Block A", "project_id": cls.project.id})
         Boq = cls.env["cm.boq.item"]
@@ -166,3 +166,20 @@ class TestBilling(TransactionCase):
         html = self.env["ir.actions.report"]._render_qweb_html("cm_billing.action_report_bill", bill.ids)[0].decode()
         for text in (bill.date_bs, "Running Account Bill", "RA-01", "M20 concrete", "434,250.00", "MB-1", "Retention"):
             self.assertIn(text, html)
+
+    def test_billing_terms_have_no_invented_defaults(self):
+        # PRD v2: tax/retention/payment terms are approved business policy, never a code default.
+        p = self.env["project.project"].create({"name": "New Contract"})
+        self.assertEqual((p.cm_retention_pct, p.cm_tds_pct, p.cm_vat_pct, p.cm_payment_days), (0, 0, 0, 0))
+        self.assertFalse(p.cm_billing_terms_confirmed)
+
+    def test_submit_requires_confirmed_billing_terms(self):
+        self._mb(30)
+        self.project.cm_billing_terms_confirmed = False
+        bill = self._bill()
+        with self.assertRaisesRegex(UserError, "billing terms"):
+            bill.action_submit()
+        self.project.cm_billing_terms_confirmed = True
+        bill.action_submit()
+        self.assertEqual(bill.state, "submitted")
+

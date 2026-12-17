@@ -1,7 +1,11 @@
 from odoo import _, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
+from odoo.addons.cm_boq.models.cm_masters import check_unit_compatible
+
 from .cm_site_log import LOCKED_MSG
+
+HOURS = (16, 2)  # X-15: numeric column (exact decimals), not float8. Also used for litres.
 
 TRADES = [
     ("mason", "Mason (Dakarmi)"), ("carpenter", "Carpenter"), ("bar_bender", "Bar Bender"),
@@ -78,7 +82,7 @@ class CmSiteLogLabour(models.Model):
 
     trade = fields.Selection(TRADES, required=True, default="helper")
     headcount = fields.Integer("Workers", required=True, default=1)
-    ot_hours = fields.Float("Overtime (h)")
+    ot_hours = fields.Float("Overtime (h)", digits=HOURS)
     gang = fields.Char("Gang / Mistri")
 
     _headcount_positive = models.Constraint("CHECK(headcount > 0)", "Number of workers must be greater than zero.")
@@ -101,6 +105,10 @@ class CmSiteLogMaterial(models.Model):
         for line in self:
             line.uom_id = line.product_id.uom_id
 
+    @api.constrains("product_id", "uom_id")
+    def _check_uom(self):
+        check_unit_compatible(self)
+
 
 class CmSiteLogEquipment(models.Model):
     _name = "cm.site.log.equipment"
@@ -108,9 +116,9 @@ class CmSiteLogEquipment(models.Model):
     _description = "Site Log: Equipment"
 
     equipment_id = fields.Many2one("maintenance.equipment", "Equipment", required=True, ondelete="restrict")
-    hours_worked = fields.Float("Hours Worked")
-    idle_hours = fields.Float("Idle (h)")
-    fuel_litres = fields.Float("Fuel (L)")
+    hours_worked = fields.Float("Hours Worked", digits=HOURS)
+    idle_hours = fields.Float("Idle (h)", digits=HOURS)
+    fuel_litres = fields.Float("Fuel (L)", digits=HOURS)
 
     _not_negative = models.Constraint(
         "CHECK(hours_worked >= 0 AND idle_hours >= 0 AND fuel_litres >= 0)",
@@ -124,7 +132,7 @@ class CmSiteLogDelay(models.Model):
     _description = "Site Log: Delay"
 
     cause = fields.Selection(DELAY_CAUSES, required=True)
-    hours = fields.Float(required=True)
+    hours = fields.Float(required=True, digits=HOURS)
     location_id = fields.Many2one("cm.location", "Location", ondelete="set null")
     # Stored so the delay register can filter, group and pivot by project and date (A5).
     project_id = fields.Many2one(related="log_id.project_id", store=True, index=True)

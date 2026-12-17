@@ -73,6 +73,24 @@ class TestSiteLog(TransactionCase):
         log = self._log(material_ids=[(0, 0, {"product_id": self.cement.id, "quantity": 10})])
         self.assertEqual(log.material_ids.uom_id, self.env.ref("cm_base.uom_bag"))
 
+    def test_material_incompatible_unit_rejected(self):
+        # M01-17: a bag of cement cannot be recorded in litres.
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            self._log(material_ids=[(0, 0, {"product_id": self.cement.id, "quantity": 10,
+                                           "uom_id": self.env.ref("uom.product_uom_litre").id})])
+        log = self._log(material_ids=[(0, 0, {"product_id": self.cement.id, "quantity": 500,
+                                              "uom_id": self.env.ref("uom.product_uom_kgm").id})])
+        self.assertEqual(log.material_ids.uom_id, self.env.ref("uom.product_uom_kgm"))
+
+    def test_hours_and_fuel_are_decimal_not_float(self):
+        # X-15: numeric columns, not float8.
+        for model, field in (("cm.site.log.equipment", "hours_worked"), ("cm.site.log.equipment", "idle_hours"),
+                             ("cm.site.log.equipment", "fuel_litres"), ("cm.site.log.labour", "ot_hours"),
+                             ("cm.site.log.delay", "hours")):
+            self.env.cr.execute("SELECT data_type FROM information_schema.columns WHERE table_name=%s AND column_name=%s",
+                                (self.env[model]._table, field))
+            self.assertEqual(self.env.cr.fetchone()[0], "numeric", f"{model}.{field}")
+
     def test_cannot_move_log_or_lines(self):
         log = self._log()
         with self.assertRaises(UserError):

@@ -8,6 +8,8 @@ from odoo.exceptions import AccessError, UserError
 
 from odoo.addons.cm_dpr.models.cm_site_log import LOCKED_MSG
 
+from .cm_sync_operation import CONTRACT_VERSION
+
 # section -> (line model, {field: type}). Only these keys are ever written: this is the trust boundary.
 SECTIONS = {
     "work": ("cm.site.log.work", {"boq_item_id": int, "location_id": int, "quantity": float, "note": str}),
@@ -66,22 +68,39 @@ class CmSiteLog(models.Model):
         user = self.env.user
         projects = self.env["project.project"].search([("is_template", "=", False)], order="name")
         pids = projects.ids
-        locations = self.env["cm.location"].search_read([("project_id", "in", pids)], ["complete_name", "project_id"])
+        locations = self.env["cm.location"].search_read([("project_id", "in", pids)],
+                                                        ["complete_name", "project_id", "site_type"])
         items = self.env["cm.boq.item"].search_read(
-            [("project_id", "in", pids)], ["project_id", "code", "name", "unit", "photo_required"],
+            [("project_id", "in", pids)], ["project_id", "code", "name", "unit", "photo_required", "cost_code_id"],
             order="project_id, sequence, id",
         )
+        cost_codes = self.env["cm.cost.code"].search_read([("project_id", "in", pids)], ["project_id", "code", "name"])
+        recipes = self.env["cm.recipe.line"].search_read(
+            [("boq_item_id", "in", [r["id"] for r in items])],
+            ["boq_item_id", "product_id", "quantity", "uom_id", "wastage_pct"],
+        )
+        site_ids = self.env["cm.location"].search([("user_ids", "=", user.id), ("project_id", "in", pids)]).ids
         # shortcut: full download of products/equipment, fine for hundreds of rows; add `since=` deltas when larger.
         products = self.env["product.product"].search_read([], ["display_name", "uom_id"], limit=2000)
         equipment = self.env["maintenance.equipment"].search_read([], ["name"], limit=2000)
         since = fields.Date.context_today(self) - timedelta(days=7)
         logs = self.search_read([("date", ">=", since)], ["project_id", "date", "state"])
         return {
-            "user": {"id": user.id, "name": user.name, "can_submit": user.has_group("cm_base.group_site_engineer")},
+            "contract": CONTRACT_VERSION,
+            "user": {"id": user.id, "name": user.name, "can_submit": user.has_group("cm_base.group_site_engineer"),
+                     "site_ids": site_ids},
             "projects": [{"id": p.id, "name": p.display_name} for p in projects],
-            "locations": [{"id": r["id"], "project_id": r["project_id"][0], "name": r["complete_name"]} for r in locations],
+            "locations": [{"id": r["id"], "project_id": r["project_id"][0], "name": r["complete_name"],
+                           "site_type": r["site_type"]} for r in locations],
             "boq_items": [{"id": r["id"], "project_id": r["project_id"][0], "code": r["code"], "name": r["name"],
-                           "unit": r["unit"], "photo_required": r["photo_required"]} for r in items],
+                           "unit": r["unit"], "photo_required": r["photo_required"],
+                           "cost_code_id": r["cost_code_id"] and r["cost_code_id"][0]} for r in items],
+            "cost_codes": [{"id": r["id"], "project_id": r["project_id"][0], "code": r["code"], "name": r["name"]}
+                           for r in cost_codes],
+            "recipes": [{"id": r["id"], "boq_item_id": r["boq_item_id"][0], "product_id": r["product_id"][0],
+                         "quantity": r["quantity"], "uom_id": r["uom_id"] and r["uom_id"][0], "wastage_pct": r["wastage_pct"]}
+                        for r in recipes],
+            "stores": self._cm_sync_stores(pids),
             "products": [{"id": r["id"], "name": r["display_name"],
                           "uom_id": r["uom_id"][0] if r["uom_id"] else False,
                           "uom": r["uom_id"][1] if r["uom_id"] else ""} for r in products],
@@ -91,6 +110,11 @@ class CmSiteLog(models.Model):
             "logs": [{"id": r["id"], "project_id": r["project_id"][0], "date": str(r["date"]), "state": r["state"]}
                      for r in logs],
         }
+
+    @api.model
+    def _cm_sync_stores(self, project_ids):
+        """Stores the user may pick ({id, project_id, location_id, name}). Empty here; cm_store overrides it."""
+        return []
 
     @api.model
     def _cm_sync_push(self, payload):

@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 # Unit text as written in Nepali BOQs (lower-case, spaces and dots removed) -> Odoo unit xml id.
 UNIT_ALIASES = {
@@ -43,6 +43,11 @@ class CmBoqItem(models.Model):
     quantity = fields.Float("BOQ Quantity", digits="Product Unit", tracking=True)
     rate = fields.Monetary(tracking=True)
     amount = fields.Monetary(compute="_compute_amount", store=True)
+    cost_code_id = fields.Many2one(
+        "cm.cost.code", tracking=True, index="btree_not_null",
+        domain="[('project_id', '=', project_id)]", help="Every cost posted against this item is charged here.",
+    )
+    recipe_line_ids = fields.One2many("cm.recipe.line", "boq_item_id", "Material recipe")
     is_extra = fields.Boolean("Extra / Variation Item", tracking=True)
     active = fields.Boolean(default=True)
 
@@ -65,6 +70,11 @@ class CmBoqItem(models.Model):
         if vals.get("code"):
             vals["code"] = vals["code"].strip()
         return super().write(vals)
+
+    @api.constrains("cost_code_id", "project_id")
+    def _check_cost_code_project(self):
+        if any(item.cost_code_id and item.cost_code_id.project_id != item.project_id for item in self):
+            raise ValidationError(_("The cost code must belong to the BOQ item's project."))
 
     @api.depends("unit")
     def _compute_uom_id(self):

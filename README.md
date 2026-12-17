@@ -7,6 +7,9 @@ office approves it, measures it, and turns it into a running bill (RA / IPC).
 
 Built with Odoo 19 (Python), PostgreSQL 16, and an offline phone app in React and TypeScript.
 
+**Requirements v2** (two-developer build, modules M01–M13): `Construction_PRD_v2/` is authoritative. Status, audit and
+traceability: `docs/prd-v2/`; decisions: `docs/adr/`; sync contract: `docs/api/sync.md` + `docs/api/openapi.yaml`.
+
 ## Features
 
 - **Daily site logs:** work, labour, materials, equipment, delays and photos, with approval, locking and a PDF report

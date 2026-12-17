@@ -46,7 +46,7 @@ export async function syncDraft(key: string, call: Rpc = rpc): Promise<Draft | u
     }
   } catch (e) {
     patch = e instanceof OfflineError
-      ? { status: 'idle' } // just offline: stays "Saved on phone"
+      ? { status: 'idle' } // just offline: stays "Offline · will sync"
       : { status: 'failed', message: (e as Error).message, need_login: e instanceof RpcError && e.sessionExpired }
   }
 

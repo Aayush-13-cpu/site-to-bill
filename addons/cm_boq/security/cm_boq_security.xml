@@ -22,4 +22,48 @@
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
     </record>
+
+    <record id="cm_cost_code_company_rule" model="ir.rule">
+        <field name="name">Cost Code: multi-company</field>
+        <field name="model_id" ref="model_cm_cost_code"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+
+    <record id="cm_cost_code_project_visibility_rule" model="ir.rule">
+        <field name="name">Cost Code: only projects the user can see</field>
+        <field name="model_id" ref="model_cm_cost_code"/>
+        <field name="domain_force">['|',
+            ('project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+
+    <record id="cm_cost_code_pm_rule" model="ir.rule">
+        <field name="name">Cost Code: project manager sees all</field>
+        <field name="model_id" ref="model_cm_cost_code"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+
+    <record id="cm_recipe_line_company_rule" model="ir.rule">
+        <field name="name">Recipe Line: multi-company</field>
+        <field name="model_id" ref="model_cm_recipe_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+    </record>
+
+    <record id="cm_recipe_line_project_visibility_rule" model="ir.rule">
+        <field name="name">Recipe Line: only projects the user can see</field>
+        <field name="model_id" ref="model_cm_recipe_line"/>
+        <field name="domain_force">['|',
+            ('project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+
+    <record id="cm_recipe_line_pm_rule" model="ir.rule">
+        <field name="name">Recipe Line: project manager sees all</field>
+        <field name="model_id" ref="model_cm_recipe_line"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
 </odoo>

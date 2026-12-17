@@ -1,0 +1,28 @@
+# Implementation progress log, Developer B
+
+Modules M02, M03, M04, M08, M09, M10, M13 and CI. Requirement status is in AUDIT.md and TRACEABILITY.md (B rows). Developer A's log:
+PROGRESS.md.
+
+## Task manifest
+
+| Phase | Task | Requirement IDs | Owned files | Branch | Status |
+|---|---|---|---|---|---|
+| P0 | CI | gate for both | `.github/workflows/ci.yml`, `scripts/test-odoo.sh` | `feat/b-p0-ci` | merged |
+| P0 | Cost ledger and contracts | M10-01, M10-08, X-01, X-05, X-09 | `addons/cm_ledger`, `docs/contracts`, ADR 0004 | `feat/b-p0-ledger` | done |
+| P1 | Requests, quotes, PO, approvals, prices, three-way match | M04, M09-02, X-10 | `addons/cm_procurement` | `feat/b-p1-procurement` | next |
+| P1 | Wages and payroll foundation | M08, M01-07 | `addons/cm_labour` | `feat/b-p1-payroll` | planned |
+| P2 | Schedule, daily report, suggestions, phone screens | M03, DES-06 to DES-08 | `addons/cm_planning`, `site-app/src/engineer` | `feat/b-p2-progress` | planned |
+| P3 | Subcontracts, RA accounting, expenses, cash, P&L, dashboards | M09-01, M10, M13 | `addons/cm_finance`, `addons/cm_dashboard` | `feat/b-p3-finance` | planned |
+| P4 | Tender, estimates, contracts, guarantees, variations | M02 | `addons/cm_tender` | `feat/b-p4-tender` | planned |
+
+## Log
+
+**17 Dec 2026, P0.** Audited the repo, then found Developer A's branches and rebuilt on their masters and `ops/push` instead of my own
+versions. Found that Odoo's generic chart sets a 15% default tax on new products; `cm_ledger` clears it. Cost codes belong to one
+project, so the ledger also rejects a code from another project.
+
+## Business settings that are still empty (nothing invented)
+
+| Setting | Needed for | Until it is set |
+|---|---|---|
+| VAT and TDS taxes | Bills, RA invoices | No tax is applied |

@@ -6,14 +6,18 @@ class ProjectProject(models.Model):
     _inherit = "project.project"
 
     # Contract billing terms. Copied onto each bill when it is created, so later changes never alter old bills.
-    cm_retention_pct = fields.Float("Retention %", default=5.0)
+    # No defaults: rates are approved business policy per contract (PRD v2 M10), never invented in code.
+    cm_billing_terms_confirmed = fields.Boolean(
+        "Billing terms confirmed", tracking=True,
+        help="Tick after checking retention, advance, TDS, VAT and payment days against the contract and current law. "
+             "Bills cannot be submitted before this.")
+    cm_retention_pct = fields.Float("Retention %")
     cm_advance_amount = fields.Monetary("Mobilisation advance received", currency_field="currency_id")
     cm_advance_recovery_pct = fields.Float("Advance recovery % per bill")
-    cm_tds_pct = fields.Float("TDS %", default=1.5,
-                              help="Income Tax Act s.89(1): 1.5% on resident contract payments. Check the current Finance Act.")
-    cm_vat_pct = fields.Float("VAT %", default=13.0)
+    cm_tds_pct = fields.Float("TDS %", help="Per the current Income Tax Act / Finance Act for this contract.")
+    cm_vat_pct = fields.Float("VAT %", help="Per the current VAT Act for this contract.")
     cm_payment_days = fields.Integer(
-        "Client pays within (days)", default=42,
+        "Client pays within (days)",
         help="Days from bill submission to payment, per the contract's payment clause (standard bidding documents "
              "commonly allow 14 days to certify plus 28 days to pay). Each bill's due date is fixed when submitted.")
 

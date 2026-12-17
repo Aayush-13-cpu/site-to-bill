@@ -1,0 +1,133 @@
+openapi: 3.1.0
+info:
+  title: Site-to-Bill phone sync API
+  version: 1.1.0
+  description: |
+    Machine-readable view of docs/api/sync.md (the prose contract wins on conflict).
+    Transport is Odoo JSON-RPC 2.0 over POST, same origin, Odoo session cookie:
+    request body `{"jsonrpc":"2.0","method":"call","id":N,"params":<Params>}`,
+    response `{"jsonrpc":"2.0","id":N,"result":<Result>}` or `{"error":{"code":100,...}}` (session expired).
+    Schemas below describe `params` and `result` only. Owner: Developer A (sync, stock, plant, equipment).
+    Developer B publishes procurement/finance/report interfaces in this file under their own tags.
+servers:
+  - url: /
+paths:
+  /cm/api/v1/masters:
+    post:
+      tags: [sync]
+      summary: Authorized reference data for offline pickers (full download)
+      requestBody: {content: {application/json: {schema: {$ref: '#/components/schemas/RpcEmpty'}}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/Masters'}}}}
+  /cm/api/v1/logs/push:
+    post:
+      tags: [sync]
+      summary: Upsert one day's site log (idempotent by uuid). Prefer ops/push action site_log.upsert.
+      requestBody:
+        content: {application/json: {schema: {type: object, required: [log], properties: {log: {$ref: '#/components/schemas/SiteLog'}}}}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/SiteLogResult'}}}}
+  /cm/api/v1/photos/push:
+    post:
+      tags: [sync, attachments]
+      summary: Attach one photo to a site log (idempotent by uuid)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [log_id, uuid, name, mimetype, data]
+              properties:
+                log_id: {type: integer}
+                uuid: {type: string, maxLength: 64}
+                name: {type: string}
+                mimetype: {enum: [image/jpeg, image/png, image/webp]}
+                data: {type: string, contentEncoding: base64, maxLength: 8388608}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {type: object, properties: {id: {type: integer}}}}}}
+  /cm/api/v1/ops/push:
+    post:
+      tags: [sync]
+      summary: Apply queued phone operations in order (idempotent by op_id)
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ops]
+              properties:
+                ops: {type: array, maxItems: 100, items: {$ref: '#/components/schemas/Op'}}
+      responses:
+        '200': {description: OK, content: {application/json: {schema: {$ref: '#/components/schemas/OpsResult'}}}}
+components:
+  schemas:
+    RpcEmpty: {type: object}
+    Op:
+      type: object
+      required: [op_id, action, payload]
+      properties:
+        op_id: {type: string, minLength: 1, maxLength: 64, description: client UUID; idempotency key}
+        action: {type: string, enum: [site_log.upsert], description: 'P1 adds stock.receipt, stock.issue, stock.transfer, stock.count'}
+        payload: {description: 'action-specific; site_log.upsert -> SiteLog'}
+    OpResult:
+      type: object
+      required: [op_id, status]
+      properties:
+        op_id: {type: [string, 'null']}
+        status: {enum: [applied, duplicate, conflict, rejected, retry]}
+        result: {type: object, description: handler result; for duplicate the original result}
+        error:
+          type: object
+          properties:
+            code: {enum: [validation, access_denied, unknown_action, forbidden, locked, retry, stale_version, closed_period]}
+            message: {type: string}
+    OpsResult:
+      type: object
+      required: [contract, results]
+      properties:
+        contract: {type: string, const: 1.1.0}
+        results: {type: array, items: {$ref: '#/components/schemas/OpResult'}}
+    Masters:
+      type: object
+      required: [contract, user, projects, locations, boq_items, products, equipment, trades, delay_causes, logs]
+      properties:
+        contract: {type: string}
+        user: {type: object, properties: {id: {type: integer}, name: {type: string}, can_submit: {type: boolean}, site_ids: {type: array, items: {type: integer}, description: since 1.1.0}}}
+        projects: {type: array, items: {type: object, properties: {id: {type: integer}, name: {type: string}}}}
+        locations: {type: array, items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, name: {type: string}, site_type: {enum: [site, crusher, false], description: 'since 1.1.0; false on sub-locations'}}}}
+        boq_items:
+          type: array
+          items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, code: {type: string}, name: {type: string}, unit: {type: string}, photo_required: {type: boolean}, cost_code_id: {type: [integer, boolean], description: since 1.1.0}}}
+        cost_codes: {description: since 1.1.0, type: array, items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, code: {type: string}, name: {type: string}}}}
+        recipes:
+          description: since 1.1.0. Material per one BOQ unit; configured values only, never defaults.
+          type: array
+          items: {type: object, properties: {id: {type: integer}, boq_item_id: {type: integer}, product_id: {type: integer}, quantity: {type: number}, uom_id: {type: [integer, boolean]}, wastage_pct: {type: number}}}
+        stores: {description: 'since 1.1.0; empty until cm_store is installed', type: array, items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, location_id: {type: integer}, name: {type: string}}}}
+        products: {type: array, items: {type: object, properties: {id: {type: integer}, name: {type: string}, uom_id: {type: [integer, boolean]}, uom: {type: string}}}}
+        equipment: {type: array, items: {type: object, properties: {id: {type: integer}, name: {type: string}}}}
+        trades: {type: array, items: {type: array, items: {type: string}, minItems: 2, maxItems: 2}}
+        delay_causes: {type: array, items: {type: array, items: {type: string}, minItems: 2, maxItems: 2}}
+        logs: {type: array, items: {type: object, properties: {id: {type: integer}, project_id: {type: integer}, date: {type: string, format: date}, state: {type: string}}}}
+    SiteLog:
+      type: object
+      required: [uuid, project_id, date]
+      properties:
+        uuid: {type: string, maxLength: 64}
+        project_id: {type: integer}
+        date: {type: string, format: date, description: AD date; BS is display only}
+        remarks: {type: string}
+        submit: {type: boolean}
+        work: {type: array, items: {type: object, required: [uuid], properties: {uuid: {type: string}, boq_item_id: {type: integer}, location_id: {type: integer}, quantity: {type: number}, note: {type: string}}}}
+        labour: {type: array, items: {type: object, required: [uuid], properties: {uuid: {type: string}, trade: {type: string}, headcount: {type: integer}, ot_hours: {type: number}, gang: {type: string}, note: {type: string}}}}
+        material: {type: array, items: {type: object, required: [uuid], properties: {uuid: {type: string}, product_id: {type: integer}, quantity: {type: number}, uom_id: {type: integer}, note: {type: string}}}}
+        equipment: {type: array, items: {type: object, required: [uuid], properties: {uuid: {type: string}, equipment_id: {type: integer}, hours_worked: {type: number}, idle_hours: {type: number}, fuel_litres: {type: number}, note: {type: string}}}}
+        delay: {type: array, items: {type: object, required: [uuid], properties: {uuid: {type: string}, cause: {type: string}, hours: {type: number}, location_id: {type: integer}, note: {type: string}}}}
+        deleted: {type: array, items: {type: string}}
+    SiteLogResult:
+      type: object
+      properties:
+        id: {type: integer}
+        state: {enum: [draft, submitted, approved]}
+        warning: {type: string}
+        error: {type: string}
