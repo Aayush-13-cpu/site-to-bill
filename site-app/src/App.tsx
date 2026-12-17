@@ -11,6 +11,7 @@ import {
 } from './store'
 import { syncAll } from './sync'
 import { MONTHS, monthLength, toAd, toBs } from './bs'
+import { StoreApp } from './StoreApp'
 
 const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
 const LOGIN_URL = '/web/login?redirect=/site'
@@ -32,6 +33,7 @@ export function App() {
   const [projectId, setProjectId] = useState<number>()
   const [date, setDate] = useState(today())
   const [draft, setDraft] = useState<Draft>()
+  const [mode, setMode] = useState<'store' | 'log'>('store') // storekeepers start on Store home (mockup p1)
 
   const userId = masters?.user.id
   const currentKey = userId !== undefined && projectId !== undefined ? draftKey(userId, projectId, date) : undefined
@@ -186,6 +188,10 @@ export function App() {
     )
   }
 
+  if (masters.user.can_store && mode === 'store') {
+    return <StoreApp masters={masters} onMasters={setMasters} openLog={() => setMode('log')} />
+  }
+
   const project = masters.projects.find((p) => p.id === projectId)
   const officeLog = masters.logs.find((l) => l.project_id === projectId && l.date === date)
   const serverState = draft?.server_state ?? officeLog?.state
@@ -206,6 +212,7 @@ export function App() {
       user={masters.user.name}
       header={
         <>
+          {masters.user.can_store && <button className="btn secondary" onClick={() => setMode('store')}>← Store</button>}
           <div className="row">
             <select aria-label="Project" value={projectId ?? ''} onChange={(e) => {
               setProjectId(Number(e.target.value))

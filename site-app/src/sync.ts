@@ -1,12 +1,7 @@
 import { OfflineError, Rpc, RpcError, rpc } from './api'
+import { toBase64 } from './outbox'
 import { Draft, SECTIONS, draftKeys, getDraft, getPhoto, isComplete, isDirty, updateDraft } from './store'
 
-async function toBase64(blob: Blob): Promise<string> {
-  const bytes = new Uint8Array(await blob.arrayBuffer())
-  let binary = ''
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
-  return btoa(binary)
-}
 
 /** Send one day's log (and its photos). Never deletes local data; safe to call repeatedly. */
 export async function syncDraft(key: string, call: Rpc = rpc): Promise<Draft | undefined> {
