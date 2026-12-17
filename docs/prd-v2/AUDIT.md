@@ -92,29 +92,29 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M06 Equipment and rental — A / P2 [C8–10,12,17–19]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M06-01 | Register owned/hired/internal, site, operator | partial | `maintenance.equipment`; no ownership/site/operator |
-| M06-02 | Daily working/idle hours with reasons, fuel | partial | `cm_site_log_lines.py:105-113` (no idle reason, per DPR not per machine) |
-| M06-03 | Breakdowns, location | partial | delay cause "equipment" (`cm_site_log_lines.py:12`) |
-| M06-04 | Maintenance due by running hours | missing | — |
-| M06-05 | Hourly cost rate formula and site charges | missing | — |
-| M06-06 | Rental agreement: vendor/type/rate/basis, wet/dry, dates, min hours, advance, deductions, bills, document, expiry | missing | — |
-| M06-07 | Worked vs minimum billed hours; rental vs owned rate | missing | — |
-| M06-08 | Idle and expiry alerts | partial | audit checks `idle_high`, `fuel_rate`, `fuel_no_hours` (`cm_audit/models/cm_audit_finding.py:11-13`); no rental expiry |
-| M06-09 | Rent vs buy tool with break-even | missing | — |
-| M06-10 | Equipment requirement = ceil(target/productivity/efficiency) | missing | — |
-| M06-11 | Transport trips by route and tonne, own/hired, haul distance | missing | — |
-| M06-12 | Fuel not double counted | missing | rule documented in ERD.md |
+| M06-01 | Register owned/hired/internal, site, operator | done | `cm_equipment/models/equipment.py`: `ownership_type`, `site_id`, `operator_id` on `maintenance.equipment` |
+| M06-02 | Daily working/idle hours with reasons, fuel | partial | `cm_site_log_lines.py:105-113` (no idle reason, per DPR not per machine) — unchanged, P1 gap |
+| M06-03 | Breakdowns, location | partial | delay cause "equipment" (`cm_site_log_lines.py:12`) — unchanged, P1 gap |
+| M06-04 | Maintenance due by running hours | done | `maintenance_due_hours`/`maintenance_last_hours`/`maintenance_hours_remaining` (computed from approved DPR lines) |
+| M06-05 | Hourly cost rate formula and site charges | done | `cm_equipment/models/site_log.py` `cm.equipment.cost.entry`, posted on DPR approval, reversed on reopen (mirrors `cm.wage.entry`) |
+| M06-06 | Rental agreement: vendor/type/rate/basis, wet/dry, dates, min hours, advance, deductions, bills, document, expiry | done | `cm.equipment.rental`; deductions/bills/payment status deferred — no policy given (Q2/Q6) |
+| M06-07 | Worked vs minimum billed hours; rental vs owned rate | done | `cm.equipment.rental.billed_hours()` = `max(worked, min_guaranteed)` |
+| M06-08 | Idle and expiry alerts | done | `cm.site.log.equipment.idle_alert` (threshold %); `cm.equipment.rental.expiry_alert` (≤30 days) |
+| M06-09 | Rent vs buy tool with break-even | done | `cm.rent.buy.wizard`, all inputs entered, no hardcoded defaults |
+| M06-10 | Equipment requirement = ceil(target/productivity/efficiency) | done | `MaintenanceEquipment.equipment_needed()`, positive-input validation |
+| M06-11 | Transport trips by route and tonne, own/hired, haul distance | done | `cm.transport.trip` |
+| M06-12 | Fuel not double counted | done | wet hire → `fuel_cost = 0` on cost entry (test: `test_wet_hire_zero_fuel_cost`); dry-hire fuel rate still needs config (Q6) |
 
 ## M07 Crusher — A / P2 [C7–10,12,17,19]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M07-01 | Raw material in (t), production by grade, stock | missing | — |
-| M07-02 | Run/breakdown hours, power/diesel, wear parts, labour, overhead | missing | — |
-| M07-03 | Dispatch by vehicle/destination/weighbridge slip/photo → linked destination transfer | missing | — |
-| M07-04 | Internal sale at transfer rate; no double internal revenue in consolidation | missing | accounting rule to confirm (Q6) |
-| M07-05 | Royalty/extraction fees, permit expiry | missing | — |
-| M07-06 | Stock buffer and seasonal planning (no hardcoded 7–10 days) | missing | — |
-| M07-07 | Cost per tonne reconciles | missing | — |
+| M07-01 | Raw material in (t), production by grade, stock | done | `cm_crusher/models/batch.py` `cm.crusher.batch` + `cm.crusher.production.line` + `cm.crusher.grade.stock` |
+| M07-02 | Run/breakdown hours, power/diesel, wear parts, labour, overhead | done | fields on `cm.crusher.batch`; fuel/power cost rate entered, not computed (Q6) |
+| M07-03 | Dispatch by vehicle/destination/weighbridge slip/photo → linked destination transfer | partial | `cm.crusher.dispatch` creates a `stock.picking` via `_action_done()`; photo via standard chatter attachment, not a dedicated field |
+| M07-04 | Internal sale at transfer rate; no double internal revenue in consolidation | partial | `transfer_rate`/`is_internal`/`total_value` recorded; consolidated-view exclusion is dashboard/ledger territory, not built here (Q6) |
+| M07-05 | Royalty/extraction fees, permit expiry | done | `cm_crusher/models/location.py`: `permit_number`, `permit_expiry`, `royalty_rate` on `cm.location`; `royalty_cost` auto-computed on batch |
+| M07-06 | Stock buffer and seasonal planning (no hardcoded 7–10 days) | missing | not built this pass — no thresholds invented |
+| M07-07 | Cost per tonne reconciles | done | `cm.crusher.batch.cost_per_tonne` = `total_cost / total_produced_tonnes`, zero denominator → 0 (test: `test_cost_per_tonne_reconciles`) |
 
 ## M08 Labour, HR, payroll — B / P1–2 [C2,4,12,19]
 | ID | Requirement | Status | Evidence / gap |

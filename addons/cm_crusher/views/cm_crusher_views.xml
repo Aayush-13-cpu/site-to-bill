@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Crusher batch form -->
+    <record id="view_cm_crusher_batch_form" model="ir.ui.view">
+        <field name="name">cm.crusher.batch.form</field>
+        <field name="model">cm.crusher.batch</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Batch">
+                            <field name="name"/>
+                            <field name="location_id"/>
+                            <field name="date"/>
+                            <field name="date_bs"/>
+                            <field name="raw_tonnes"/>
+                        </group>
+                        <group string="Operating data">
+                            <field name="run_hours"/>
+                            <field name="breakdown_hours"/>
+                            <field name="power_kwh"/>
+                            <field name="diesel_litres"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Production by grade">
+                            <field name="production_line_ids">
+                                <list editable="bottom">
+                                    <field name="grade"/>
+                                    <field name="tonnes"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Costs">
+                            <group>
+                                <field name="wear_parts_cost" widget="monetary"/>
+                                <field name="labour_cost" widget="monetary"/>
+                                <field name="overhead_cost" widget="monetary"/>
+                                <field name="fuel_power_cost" widget="monetary"/>
+                                <field name="royalty_cost" widget="monetary"/>
+                                <field name="total_cost" widget="monetary"/>
+                                <field name="total_produced_tonnes"/>
+                                <field name="cost_per_tonne" widget="monetary"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cm_crusher_batch_tree" model="ir.ui.view">
+        <field name="name">cm.crusher.batch.tree</field>
+        <field name="model">cm.crusher.batch</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="location_id"/>
+                <field name="date"/>
+                <field name="date_bs"/>
+                <field name="raw_tonnes"/>
+                <field name="total_produced_tonnes"/>
+                <field name="cost_per_tonne" widget="monetary"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cm_crusher_batch" model="ir.actions.act_window">
+        <field name="name">Crusher Batches</field>
+        <field name="res_model">cm.crusher.batch</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Dispatch form -->
+    <record id="view_cm_crusher_dispatch_form" model="ir.ui.view">
+        <field name="name">cm.crusher.dispatch.form</field>
+        <field name="model">cm.crusher.dispatch</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_dispatch" type="object" string="Dispatch" class="btn-primary"
+                            invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="location_id"/>
+                        <field name="date"/>
+                        <field name="date_bs"/>
+                        <field name="vehicle"/>
+                        <field name="destination_location_id"/>
+                        <field name="grade"/>
+                        <field name="tonnes"/>
+                        <field name="weighbridge_slip"/>
+                        <field name="is_internal"/>
+                        <field name="transfer_rate" widget="monetary"/>
+                        <field name="total_value" widget="monetary"/>
+                        <field name="stock_picking_id" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cm_crusher_dispatch_tree" model="ir.ui.view">
+        <field name="name">cm.crusher.dispatch.tree</field>
+        <field name="model">cm.crusher.dispatch</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="location_id"/>
+                <field name="date"/>
+                <field name="vehicle"/>
+                <field name="grade"/>
+                <field name="tonnes"/>
+                <field name="transfer_rate" widget="monetary"/>
+                <field name="total_value" widget="monetary"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cm_crusher_dispatch" model="ir.actions.act_window">
+        <field name="name">Crusher Dispatches</field>
+        <field name="res_model">cm.crusher.dispatch</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Grade stock (read-only) -->
+    <record id="view_cm_crusher_grade_stock_tree" model="ir.ui.view">
+        <field name="name">cm.crusher.grade.stock.tree</field>
+        <field name="model">cm.crusher.grade.stock</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="location_id"/>
+                <field name="grade"/>
+                <field name="qty_on_hand"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cm_crusher_grade_stock" model="ir.actions.act_window">
+        <field name="name">Crusher Stock</field>
+        <field name="res_model">cm.crusher.grade.stock</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Crusher location permit extension -->
+    <record id="view_cm_location_crusher_ext" model="ir.ui.view">
+        <field name="name">cm.location.form.crusher</field>
+        <field name="model">cm.location</field>
+        <field name="inherit_id" ref="cm_base.cm_location_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='site_type']" position="after">
+                <group string="Crusher — permit &amp; royalty" invisible="site_type != 'crusher'">
+                    <field name="permit_number"/>
+                    <field name="permit_expiry"/>
+                    <field name="days_until_permit_expiry" readonly="1"/>
+                    <field name="permit_expiry_alert" widget="boolean_toggle" readonly="1"/>
+                    <field name="royalty_rate" widget="monetary"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_crusher_root" name="Crusher" sequence="90" parent="stock.menu_stock_root"
+              action="action_cm_crusher_batch"/>
+    <menuitem id="menu_crusher_batches" name="Production Batches" sequence="1"
+              parent="menu_crusher_root" action="action_cm_crusher_batch"/>
+    <menuitem id="menu_crusher_dispatches" name="Dispatches" sequence="2"
+              parent="menu_crusher_root" action="action_cm_crusher_dispatch"/>
+    <menuitem id="menu_crusher_stock" name="Grade Stock" sequence="3"
+              parent="menu_crusher_root" action="action_cm_crusher_grade_stock"/>
+</odoo>

@@ -1,0 +1,132 @@
+from odoo import api, fields, models
+from odoo.exceptions import UserError
+from odoo.addons.cm_base.bikram_sambat import bs_date_field
+
+STAGES = [
+    ("quarry", "Quarry / Raw haul"),
+    ("primary", "Primary jaw"),
+    ("secondary", "Secondary cone / impact"),
+    ("screening", "Screening"),
+    ("stockpile", "Stockpile / Loading"),
+    ("washing", "Washing / Grading"),
+    ("support", "Support / Maintenance"),
+]
+
+
+class CmCrusherBatch(models.Model):
+    """Daily production batch at a crusher (M07-01)."""
+
+    _name = "cm.crusher.batch"
+    _description = "Crusher Production Batch"
+    _order = "date desc, id desc"
+    _inherit = ["mail.thread"]
+
+    name = fields.Char("Reference", required=True, copy=False, default="/")
+    location_id = fields.Many2one("cm.location", "Crusher", required=True, ondelete="restrict",
+                                  domain="[('site_type', '=', 'crusher')]", index=True)
+    date = fields.Date("Date", required=True, default=fields.Date.today, index=True)
+    date_bs = bs_date_field("date", "date_bs")
+    state = fields.Selection([("draft", "Draft"), ("confirmed", "Confirmed")],
+                              default="draft", required=True, tracking=True)
+
+    # Input
+    raw_tonnes = fields.Float("Raw material (t)", digits=(16, 3))
+
+    # Production by grade
+    production_line_ids = fields.One2many("cm.crusher.production.line", "batch_id", "Production by grade")
+    total_produced_tonnes = fields.Float("Total produced (t)", digits=(16, 3), compute="_compute_totals", store=True)
+
+    # Operating data
+    run_hours = fields.Float("Run hours", digits=(16, 2))
+    breakdown_hours = fields.Float("Breakdown hours", digits=(16, 2))
+    power_kwh = fields.Float("Power (kWh)", digits=(16, 2))
+    diesel_litres = fields.Float("Diesel (L)", digits=(16, 2))
+
+    # Costs (all entered — not computed from child records; policy pending Q6)
+    wear_parts_cost = fields.Monetary("Wear parts (NPR)", currency_field="currency_id")
+    labour_cost = fields.Monetary("Labour (NPR)", currency_field="currency_id")
+    overhead_cost = fields.Monetary("Overhead (NPR)", currency_field="currency_id")
+    royalty_cost = fields.Monetary("Royalty (NPR)", currency_field="currency_id",
+                                    compute="_compute_royalty", store=True)
+    total_cost = fields.Monetary("Total cost (NPR)", currency_field="currency_id", compute="_compute_totals", store=True)
+    cost_per_tonne = fields.Monetary("Cost/t (NPR)", currency_field="currency_id", compute="_compute_totals", store=True)
+
+    currency_id = fields.Many2one("res.currency", related="location_id.company_currency_id")
+    # Fuel + power cost requires documented rate — left as 0 until policy configured (Q6)
+    fuel_power_cost = fields.Monetary("Fuel + power cost (NPR)", currency_field="currency_id",
+                                      help="Enter when fuel/power cost rate is configured.")
+
+    @api.depends("raw_tonnes", "location_id.royalty_rate")
+    def _compute_royalty(self):
+        for rec in self:
+            rate = rec.location_id.royalty_rate or 0
+            rec.royalty_cost = rec.raw_tonnes * rate
+
+    @api.depends("production_line_ids.tonnes", "wear_parts_cost", "labour_cost", "overhead_cost",
+                 "royalty_cost", "fuel_power_cost")
+    def _compute_totals(self):
+        for rec in self:
+            produced = sum(rec.production_line_ids.mapped("tonnes"))
+            rec.total_produced_tonnes = produced
+            total = (rec.wear_parts_cost + rec.labour_cost + rec.overhead_cost +
+                     rec.royalty_cost + rec.fuel_power_cost)
+            rec.total_cost = total
+            rec.cost_per_tonne = total / produced if produced else 0.0
+
+    def action_confirm(self):
+        """Confirm batch: adds produced tonnes to grade stock."""
+        for batch in self.filtered(lambda b: b.state == "draft"):
+            batch._add_to_grade_stock()
+            batch.state = "confirmed"
+
+    def _add_to_grade_stock(self):
+        for line in self.production_line_ids:
+            stock = self.env["cm.crusher.grade.stock"].search(
+                [("location_id", "=", self.location_id.id), ("grade", "=", line.grade)], limit=1
+            )
+            if stock:
+                stock.qty_on_hand += line.tonnes
+            else:
+                self.env["cm.crusher.grade.stock"].create({
+                    "location_id": self.location_id.id,
+                    "grade": line.grade,
+                    "qty_on_hand": line.tonnes,
+                })
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("name", "/") == "/":
+                vals["name"] = self.env["ir.sequence"].next_by_code("cm.crusher.batch") or "/"
+        return super().create(vals_list)
+
+    _positive_raw = models.Constraint("CHECK(raw_tonnes >= 0)", "Raw tonnes cannot be negative.")
+    _positive_hours = models.Constraint("CHECK(run_hours >= 0 AND breakdown_hours >= 0)", "Hours cannot be negative.")
+
+
+class CmCrusherProductionLine(models.Model):
+    """One grade produced in a crusher batch (M07-01)."""
+
+    _name = "cm.crusher.production.line"
+    _description = "Crusher Production Line"
+
+    batch_id = fields.Many2one("cm.crusher.batch", required=True, ondelete="cascade", index=True)
+    grade = fields.Char("Grade", required=True, help="E.g. 10mm, 20mm, dust, GSB")
+    tonnes = fields.Float("Tonnes", digits=(16, 3), required=True)
+
+    _positive = models.Constraint("CHECK(tonnes > 0)", "Production must be positive.")
+
+
+class CmCrusherGradeStock(models.Model):
+    """Current on-hand stock by crusher + grade (M07-01). Updated by batches and dispatches."""
+
+    _name = "cm.crusher.grade.stock"
+    _description = "Crusher Grade Stock"
+    _rec_name = "grade"
+
+    location_id = fields.Many2one("cm.location", "Crusher", required=True, ondelete="restrict", index=True)
+    grade = fields.Char("Grade", required=True)
+    qty_on_hand = fields.Float("On hand (t)", digits=(16, 3))
+
+    _uniq = models.Constraint("UNIQUE(location_id, grade)", "Each grade must be unique per crusher.")
+    _not_negative = models.Constraint("CHECK(qty_on_hand >= 0)", "Stock cannot go negative.")

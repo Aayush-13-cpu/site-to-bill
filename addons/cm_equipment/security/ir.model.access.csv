@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cm_equipment_rental_manager,cm.equipment.rental manager,model_cm_equipment_rental,cm_equipment.group_cm_equipment_manager,1,1,1,1
+access_cm_equipment_rental_user,cm.equipment.rental user,model_cm_equipment_rental,base.group_user,1,0,0,0
+access_cm_equipment_cost_entry,cm.equipment.cost.entry,model_cm_equipment_cost_entry,base.group_user,1,0,0,0
+access_cm_transport_trip_manager,cm.transport.trip manager,model_cm_transport_trip,cm_equipment.group_cm_equipment_manager,1,1,1,1
+access_cm_transport_trip_user,cm.transport.trip user,model_cm_transport_trip,base.group_user,1,0,0,0
+access_cm_rent_buy_wizard,cm.rent.buy.wizard,model_cm_rent_buy_wizard,base.group_user,1,1,1,1

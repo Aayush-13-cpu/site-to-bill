@@ -15,6 +15,8 @@ Branch per task: `feat/a-<phase>-<task>`. Status of every requirement: AUDIT.md 
 | P0 | Mobile role shell (role homes, bottom nav) | X-11 | site-app/src | — | moved to P1 with first role screens (no placeholder screens, CONTRACT test gates) |
 | P1 | see "Phase 1 task list" below | M01, M05, SYNC | — | 1.2.0 | A side done (masters ✓ `feat/a-p1-masters`, stores ✓ `feat/a-p1-stores`); joint gate with B open |
 | P1 | Stores: `cm_store` + store sync actions + Store home/Receive/Issue PWA | M05-01…12, SYNC-06/08/11/14/15, DES-03/04/05/09, X-11, M12-02 | addons/cm_store/**, addons/cm_site_app/models/cm_sync_operation.py, site-app/src/{StoreApp.tsx,stores.ts,outbox.ts}, docs/api/* | 1.2.0 | done (PR into feat/a-p1-masters) |
+| P2 | Equipment & rental: `cm_equipment` new addon | M06-01…12 | addons/cm_equipment/** | — | done (`feat/a-p2-equip`) |
+| P2 | Crusher: `cm_crusher` new addon | M07-01…07 | addons/cm_crusher/** | — | done (`feat/a-p2-equip`) |
 
 Dependency versions: Odoo 19.0 (Docker `odoo:19.0`), PostgreSQL 16, React 18.3.1, Vite 6.3.5, Vitest 3.1.4, idb-keyval 6.2.1.
 
@@ -156,3 +158,39 @@ Joint exit gate (with B): Request → PO → partial receipt → issue → match
 - X-17 / DES-02: CLAUDE.md scope, git workflow and theme lines + MASTER.md tokens aligned with PRD v2.
 - X-15 was fixed in parallel on this branch (commit 3082dca).
 - Tests: `-d cm_test_a2 -i cm_billing,cm_dashboard` → 0 failed of 26. All four incompatibilities now closed (0 left).
+
+### 2026-12-17 — Phase 2, branch `feat/a-p2-equip` (Developer A)
+- Merged A's P1 (masters+stores PR #1/#7) and B's P1 (ledger/procurement/payroll PR #4/#5/#6) into `main`; B's P2
+  progress (planning, engineer home, PR #8) landed on `main` independently. Started P2 from updated `main`.
+- Built M06 (`cm_equipment`, new addon, depends `maintenance`, `hr`, `cm_dpr`, `cm_ledger`):
+  - Extended `maintenance.equipment`: `ownership_type` (owned/hired/internal), `site_id`, `operator_id`,
+    `hourly_cost`, `idle_alert_pct`, `maintenance_due_hours`/`maintenance_last_hours` (M06-01, M06-04).
+  - `cm.equipment.rental` (vendor, basis, rate, wet/dry hire, dates, min guaranteed hours, advance, expiry alert
+    ≤30 days) — M06-06.
+  - `cm.equipment.cost.entry`: posted on DPR approval, reversed on reopen (mirrors `cm.wage.entry` from cm_labour).
+    Hired equipment bills `max(worked, min_guaranteed)`; wet hire never double-counts fuel (M06-05, -07, -12).
+  - `cm.site.log.equipment.idle_alert` (idle % over threshold) — M06-08.
+  - `cm.rent.buy.wizard`: break-even from entered purchase/rental/interest/maintenance/operator/resale costs, no
+    hardcoded defaults (M06-09).
+  - `MaintenanceEquipment.equipment_needed()` = `ceil(target/productivity/efficiency)`, positive-input guard — M06-10.
+  - `cm.transport.trip` (route, haul distance, tonnes, own/hired, cost per trip) — M06-11.
+- Built M07 (`cm_crusher`, new addon, depends `stock`, `cm_base`, `cm_store`):
+  - `cm.crusher.batch` (raw tonnes, production lines by grade, run/breakdown hours, power/diesel, wear
+    parts/labour/overhead cost, royalty auto-computed from `cm.location.royalty_rate`) — M07-01, -02.
+  - `cm.crusher.grade.stock`: confirming a batch adds produced tonnes; not-negative constraint — M07-01.
+  - `cm.crusher.dispatch`: blocks on insufficient stock, decreases grade stock, creates and validates one linked
+    `stock.picking` to the destination (`_action_confirm`→write quantity/picked→`_action_done`, same pattern as
+    `cm_store`'s `_cm_post`) — M07-03. `is_internal`/`transfer_rate` recorded; consolidated-view revenue exclusion
+    left to dashboard/ledger (M07-04, partial, Q6).
+  - `cm.location` extended with `permit_number`/`permit_expiry`/`royalty_rate` (crusher locations only) — M07-05.
+  - `cost_per_tonne` = `total_cost / total_produced_tonnes`, 0 on zero denominator — M07-07.
+- Not built: M06-02/-03 idle-reason-per-machine and M07-06 stock buffer/seasonal planning (no thresholds to invent,
+  genuinely out of this pass); M07-03 photo uses the standard chatter attachment, not a dedicated field.
+- Fixed for Odoo 19 along the way (undocumented elsewhere in this repo): `res.groups` has no `category_id` — use
+  `privilege_id` + `cm_base.privilege_construction`; `product.product.type` values are `consu`/`service`/`combo`
+  (no more `product`/`uom_po_id` — storable tracking is the separate `is_storable` boolean); `stock.move` has no
+  `name` field; all `create()` overrides must accept `vals_list` (batch-create only, no single-dict signature).
+- Evidence: `-d cm_test_p2 -i cm_equipment` → 0 failed, 0 errors of 10 tests; `-i cm_crusher` → 0 failed, 0 errors of
+  7 tests; full regression `-d cm_test_full -i <all 15 addons>` → **0 failed, 0 error(s) of 207 tests**.
+- Not yet done: PWA screens for crusher/equipment roles (DESIGN.md mockups don't cover these; no screens to invent
+  per C15/21-23 guidance) — phone UI deferred until a mockup or explicit ask exists. PR not yet opened.
