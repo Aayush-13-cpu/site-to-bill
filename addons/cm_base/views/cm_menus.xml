@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_cm_root" name="Construction" sequence="25" groups="group_munshi"
+    <menuitem id="menu_cm_root" name="Construction" sequence="1" groups="group_munshi"
               web_icon="cm_base,static/description/icon.png"/>
 
     <menuitem id="menu_cm_projects" name="Projects" parent="menu_cm_root"

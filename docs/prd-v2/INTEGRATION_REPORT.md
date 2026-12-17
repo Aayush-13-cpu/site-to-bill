@@ -10,7 +10,7 @@ older rows in AUDIT.md may already be done; they were not re-checked here.
 
 | Check | How to repeat it | Result |
 |---|---|---|
-| All Odoo modules on a fresh database | `scripts/test-odoo.sh` | 273 tests, 0 failed |
+| All Odoo modules on a fresh database | `scripts/test-odoo.sh` | 274 tests, 0 failed |
 | Phone app, unit tests | `cd site-app && npm test` | 50 passed |
 | Phone app in a real browser: engineer, manager and storekeeper, with the network switched off and on | `scripts/e2e-phone.sh` | 53 of 53, including 14 screens compared with the approved images |
 | Setup on an empty database, as in the README | README, steps 2 and 3 | All modules installed in 3 minutes, currency NPR, country Nepal |
