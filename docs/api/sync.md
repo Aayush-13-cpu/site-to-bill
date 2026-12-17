@@ -1,4 +1,4 @@
-# Site App Sync API (v1) — contract 1.1.0
+# Site App Sync API (v1) — contract 1.2.0
 
 Contract between the offline site app (`site-app/`) and Odoo (`addons/cm_site_app`).
 Change this file first, then both sides. All calls are Odoo JSON-RPC (`type="jsonrpc"`), same origin, Odoo session cookie.
@@ -14,7 +14,7 @@ Session expired → JSON-RPC error `code: 100`. The app keeps queuing and asks t
 Params: none. Result:
 ```json
 {
-  "contract": "1.1.0",
+  "contract": "1.2.0",
   "user": {"id": 7, "name": "Hari", "can_submit": true, "site_ids": [5]},
   "projects":  [{"id": 2, "name": "Hospital Block B"}],
   "locations": [{"id": 5, "project_id": 2, "name": "Block B", "site_type": "site"},
@@ -42,6 +42,24 @@ Added in **1.1.0** (backward compatible: new optional keys; a phone with 1.0.0 m
 - `stores`: stores the user may pick. Always `[]` until `cm_store` is installed (it overrides `_cm_sync_stores`).
 - Server rejects a quantity whose unit does not convert to the product's unit (M01-17), e.g. cement bags in litres.
 - Fixture: `addons/cm_site_app/tests/fixtures/masters_v1.json` (checked by `test_masters.py` and `site-app/src/masters.test.ts`).
+
+Added in **1.2.0** (backward compatible):
+- `user.can_store` (storekeeper role → phone opens Store home) and `boq_items[].quantity` (BOQ quantity, for the plan check).
+- Filled by `cm_store` for users with the store role (`[]` for everyone else, and when `cm_store` is not installed).
+  Quantities are in the product's unit; server-confirmed only (the phone adds its own pending ops separately):
+  - `stock`: `[{store_id, product_id, quantity}]` on hand per store.
+  - `open_receipts`: `[{id, store_id, reference, vendor, product_id, uom_id, ordered, received, remaining, due_date}]` —
+    open incoming receipt lines (an approved PO becomes one in Odoo `purchase_stock`; Developer B's M04). `id` is the
+    `receipt_line_id` of §4.1. Mock until B lands: `addons/cm_store/tests/fixtures/po_open_v1.json`.
+  - `in_transit`: `[{id, uuid, from_store_id, to_store_id, product_id, quantity, date}]` dispatched, not yet received.
+  - `plans`: `[{boq_item_id, product_id, allowance, issued}]` — allowance = recipe qty × BOQ qty × (1 + wastage %);
+    only where a recipe is configured. No row = "no plan" (never a default).
+  - `store_attention`: `[{kind, store_id, product_id, quantity, …}]`; `kind` = `low` (`minimum`: Odoo reordering rule,
+    only if configured; no "days left" until a daily-use basis is decided, PROGRESS Q9) | `due` (`reference`, `date`:
+    open receipt due today or earlier) | `check` (`reference`, `ordered`, `condition`, `move_id`: damaged/short,
+    over-receipt or transfer difference waiting for the office) | `ready` (`reference`, `source`: approved request ready,
+    filled by Developer B's requisition interface via `stock.move._cm_store_ready_requests`; empty until then).
+  - `store_today`: `[{store_id, received, issued}]` phone entries posted today (user's time zone); stores with none omitted.
 
 ## 2. `POST /cm/api/v1/logs/push`  → create/update one day's log (idempotent)
 Params: `{"log": {...}}`
@@ -79,7 +97,7 @@ showing local success, then sends pending ops in write order. New entities (rece
 log, crusher production/dispatch, request …) are added as new `action`s here; no new routes.
 
 Params: `{"ops": [{"op_id": "uuid", "action": "site_log.upsert", "payload": {...}}, …]}` (max 100, sent in order).
-Result: `{"contract": "1.1.0", "results": [{"op_id": "…", "status": "…", "result": {...}?, "error": {"code", "message"}?}]}`
+Result: `{"contract": "1.2.0", "results": [{"op_id": "…", "status": "…", "result": {...}?, "error": {"code", "message"}?}]}`
 
 | status | meaning | phone does |
 |---|---|---|
@@ -94,14 +112,56 @@ Rules (tested in `addons/cm_site_app/tests/test_ops.py`, `site-app/src/outbox.te
 - Only `applied` ops are stored (`cm.sync.operation`: op_id unique, user, action, result). A rejected op can be corrected
   and re-sent with the same `op_id`.
 - Ops belong to the user who queued them; logout never deletes the outbox.
-- Actions in 1.0.0: `site_log.upsert` (payload = §2 `log`).
+- Actions in 1.0.0: `site_log.upsert` (payload = §2 `log`). Added in 1.2.0: `stock.receipt`, `stock.issue`,
+  `stock.transfer`, `stock.count` (§4.1–4.4, addon `cm_store`), `attachment.add` (§5). Addons register actions by
+  overriding `cm.sync.operation._cm_actions()`; an action whose addon is not installed is `unknown_action`.
+- `retry` is also returned when another device holds the same stock rows (`LockError`): re-send later, never a dup.
+- Every stock op carries its own record `uuid` (unique per stock move): re-sending it under a new `op_id` returns
+  the existing record, never a second move.
 - Shared fixture: `addons/cm_site_app/tests/fixtures/ops_push_v1.json` (both test suites load it; `@name` = test id).
 
-## 5. Attachments (contract 1.0.0)
+### 4.1 `stock.receipt` — receive against a PO line (M05-01, M05-10, M05-11)
+Payload `{uuid, store_id, receipt_line_id, quantity, vehicle, challan, condition: good|damaged|short, note}`.
+Posts exactly one done stock move supplier → store for `quantity`; the rest of the line stays open (Odoo backorder) =
+PO balance. `condition` ≠ good or quantity above the open balance → `needs_attention` (disposition per approved policy,
+PROGRESS Q2; nothing is auto-rejected). Result `{id, state, needs_attention, ordered, received, remaining}`.
+Fixture `addons/cm_store/tests/fixtures/ops_stock_receipt_v1.json`.
+
+### 4.2 `stock.issue` — issue to a work item (M05-02, M05-03, SYNC-11)
+Payload `{uuid, store_id, product_id, boq_item_id, quantity, recipient, note}` (quantity in the product's unit; work
+item of the store's project). The server locks the product's stock in that store and rejects (`validation`) an issue
+above what is on hand — two devices can never drive server stock negative; a concurrent one gets `retry` first.
+One done move store → production (consumption) with `cm_boq_item_id` and `cm_cost_code_id` = the work item's cost code.
+Result `{id, state, cost_code_id, plan, stock_left}`; `plan` = `{status: within|exceeded, allowance, issued_before,
+issued_after}` or `{status: no_plan}`. Exceeding is a warning, not a block. Fixture `ops_stock_issue_v1.json`.
+
+### 4.3 `stock.transfer` — between stores via transit (M05-04)
+`{uuid, step: "dispatch", store_id, to_store_id, product_id, quantity, note}` → one move store → company transit
+location (source −, in transit +); result `{id, state: in_transit|received}`.
+`{uuid, step: "receive", dispatch_uuid, quantity, note}` → one move transit → destination store; at most once per
+dispatch (database unique key), never more than dispatched; a smaller quantity stays in transit and is flagged
+`needs_attention` (variance policy PROGRESS Q3). Result `{id, state, needs_attention}`. Fixture `ops_stock_transfer_v1.json`.
+
+### 4.4 `stock.count` — stock count (M05-05)
+`{uuid, store_id, lines: [{product_id, counted}]}` → sets Odoo's counted quantity on the store's stock (who counted
+is kept). Stock does not change until the office applies the count (Inventory → Physical Inventory, stock manager),
+which posts one adjustment move per variance. Result `{state: "submitted", lines: [{product_id, theoretical, counted,
+variance}]}`. Fixture `ops_stock_count_v1.json`.
+
+## 5. Attachments (contract 1.0.0; generalised in 1.2.0)
 Photos/files are stored on the phone as IndexedDB **blobs** keyed by their own `uuid` (never object URLs), compressed,
 and uploaded after the owning record is confirmed (§3). Upload is idempotent by `uuid`; the server checks type by
 magic bytes. The phone counts a file as sent only on server acknowledgement and never shows *Synced* while a file is
-pending. P1 generalises §3 to any owning record (`res_model` + server id) when receipts/challans need photos.
+pending.
+
+**1.2.0 — `attachment.add` op** (any registered record, e.g. a challan photo on a receipt):
+`{uuid, res_model, res_uuid, name, mimetype, sha256, data}`. `res_uuid` is the phone's uuid of a record created by an
+earlier op (the server id is not known offline; ops apply in order). Registered models: `stock.move` (cm_store);
+addons add theirs via `cm.sync.operation._cm_attachable()`. Same type/size/magic-byte checks as §3; `sha256` (hex of
+the decoded bytes) must match, so a truncated upload is rejected and re-sent; it may be `null` only where the browser
+has no WebCrypto (plain http). Idempotent by file `uuid`. On the phone the op holds only `blob` (IndexedDB key);
+`flushOutbox` fills `data` when sending, sends at most one file per request, and frees the blob after the server
+acknowledges it. Fixture `addons/cm_store/tests/fixtures/ops_attachment_add_v1.json`. Result `{id}`.
 
 ## 6. Offline protocol status (Construction_PRD_v2/CONTRACT.md → this repo)
 | Contract item | Status | Where |
@@ -109,11 +169,14 @@ pending. P1 generalises §3 to any owning record (`res_model` + server id) when 
 | Durable local save before success; quota/write failure surfaces | done | `outbox.enqueue` awaits IndexedDB write |
 | `client UUID`, `op_id` idempotency, duplicate returns original result | done | §4, `cm.sync.operation` |
 | Persistent storage request | done | `main.tsx` → `requestPersistentStorage()` |
-| Sync on online event / foreground / timer | done (site log) | `App.tsx` + `sync.ts` (`syncAll` single-flight) |
+| Sync on online event / foreground / timer | done | site log: `App.tsx` + `sync.ts`; store: `StoreApp.tsx` (`online`, `visibilitychange`, start-up, timer) |
+| Bounded exponential backoff | done (store ops) | `stores.ts: backoff` 30 s → 15 min; offline waits for `online`, not counted as failure |
+| Last successful sync shown | done (store) | Store home + More |
 | Conflict keeps local payload, shows reason | done | §2 locked-log error, §4 `conflict` |
 | Server permission on every write | done | handlers run as user, record rules apply |
 | `base_version` optimistic concurrency for master edits | planned P1 | add optional `base_version` to op; reject `stale_version` |
 | Cursor/tombstone pull | planned P1 | masters is a full download today (small data) |
 | Dependency-ordered ops (PO → receipt) | partial | ops are sent and applied in write order |
 | Closed-period rejection (`closed_period`) | planned with B (M10) | error code reserved |
-| Negative-stock prevention on concurrent issues | planned P1 (M05) | stock.quant check inside the op savepoint |
+| Negative-stock prevention on concurrent issues | done | §4.2: quant row lock + on-hand check; `test_store.py`, live 2-session test `docs/prd-v2/evidence/p1-stores-offline-and-concurrency.txt` |
+| Local pending projection separate from server balance | done (store) | `stores.ts: pendingDelta`, "waiting to sync" labels |

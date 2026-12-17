@@ -48,18 +48,18 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M04-08 | B | P1 | — | — | missing |
 | M04-09 | B | P1 | — | — | missing |
 | M04-10 | B | P1 | — | — | missing |
-| M05-01 | A | P1 | — | — | missing |
-| M05-02 | A | P1 | cm_site_log_lines.py:88 | — | missing |
-| M05-03 | A | P1 | — | — | missing |
-| M05-04 | A | P1 | — | — | missing |
-| M05-05 | A | P1 | — | — | missing |
-| M05-06 | A | P1 | — | — | missing |
-| M05-07 | A | P1 | — | — | missing |
-| M05-08 | A | P1 | — | — | missing |
-| M05-09 | A | P1 | — | test_ops.py (ledger only) | partial |
-| M05-10 | A | P1 | — | — | missing |
-| M05-11 | A | P1 | — | — | missing |
-| M05-12 | A | P1 | — | — | missing |
+| M05-01 | A | P1 | addons/cm_store/models/stock.py:_cm_sync_receipt, site-app/src/StoreApp.tsx:Receive | cm_store/tests/test_store.py::test_receipt_is_one_move_and_partial_receipt_leaves_po_balance; stores.test.ts (receipt fixture, challan photo) | complete |
+| M05-02 | A | P1 | addons/cm_store/models/stock.py:_cm_sync_issue, site-app/src/StoreApp.tsx:Issue | cm_store/tests/test_store.py::test_issue_posts_one_move_with_cost_code_and_plan | complete |
+| M05-03 | A | P1 | cm_store/models/stock.py:_cm_plan, site-app/src/stores.ts:planFor | cm_store/tests/test_store.py::test_issue_posts_one_move_with_cost_code_and_plan, ::test_issue_without_recipe_is_no_plan; stores.test.ts::shows within plan… | complete |
+| M05-04 | A | P1 | cm_store/models/stock.py:_cm_sync_transfer, StoreApp.tsx:Transfer | cm_store/tests/test_store.py::test_transfer_is_never_double_counted, ::test_dispatch_cannot_exceed_stock | partial |
+| M05-05 | A | P1 | cm_store/models/stock.py:_cm_sync_count, StoreApp.tsx:Count | cm_store/tests/test_store.py::test_count_variance_is_traceable_and_applied_by_office | complete |
+| M05-06 | A | P1 | cm_store/models/stock.py:_cm_store_data, StoreApp.tsx:Stock, stores.ts:pendingDelta | cm_store/tests/test_store.py::test_store_masters_home_data; stores.test.ts::projects pending stock… | complete |
+| M05-07 | A | P1 | cm_store/models/stock.py:_cm_store_data, stores.ts:attentionRows | cm_store/tests/test_store.py::test_store_masters_home_data, ::test_damaged_short_and_over_receipt_need_attention; stores.test.ts::lists needs-attention items… | partial |
+| M05-08 | A | P1 | cm_store/models/stock.py:_cm_store_data, stores.ts:todayTotals | cm_store/tests/test_store.py::test_store_masters_home_data; stores.test.ts::projects pending stock… | complete |
+| M05-09 | A | P1 | cm_store/models/stock.py (cm_client_uuid unique), stores.ts | cm_store/tests/test_store.py::test_receipt_is_one_move_and_partial_receipt_leaves_po_balance, ::test_resend_after_timeout_is_duplicate_and_posts_once; stores.test.ts::keeps a saved draft… | complete |
+| M05-10 | A | P1 | cm_store/models/stock.py:_cm_po_balance | cm_store/tests/test_store.py::test_receipt_is_one_move_and_partial_receipt_leaves_po_balance | partial |
+| M05-11 | A | P1 | cm_store/models/stock.py, views/cm_store_views.xml | cm_store/tests/test_store.py::test_damaged_short_and_over_receipt_need_attention | partial |
+| M05-12 | A | P1 | cm_store/models/stock.py:_cm_store_data | cm_store/tests/test_store.py::test_store_masters_home_data | partial |
 | M06-01 | A | P2 | — | — | partial |
 | M06-02 | A | P2 | cm_site_log_lines.py:105-113 | — | partial |
 | M06-03 | A | P2 | cm_site_log_lines.py:12 | — | partial |
@@ -100,7 +100,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M11-04 | A | P4 | — | — | missing |
 | M11-05 | A | P4 | — | — | missing |
 | M12-01 | A | P4 | — | — | missing |
-| M12-02 | A | P4 | cm_site_app/models/cm_site_log.py:_cm_sync_photo | — | partial |
+| M12-02 | A | P4 | cm_site_app/models/cm_sync_operation.py:_cm_attach, cm_store/models/sync.py | cm_store/tests/test_store.py::test_challan_photo_attaches_to_receipt_by_uuid_and_hash; cm_site_app/tests/test_ops.py::test_attachment_only_for_registered_models | partial |
 | M12-03 | A | P4 | site-app/src/store.ts:107 | site-app/src/sync.test.ts; test_sync.py photo idempotency | complete |
 | M12-04 | A | P4 | cm_dpr/models/ir_attachment.py:10 | — | partial |
 | M13-01 | B | P3 | cm_dashboard/models/cm_dashboard.py:17 | — | partial |
@@ -119,7 +119,7 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | X-08 | shared | all | cm_base/bikram_sambat.py:31-70, test_bikram_sambat.py, site-app/src/bs.test.ts | cm_base/tests/test_bikram_sambat.py; site-app/src/bs.test.ts | complete |
 | X-09 | shared | all | — | — | missing |
 | X-10 | B | all | — | — | missing |
-| X-11 | A/B | all | — | — | missing |
+| X-11 | A/B | all | site-app/src/App.tsx (can_store), StoreApp.tsx | — (screenshots docs/prd-v2/evidence/store-*.png) | partial |
 | X-12 | shared | all | store.ts:108 | — | partial |
 | X-13 | shared | all | — | — | missing |
 | X-14 | shared | all | — | — | missing |
@@ -131,26 +131,26 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | SYNC-03 | A | P0 | site-app/src/outbox.ts: enqueue, outbox.test.ts | outbox.test.ts::is durable before success… | complete (P0) |
 | SYNC-04 | A | P0 | cm_site_app/models/cm_sync_operation.py, test_ops.py | test_ops.py::test_applied_once_then_duplicate_returns_original_result; outbox.test.ts::keeps everything when offline… | complete (P0) |
 | SYNC-05 | A | P0 | — | — | missing |
-| SYNC-06 | A | P0 | — | outbox.test.ts | partial |
+| SYNC-06 | A | P0 | site-app/src/stores.ts:putFormDraft, outbox.ts | stores.test.ts::keeps a saved draft…; outbox.test.ts | complete |
 | SYNC-07 | A | P0 | — | — | missing |
-| SYNC-08 | A | P0 | App.tsx:106-108 | — | partial |
+| SYNC-08 | A | P0 | site-app/src/StoreApp.tsx:sync, stores.ts:backoff | stores.test.ts::backs off…; evidence/p1-stores-offline-and-concurrency.txt (auto-sync after reconnect) | complete |
 | SYNC-09 | A | P0 | — | test_ops.py::test_rejected_op_is_isolated_and_not_remembered | complete (P0) |
 | SYNC-10 | A | P0 | — | test_ops.py::test_hidden_project_is_access_denied, ::test_op_id_of_another_user_is_not_replayed | partial |
-| SYNC-11 | A | P0 | — | — | missing |
+| SYNC-11 | A | P0 | cm_store/models/stock.py:_cm_take, cm_site_app/models/cm_sync_operation.py | cm_store/tests/test_store.py::test_two_devices_cannot_drive_server_stock_negative; live 2-session HTTP test in evidence/p1-stores-offline-and-concurrency.txt | complete |
 | SYNC-12 | A | P0 | outbox.test.ts | test_ops.py::test_locked_log_is_conflict_and_can_be_resubmitted; outbox.test.ts::round-trips… | complete (P0) |
 | SYNC-13 | A | P0 | cm_site_log.py:_cm_sync_push | — | partial |
-| SYNC-14 | A | P0 | sync.ts, store.ts:64 | site-app/src/sync.test.ts | complete |
-| SYNC-15 | A | P0 | — | — (manual: App.tsx pill) | partial |
+| SYNC-14 | A | P0 | sync.ts, outbox.ts:flushOutbox, stores.ts:queuePhoto | site-app/src/sync.test.ts; stores.test.ts::sends a queued challan photo…; cm_store/tests/test_store.py::test_challan_photo_attaches_to_receipt_by_uuid_and_hash | complete |
+| SYNC-15 | A | P0 | site-app/src/StoreApp.tsx:SyncPill | — (screenshots evidence/store-*.png; e2e log) | complete |
 | SYNC-16 | A | P0 | main.tsx | — (one-line browser API; manual) | complete (P0) |
 | SYNC-17 | A | P0 | store.ts:56, outbox.ts: opsFor | outbox.test.ts::is durable before success… (per-user) | complete |
 | SYNC-18 | A | P0 | api.ts | — | partial |
 | DES-01 | A | P0 | site-app/src/styles.css :root | — (visual regression pending P1) | complete (P0) |
 | DES-02 | A | P0 | design-system/site-to-bill/MASTER.md, site-app/src/styles.css | — (doc/visual) | complete |
-| DES-03 | A | P1 | — | — | missing |
-| DES-04 | A | P1 | — | — | missing |
-| DES-05 | A | P1 | — | — | missing |
+| DES-03 | A | P1 | site-app/src/StoreApp.tsx:Home, styles.css | — visual: docs/prd-v2/evidence/store-home-360.png, -320.png | complete |
+| DES-04 | A | P1 | site-app/src/StoreApp.tsx:Receive | — visual: evidence/store-receive-360.png, -320.png | complete |
+| DES-05 | A | P1 | site-app/src/StoreApp.tsx:Issue | — visual: evidence/store-issue-360.png, -320.png | complete |
 | DES-06 | B | P2 | — | — | missing |
 | DES-07 | B | P2 | — | — | partial |
 | DES-08 | B | P1 | — | — | missing |
-| DES-09 | A | P1 | — | — | missing |
+| DES-09 | A | P1 | site-app/src/StoreApp.tsx | — | partial |
 | DES-10 | A/B | P1–P4 | — | — | missing |
