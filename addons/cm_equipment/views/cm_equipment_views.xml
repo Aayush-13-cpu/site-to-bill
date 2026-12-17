@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Extend maintenance.equipment form with M06 fields -->
+    <record id="view_maintenance_equipment_form_cm" model="ir.ui.view">
+        <field name="name">maintenance.equipment.form.cm</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="inherit_id" ref="maintenance.hr_equipment_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="after">
+                <field name="ownership_type" widget="radio" options="{'horizontal': true}"/>
+                <field name="site_id"/>
+                <field name="operator_id"/>
+                <field name="hourly_cost" widget="monetary"/>
+                <field name="idle_alert_pct"/>
+                <field name="maintenance_due_hours"/>
+                <field name="maintenance_last_hours"/>
+                <field name="running_hours_total"/>
+                <field name="maintenance_hours_remaining"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Rental agreement form -->
+    <record id="view_cm_equipment_rental_form" model="ir.ui.view">
+        <field name="name">cm.equipment.rental.form</field>
+        <field name="model">cm.equipment.rental</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="equipment_id"/>
+                        <field name="vendor_id"/>
+                        <field name="rental_type"/>
+                        <field name="basis"/>
+                        <field name="rate" widget="monetary"/>
+                        <field name="wet_hire"/>
+                        <field name="start_date"/>
+                        <field name="end_date"/>
+                        <field name="min_guaranteed_hours"/>
+                        <field name="advance_amount" widget="monetary"/>
+                        <field name="days_until_expiry"/>
+                        <field name="expiry_alert" widget="boolean_toggle"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_cm_equipment_rental_tree" model="ir.ui.view">
+        <field name="name">cm.equipment.rental.tree</field>
+        <field name="model">cm.equipment.rental</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="equipment_id"/>
+                <field name="vendor_id"/>
+                <field name="basis"/>
+                <field name="rate" widget="monetary"/>
+                <field name="wet_hire"/>
+                <field name="start_date"/>
+                <field name="end_date"/>
+                <field name="min_guaranteed_hours"/>
+                <field name="state"/>
+                <field name="expiry_alert" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cm_equipment_rental" model="ir.actions.act_window">
+        <field name="name">Rental Agreements</field>
+        <field name="res_model">cm.equipment.rental</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Transport trips -->
+    <record id="view_cm_transport_trip_tree" model="ir.ui.view">
+        <field name="name">cm.transport.trip.tree</field>
+        <field name="model">cm.transport.trip</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="date_bs"/>
+                <field name="project_id"/>
+                <field name="equipment_id"/>
+                <field name="ownership_type"/>
+                <field name="route"/>
+                <field name="haul_distance_km"/>
+                <field name="tonnes"/>
+                <field name="cost_per_trip" widget="monetary"/>
+                <field name="total_cost" widget="monetary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_cm_transport_trip" model="ir.actions.act_window">
+        <field name="name">Transport Trips</field>
+        <field name="res_model">cm.transport.trip</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Equipment cost entries (read-only audit view) -->
+    <record id="view_cm_equipment_cost_entry_tree" model="ir.ui.view">
+        <field name="name">cm.equipment.cost.entry.tree</field>
+        <field name="model">cm.equipment.cost.entry</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="date"/>
+                <field name="project_id"/>
+                <field name="equipment_id"/>
+                <field name="billed_hours"/>
+                <field name="hourly_cost" widget="monetary"/>
+                <field name="fuel_cost" widget="monetary"/>
+                <field name="amount" widget="monetary"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Menu -->
+    <menuitem id="menu_cm_equipment_root" name="Equipment" sequence="30"
+              parent="maintenance.menu_equipment_form" action="action_cm_equipment_rental"/>
+    <menuitem id="menu_cm_transport_trips" name="Transport Trips" sequence="31"
+              parent="maintenance.menu_equipment_form" action="action_cm_transport_trip"/>
+</odoo>
