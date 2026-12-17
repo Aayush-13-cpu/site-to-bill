@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_ledger.group_accountant" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('hr.group_hr_user'))]"/>
+    </record>
+    <record id="rule_wage_rate_company" model="ir.rule"><field name="name">Wage rate: company</field><field name="model_id" ref="model_cm_wage_rate"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+    <record id="rule_wage_entry_company" model="ir.rule"><field name="name">Wage entry: company</field><field name="model_id" ref="model_cm_wage_entry"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+    <record id="rule_payroll_company" model="ir.rule"><field name="name">Payroll: company</field><field name="model_id" ref="model_cm_payroll"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+    <record id="rule_payroll_rule_company" model="ir.rule"><field name="name">Payroll rule: company</field><field name="model_id" ref="model_cm_payroll_rule"/><field name="domain_force">[('company_id', 'in', company_ids)]</field></record>
+</odoo>
