@@ -22,7 +22,7 @@ export function Home(c: Ctx) {
   return (
     <>
       <header className="home-head">
-        <div><p>{role} · {shortDate(day)}</p>
+        <div><p>{t(role)} · {shortDate(day)}</p>
           {m.projects.length > 1 ? (
             <select className="site" aria-label="Project" value={projectId} onChange={(e) => c.setProject(Number(e.target.value))}>
               {m.projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -39,9 +39,9 @@ export function Home(c: Ctx) {
         </div>
         {(waiting.length > 0 || rejected.length > 0 || stuck.length > 0) && (
           <section className="attention" aria-label="Needs attention"><h2>{t('Needs attention')}</h2>
-            {waiting.length > 0 && <button className="card note" onClick={() => c.go('approvals')}><span><strong>{waiting.length} waiting for your approval</strong><small>{waiting[0].title}</small></span><b className="badge info">Open</b></button>}
-            {stuck.map((o) => <button key={o.op_id} className="card note" onClick={() => c.go('requests')}><span><strong>The office did not accept an entry</strong><small>{o.error?.message}</small></span><b className="badge danger">Check</b></button>)}
-            {rejected.map((r) => <button key={r.id} className="card note" onClick={() => c.go('requests')}><span><strong>{r.name} was rejected</strong><small>{r.reason}</small></span><b className="badge danger">Check</b></button>)}
+            {waiting.length > 0 && <button className="card note" onClick={() => c.go('approvals')}><span><strong>{waiting.length} {t('waiting for your approval')}</strong><small>{waiting[0].title}</small></span><b className="badge info">{t('Open')}</b></button>}
+            {stuck.map((o) => <button key={o.op_id} className="card note" onClick={() => c.go('requests')}><span><strong>The office did not accept an entry</strong><small>{o.error?.message}</small></span><b className="badge danger">{t('Check')}</b></button>)}
+            {rejected.map((r) => <button key={r.id} className="card note" onClick={() => c.go('requests')}><span><strong>{r.name} was rejected</strong><small>{r.reason}</small></span><b className="badge danger">{t('Check')}</b></button>)}
           </section>
         )}
         <section className="card"><div className="card-head"><h2>{t("Today's progress")}</h2><span>{dueText(project?.report_due)}</span></div>
@@ -68,7 +68,7 @@ export function Home(c: Ctx) {
           <section className="card"><h2>{t('Machines today')}</h2>
             {machines.map((l) => (
               <div key={l.uuid} className="pair"><span>{m.equipment.find((x) => x.id === l.equipment_id)?.name}</span>
-                {Number(l.idle_hours) > 0 ? <b className="badge warn">Idle {num(Number(l.idle_hours))} h</b> : <span className="muted">{num(Number(l.hours_worked) || 0)} h worked</span>}</div>
+                {Number(l.idle_hours) > 0 ? <b className="badge warn">{t('Idle')} {num(Number(l.idle_hours))} h</b> : <span className="muted">{num(Number(l.hours_worked) || 0)} h worked</span>}</div>
             ))}
           </section>
         )}

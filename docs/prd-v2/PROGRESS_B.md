@@ -75,6 +75,18 @@ the US. `cm_ledger` now keeps what the owner set. See MIGRATIONS.md.
 **17 Dec 2026, release 2.0.0-beta.1.** Added the server setup with HTTPS, the tested backup and restore procedure, guides per job,
 workflow diagrams, release notes and INTEGRATION_REPORT.md. Office roles can export to Excel. Vendors are under Procurement > Vendors.
 
+**17 Dec 2026, Part B finished, release 2.0.0-beta.2.**
+
+- M10-09: cash flow statement and changes in equity. Testing them showed that registered payments never reached the cash figures. Fixed.
+- M04: an order's vendor, price and quantity are locked from submission, also through the API. Vendors are listed from their first quote.
+- X-07: every phone label in Nepali and English, with a test that fails when one is missing. **Developer A:** this includes `StoreApp.tsx`.
+  Use `tr("...")` for new labels there and add the Nepali text to `i18n.ts`.
+- DES-10: screens are compared with approved images. After an intended change, run `UPDATE_SCREENS=1 scripts/e2e-phone.sh` and look at them.
+- CI now also runs the phone app in Chrome, an upgrade from `main`, and a Python check.
+- `cm_crusher` uses `cm_base.group_crusher`, the follow-up that was open in PROGRESS.md.
+
+Open in Part B: M13-06 (SMS/WhatsApp), until the owner names a provider and which messages to send.
+
 ## Business settings that are still empty (nothing invented)
 
 | Setting | Needed for | Until it is set |

@@ -16,7 +16,7 @@ class TestPlantGate(FinanceCase):
         env = cls.env
         cls.qs = new_test_user(env, "plant_qs", groups="cm_base.group_qs")
         cls.keeper = new_test_user(env, "plant_keeper", groups="cm_base.group_storekeeper")
-        cls.operator = new_test_user(env, "plant_operator", groups="cm_crusher.group_cm_crusher_operator")
+        cls.operator = new_test_user(env, "plant_operator", groups="cm_base.group_crusher")
         (cls.store | cls.yard).write({"cm_project_id": False, "cm_is_crusher": False})  # use real cm_store warehouses instead
         cls.site = env["cm.location"].create({"name": "Site B", "project_id": cls.project.id, "site_type": "site"})
         cls.quarry = env["cm.location"].create({"name": "Crusher K", "project_id": cls.project.id, "site_type": "crusher"})

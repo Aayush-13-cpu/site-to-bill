@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Ctx, today } from '../App'
 import { enqueue } from '../outbox'
+import { t } from '../i18n'
 import { getPref, putPref, uuid } from '../store'
 import { Chips, Num, Pill, ScreenHeader, Select, Text, Tip } from '../ui'
 
@@ -40,10 +41,10 @@ export function Expense(c: Ctx) {
         <Text label="What for" value={f.description} onChange={(description) => save({ description })} />
         <Select label="For work item" value={f.boq_item_id} options={m.boq_items.filter((b) => b.project_id === projectId).map((b) => [b.id, `${b.code} · ${b.name}`])} onChange={(v) => save({ boq_item_id: v as number | null })} />
         {!f.boq_item_id && overhead.length > 0 && <Select label="Or a site overhead" value={f.cost_code_id} options={overhead.map((x) => [x.id, x.name])} onChange={(v) => save({ cost_code_id: v as number | null })} />}
-        <label className="field"><span>Date</span><input type="date" value={f.date} max={today()} onChange={(e) => save({ date: e.target.value || today() })} /></label>
+        <label className="field"><span>{t('Date')}</span><input type="date" value={f.date} max={today()} onChange={(e) => save({ date: e.target.value || today() })} /></label>
         {problem && <div className="banner danger" role="alert">{problem}</div>}
       </main>
-      <footer className="actions two"><button className="btn secondary" onClick={() => c.go('home')}>Save draft</button><button className="btn primary" disabled={!ready} onClick={send}>Send to finance</button></footer>
+      <footer className="actions two"><button className="btn secondary" onClick={() => c.go('home')}>{t('Save draft')}</button><button className="btn primary" disabled={!ready} onClick={send}>{t('Send to finance')}</button></footer>
     </>
   )
 }

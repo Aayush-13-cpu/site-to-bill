@@ -45,20 +45,39 @@ class PurchaseOrder(models.Model):
     def action_choose(self):
         return self.env["cm.reason.wizard"]._cm_open(self, "cm_choose", _("Choose this quote"))
 
-    def button_confirm(self):
-        for order in self.filtered(lambda o: o.cm_requisition_id and o.state in ("draft", "sent")):
-            if not order.cm_chosen:
+    def _cm_needs_manager(self):
+        return self.filtered(lambda o: o.cm_project_id or o.cm_requisition_id)
+
+    def _cm_check_terms(self):
+        """From the moment an order waits for approval, only the manager changes what is being approved."""
+        if not self.env.su and not self.env.user.has_group("cm_base.group_pm") and self._cm_needs_manager().filtered(lambda o: o.state in ("to approve", "purchase")):
+            raise AccessError(_("This order is waiting for approval or approved. Only the project manager can change it."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        orders = super().create(vals_list)
+        orders._cm_check_terms()
+        orders.partner_id.filtered(lambda v: not v.supplier_rank).sudo().supplier_rank = 1  # Odoo lists a vendor only from here on
+        return orders
+
+    def write(self, vals):
+        if vals.get("state") in ("to approve", "purchase"):
+            if any(o.cm_requisition_id and not o.cm_chosen for o in self):
                 raise UserError(_("Choose a quote and record the reason before ordering."))
-        return super().button_confirm()
+            if vals["state"] == "purchase" and not self.env.su and any(not o._approval_allowed() for o in self._cm_needs_manager()):
+                raise AccessError(_("Only the project manager can approve this order."))
+        if {"partner_id", "currency_id", "company_id", "cm_project_id", "cm_requisition_id"} & set(vals):
+            self._cm_check_terms()
+        return super().write(vals)
 
     def _approval_allowed(self):
         # No amount limit is configured (PROGRESS.md Q1), so every construction order needs a manager.
-        if self.cm_project_id:
+        if self._cm_needs_manager():
             return self.env.user.has_group("cm_base.group_pm")
         return super()._approval_allowed()
 
     def button_approve(self, force=False):
-        if not self.env.su and any(o.cm_project_id and not o._approval_allowed() for o in self):
+        if not self.env.su and any(not o._approval_allowed() for o in self._cm_needs_manager()):
             raise AccessError(_("Only the project manager can approve this order."))  # core would silently do nothing
         result = super().button_approve(force=force)
         for order in self.filtered(lambda o: o.state == "purchase" and o.cm_requisition_id):
@@ -93,6 +112,25 @@ class PurchaseOrderLine(models.Model):
     cm_low_price = fields.Float("Lowest", compute="_compute_cm_price_history", digits="Product Price")
     cm_avg_price = fields.Float("Average", compute="_compute_cm_price_history", digits="Product Price")
     cm_price_jump = fields.Boolean("Price jump", compute="_compute_cm_price_history")
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines.order_id._cm_check_terms()
+        return lines
+
+    def write(self, vals):
+        terms = {"order_id", "product_id", "product_qty", "product_uom_id", "price_unit", "discount", "tax_ids", "cm_boq_item_id", "cm_cost_type", "cm_requisition_line_id"} & set(vals)
+        if terms:
+            self.order_id._cm_check_terms()
+        result = super().write(vals)
+        if terms:
+            self.order_id._cm_check_terms()  # it may have moved to an approved order
+        return result
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_only_open_terms(self):
+        self.order_id._cm_check_terms()
 
     def _cm_to_company(self, amount):
         self.ensure_one()

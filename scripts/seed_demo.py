@@ -1,7 +1,7 @@
 """Demo data from the PRD mockups (Bridge B-7). For a throwaway database only, never production.
 
 docker compose run --rm -T odoo -- shell -d cm_demo --no-http < scripts/seed_demo.py
-The last line printed is the password of every demo user: asha (engineer), bikash (manager), sunita (finance), gopal (buyer).
+The last line printed is the password of every demo user: asha (engineer), bikash (manager), sunita (finance), gopal (buyer), ramesh (storekeeper).
 """
 import secrets
 from datetime import timedelta
@@ -28,6 +28,7 @@ asha = user("asha", "Asha Rai", "cm_base.group_site_engineer")
 bikash = user("bikash", "Bikash Shrestha", "cm_base.group_pm")
 sunita = user("sunita", "Sunita Karki", "cm_ledger.group_accountant")
 gopal = user("gopal", "Gopal Thapa", "cm_procurement.group_procurement")
+ramesh = user("ramesh", "Ramesh Lama", "cm_base.group_storekeeper")
 client = env["res.partner"].create({"name": "Department of Roads (demo)"})
 project = env["project.project"].create({"name": "Bridge B-7, Site B", "privacy_visibility": "employees", "partner_id": client.id, "user_id": bikash.id,
                                          "date_start": today - timedelta(days=10), "date": today + timedelta(days=200), "cm_report_due": 18.0})
@@ -44,7 +45,10 @@ for code, name, u, qty, rate, budget, cc in (("2.1", "Pier P2 footing, M25 concr
 env["cm.recipe.line"].create([{"boq_item_id": items["2.1"].id, "product_id": cement.id, "quantity": 7.5}, {"boq_item_id": items["2.2"].id, "product_id": steel.id, "quantity": 1000}])
 env["cm.activity"].create([{"project_id": project.id, "boq_item_id": items[c].id, "duration": d} for c, d in (("2.1", 20), ("2.2", 20), ("2.3", 20))])
 warehouse = env["stock.warehouse"].search([("company_id", "=", env.company.id)], limit=1)
-store = env["stock.location"].create({"name": "Store B", "usage": "internal", "location_id": warehouse.lot_stock_id.id, "cm_project_id": project.id})
+if "cm_location_id" in env["stock.warehouse"]._fields:  # a real store for the phone; the site owns it
+    store = env["stock.warehouse"].create({"name": "Store B", "code": "SB", "cm_location_id": pier.id}).lot_stock_id
+else:
+    store = env["stock.location"].create({"name": "Store B", "usage": "internal", "location_id": warehouse.lot_stock_id.id, "cm_project_id": project.id})
 yard = env["stock.location"].create({"name": "Crusher yard", "usage": "internal", "location_id": warehouse.view_location_id.id, "cm_is_crusher": True})
 for product, where, qty in ((cement, store, 120), (steel, store, 3240), (aggregate, store, 90), (aggregate, yard, 400)):
     env["stock.quant"]._update_available_quantity(product, where, qty)
