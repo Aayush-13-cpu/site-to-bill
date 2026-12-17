@@ -155,10 +155,10 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M12 Document control — A / P4 [C2,12–13]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M12-01 | Versioned drawings/contracts/approvals/correspondence, no overwrite | missing | — |
-| M12-02 | Agreements, challans, weighbridge slips, bills attached to records | partial | site-log photos + P1 challan photo on receipts (`attachment.add`, res_model + record uuid + sha256); agreements/weighbridge/bills later (P2/P4) |
+| M12-01 | Versioned drawings/contracts/approvals/correspondence, no overwrite | done | new `cm_documents` addon, `cm.document` (`drawing`/`contract`/`approval`/`correspondence`); `action_new_version()` creates a new row pointing at the one it supersedes, old row/file never touched (`write()` blocks every field but `note`, `unlink()` always blocked); optional generic link to another record via `res_model`/`res_id` (M05-style `Many2oneReference`); tests: `test_new_version_supersedes_without_changing_the_old_one`, `test_old_version_cannot_be_edited`, `test_cannot_delete_a_version`, `test_cannot_supersede_an_already_superseded_version` |
+| M12-02 | Agreements, challans, weighbridge slips, bills attached to records | partial | site-log photos + P1 challan photo on receipts (`attachment.add`, res_model + record uuid + sha256); rental agreement has its own `document_id` (`cm_equipment/models/rental.py`); weighbridge slip no. is a plain field on `cm.crusher.dispatch`, its photo via chatter attachment, not a dedicated field. These are single-file, not versioned — out of `cm_documents`' scope (M12-01 is specifically drawings/contracts/approvals/correspondence) |
 | M12-03 | Offline captured attachments survive restart and sync | complete | IndexedDB blobs `site-app/src/store.ts:107`, upload idempotent by uuid, tests |
-| M12-04 | Authorized access to documents | partial | attachment access follows record (Odoo); locked-log photo guard `cm_dpr/models/ir_attachment.py:10` |
+| M12-04 | Authorized access to documents | done | `cm.document`'s own `ir.rule` mirrors `cm.location`'s project-visibility rule exactly (`cm_documents/security/cm_documents_security.xml`): visible to munshi+ roles only for projects they can see, PM sees all; create/write restricted to `cm_base.group_qs`+; test: `test_hidden_project_is_not_visible`. Other attachments still follow their own record's access (Odoo default) + the locked-log photo guard `cm_dpr/models/ir_attachment.py:10` |
 
 ## M13 Dashboards and reporting — B / P3 [C4,10,12,14,20; M1,4]
 | ID | Requirement | Status | Evidence / gap |

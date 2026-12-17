@@ -299,3 +299,34 @@ Joint exit gate (with B): Request → PO → partial receipt → issue → match
 - Updated AUDIT.md (M05-04, M06-11), TRACEABILITY.md, and `INTEGRATION_REPORT.md` (removed the two now-fixed
   bullets from "Behaviour to know about"; added a dated update note; the M11 "Not built" line was also stale by
   the time this was written — M11 shipped in PR #15 — noted and removed).
+
+### 2026-12-17 — Phase 4, branch `feat/a-p4-documents` (Developer A)
+- Built `cm_documents` (M12 Document control), the last of Developer A's PRD v2 modules: `cm.document`
+  (`drawing`/`contract`/`approval`/`correspondence`). Checked Odoo core first (rule 1): the `documents` app that
+  does this in Odoo is Enterprise-only, not available in this Community stack, so a small `cm_` model was
+  justified. Reused `ir.attachment` via `fields.Binary(attachment=True)` rather than hand-rolling file storage.
+  - **No overwrite (M12-01)**: `action_new_version()` creates a new row pointing at the one it supersedes via
+    `previous_version_id`; the old row's `write()` is blocked for every field but `note` (mirrors
+    `cm_ledger`'s posted-lines guard), and `unlink()` is always blocked (`@api.ondelete`). `is_latest` flips on
+    the old row only through `self.sudo().write(...)`, the one sanctioned exception. `lock_for_update()` before
+    the is_latest check stops two concurrent uploads from both superseding the same version.
+  - **Authorized access (M12-04)**: `cm.document`'s own `ir.rule` is a direct copy of `cm.location`'s
+    project-visibility rule in `cm_base` (same domain, same munshi/pm group split) — reuse before build again,
+    this time of an existing pattern rather than an existing module.
+  - Optional link to another record (`res_model`/`res_id`, `Many2oneReference`) follows the same generic-FK
+    idiom already used by `cm_audit`/`cm_ledger`.
+  - A small wizard (`cm.document.new.version.wizard`) collects the replacement file for the "Upload new
+    version" button — the only UI plumbing needed since the binary field handles everything else natively.
+- M12-02 (agreements/weighbridge/bills attached to records) stays partial, deliberately out of scope here: those
+  are single-file fields on their own records (`cm.equipment.rental.document_id`, dispatch's weighbridge slip
+  no. + chatter photo), not versioned documents — M12-01 is specifically drawings/contracts/approvals/
+  correspondence, so conflating the two would have been unrequested scope, not a real gap.
+- Evidence: `cm_documents` new addon, 6 tests, all passing on a clean install. Full regression via
+  `scripts/test-odoo.sh` (20 addons): **0 failed, 0 error(s) of 270 tests**.
+- Updated AUDIT.md/TRACEABILITY.md: M12-01 missing → done, M12-04 partial → done, M12-02/M12-03 unchanged.
+- **Developer A's PRD v2 scope (M01–M13, A's share) is now complete per ROADMAP P0–P4**, modulo the
+  already-documented gaps that need policy, not code (Q2/Q3/Q4/Q6/Q8/Q9/Q10), the `cm_crusher` →
+  `cm_base.group_crusher` migration deferred for coordination with Dev B's `cm_plant_finance`, and the P4 joint
+  exit gate (full requirement matrix, backup/restore/export, permission/offline regression, acceptance evidence
+  — shared with B; B's own `INTEGRATION_REPORT.md` already covers most of this for the state before M11/M12/the
+  two fixes landed, so a fresh joint pass is the only piece left, not new code).
