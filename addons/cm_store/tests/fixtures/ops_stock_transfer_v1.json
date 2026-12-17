@@ -1,0 +1,15 @@
+{
+  "_doc": "Contract fixture for ops/push action stock.transfer (docs/api/sync.md §4.3, contract 1.2.0): dispatch (source -, in transit +) then receive at the destination (in transit -, destination +).",
+  "request": {"ops": [
+    {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000301", "action": "stock.transfer",
+     "payload": {"uuid": "5a0e8a2c-1b1d-4f7e-9c3a-0000000003a1", "step": "dispatch", "store_id": "@store",
+                 "to_store_id": "@store_b", "product_id": "@rebar", "quantity": 200, "note": ""}},
+    {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000302", "action": "stock.transfer",
+     "payload": {"uuid": "5a0e8a2c-1b1d-4f7e-9c3a-0000000003a2", "step": "receive",
+                 "dispatch_uuid": "5a0e8a2c-1b1d-4f7e-9c3a-0000000003a1", "quantity": 200, "note": ""}}
+  ]},
+  "response": {"contract": "1.2.0", "results": [
+    {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000301", "status": "applied", "result": {"id": 63, "state": "in_transit"}},
+    {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000302", "status": "applied", "result": {"id": 64, "state": "done", "needs_attention": false}}
+  ]}
+}

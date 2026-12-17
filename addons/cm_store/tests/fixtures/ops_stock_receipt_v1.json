@@ -1,0 +1,12 @@
+{
+  "_doc": "Contract fixture for ops/push action stock.receipt (docs/api/sync.md §4.1, contract 1.2.0). '@name' = test id. Used by addons/cm_store/tests/test_store.py and site-app/src/stores.test.ts.",
+  "request": {"ops": [{
+    "op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000101", "action": "stock.receipt",
+    "payload": {"uuid": "5a0e8a2c-1b1d-4f7e-9c3a-0000000001a1", "store_id": "@store", "receipt_line_id": "@receipt_line",
+                "quantity": 200, "vehicle": "Lu 3 Kha 4821", "challan": "CH-77310", "condition": "good", "note": ""}
+  }]},
+  "response": {"contract": "1.2.0", "results": [
+    {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000101", "status": "applied",
+     "result": {"id": 61, "state": "done", "needs_attention": false, "ordered": 400, "received": 200, "remaining": 200}}
+  ]}
+}
