@@ -14,7 +14,7 @@ class CmRequisition(models.Model):
 
     _name = "cm.requisition"
     _description = "Material Request"
-    _inherit = ["mail.thread", "mail.activity.mixin", "cm.audit.mixin"]
+    _inherit = ["cm.draft.mixin", "mail.thread", "mail.activity.mixin", "cm.audit.mixin"]
     _order = "needed_by, id desc"
 
     name = fields.Char(default="New", readonly=True, copy=False)
@@ -208,7 +208,7 @@ class CmRequisition(models.Model):
 class CmRequisitionLine(models.Model):
     _name = "cm.requisition.line"
     _description = "Material Request Line"
-    _inherit = ["cm.audit.mixin"]
+    _inherit = ["cm.line.lock.mixin", "cm.audit.mixin"]
 
     requisition_id = fields.Many2one("cm.requisition", required=True, index=True, ondelete="cascade")
     project_id = fields.Many2one(related="requisition_id.project_id", store=True, index=True)
@@ -255,15 +255,8 @@ class CmRequisitionLine(models.Model):
         self.ensure_one()
         return self.uom_id._compute_quantity(self.quantity, self.product_id.uom_id) if self.uom_id else self.quantity
 
-    def write(self, vals):
-        if not self.env.su and any(line.requisition_id.state not in ("draft", "rejected") for line in self):
-            raise UserError(_("This request was already sent and can no longer be changed."))
-        return super().write(vals)
-
-    @api.ondelete(at_uninstall=False)
-    def _unlink_only_drafts(self):
-        if any(line.requisition_id.state not in ("draft", "rejected") for line in self):
-            raise UserError(_("This request was already sent and can no longer be changed."))
+    def _cm_lock_reason(self):
+        return any(l.requisition_id.state not in ("draft", "rejected") for l in self) and _("This request was already sent and can no longer be changed.")
 
     def _cm_route(self):
         """Own stock first: site store (issue requests only), then crusher, then purchase (M04-03)."""

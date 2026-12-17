@@ -15,7 +15,7 @@ _WORKFLOW_FIELDS = {"state", "checked_by_id", "approved_by_id", "submitted_on"}
 class CmSiteLog(models.Model):
     _name = "cm.site.log"
     _description = "Daily Site Log"
-    _inherit = ["mail.thread", "mail.activity.mixin"]
+    _inherit = ["cm.draft.mixin", "mail.thread", "mail.activity.mixin"]
     _order = "date desc, id desc"
 
     project_id = fields.Many2one("project.project", required=True, index=True, ondelete="restrict", tracking=True)

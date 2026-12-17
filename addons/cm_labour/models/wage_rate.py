@@ -8,6 +8,7 @@ class CmApprovedPolicy(models.AbstractModel):
     """A business rate or rule that only counts once a manager approved it, and is then locked."""
 
     _name = "cm.approved.policy"
+    _inherit = ["cm.draft.mixin"]
     _description = "Approved Policy"
 
     state = fields.Selection([("draft", "Draft"), ("approved", "Approved")], default="draft", readonly=True, copy=False)
@@ -17,12 +18,6 @@ class CmApprovedPolicy(models.AbstractModel):
         if not self.env.su and not self.env.user.has_group("cm_base.group_pm"):
             raise AccessError(_("Only the project manager can approve this."))
         self.sudo().write({"state": "approved", "approved_by_id": self.env.uid})
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        if not self.env.su and any({"state", "approved_by_id"} & set(vals) for vals in vals_list):
-            raise UserError(_("New rates and rules start as drafts."))
-        return super().create(vals_list)
 
     def write(self, vals):
         if not self.env.su and ({"state", "approved_by_id"} & set(vals) or (set(vals) - {"date_to"} and "approved" in self.mapped("state"))):

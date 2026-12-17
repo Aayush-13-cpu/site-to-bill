@@ -27,7 +27,7 @@ class CmPayrollRule(models.Model):
 class CmPayroll(models.Model):
     _name = "cm.payroll"
     _description = "Payroll"
-    _inherit = ["mail.thread", "cm.audit.mixin"]
+    _inherit = ["cm.draft.mixin", "mail.thread", "cm.audit.mixin"]
     _order = "date_to desc, id desc"
 
     name = fields.Char(compute="_compute_name", store=True)

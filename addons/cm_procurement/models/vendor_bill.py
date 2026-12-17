@@ -6,7 +6,9 @@ from odoo.tools import float_compare
 class AccountMove(models.Model):
     """Three-way match: order, receipt and vendor bill must agree before payment is approved (M04-10, M09-02)."""
 
-    _inherit = "account.move"
+    _name = "account.move"
+    _inherit = ["account.move", "cm.button.only.mixin"]
+    _cm_button_only = ("cm_pay_approved_by_id", "cm_pay_approved_on")
 
     cm_is_construction = fields.Boolean(compute="_compute_cm_is_construction", store=True)
     cm_match_state = fields.Selection([("none", "No order"), ("matched", "Matched"), ("mismatch", "Mismatch")], "Three-way match",
