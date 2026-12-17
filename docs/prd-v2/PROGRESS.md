@@ -17,7 +17,8 @@ Branch per task: `feat/a-<phase>-<task>`. Status of every requirement: AUDIT.md 
 | P1 | Stores: `cm_store` + store sync actions + Store home/Receive/Issue PWA | M05-01…12, SYNC-06/08/11/14/15, DES-03/04/05/09, X-11, M12-02 | addons/cm_store/**, addons/cm_site_app/models/cm_sync_operation.py, site-app/src/{StoreApp.tsx,stores.ts,outbox.ts}, docs/api/* | 1.2.0 | done (PR into feat/a-p1-masters) |
 | P2 | Equipment & rental: `cm_equipment` new addon | M06-01…12 | addons/cm_equipment/** | — | done (PR #10, merged) |
 | P2 | Crusher: `cm_crusher` new addon | M07-01…07 | addons/cm_crusher/** | — | done (PR #10, merged) |
-| P3 | Reconcile equipment/crusher costs into shared `cm.cost.ledger` | M06-05, M07-04 | cm_equipment/models/site_log.py, cm_crusher/models/dispatch.py | — | done (`feat/a-p3-reconcile`) |
+| P3 | Reconcile equipment/crusher costs into shared `cm.cost.ledger` | M06-05, M07-04 | cm_equipment/models/site_log.py, cm_crusher/models/dispatch.py | — | done (`feat/a-p3-reconcile`, merged) |
+| P3 | Sync stress tests: LockError→retry, 100-op batch ceiling, duplicate retry storm | SYNC-04, -08, -09 | addons/cm_store/tests/test_store.py | — | done (`feat/a-p3-sync-stress`) |
 
 Dependency versions: Odoo 19.0 (Docker `odoo:19.0`), PostgreSQL 16, React 18.3.1, Vite 6.3.5, Vitest 3.1.4, idb-keyval 6.2.1.
 
@@ -220,3 +221,24 @@ Joint exit gate (with B): Request → PO → partial receipt → issue → match
 - Evidence: `cm_equipment` 12→14 tests, `cm_crusher` 9→11 tests (4 new ledger-reconciliation tests total, all
   passing); full regression across all 16 addons (adds `cm_finance`) → **0 failed, 0 error(s) of 225 tests**.
 - Not done: sync stress tests (ROADMAP's other P3 item for A) — next task.
+
+### 2026-12-17 — Phase 3, branch `feat/a-p3-sync-stress` (Developer A)
+- Found the sync API's genuine stress-test gap by auditing `cm_store/tests/test_store.py` and
+  `cm_site_app/tests/test_ops.py` against `cm_sync_operation.py`'s `_cm_push`: the existing concurrency test
+  (`test_two_devices_cannot_drive_server_stock_negative`) proves the no-negative-stock invariant via two sequential
+  calls relying on `lock_for_update()`'s row lock, but the `except LockError` branch itself — the path that turns a
+  genuinely busy row into status `"retry"` rather than an error, and the 100-op batch ceiling — had zero coverage.
+  A true multi-cursor/thread race test is incompatible with `TransactionCase`'s single-transaction isolation
+  (a second real connection can't see the test's uncommitted setup rows); mocking `lock_for_update()` to raise
+  gives the same confidence in the exception-handling code path without that infrastructure (ponytail: cheaper,
+  same risk covered).
+- Added to `cm_store/tests/test_store.py`:
+  - `test_locked_rows_return_retry_not_an_error`: mocks `StockQuant.lock_for_update` to raise `LockError`; asserts
+    status `"retry"`, the op is never remembered in `cm.sync.operation` (so the client's replay can still apply
+    it), nothing moved, and the replay with the same `op_id` applies exactly once once the lock is "free" (SYNC-08).
+  - `test_full_batch_of_max_ops_applies_in_order`: pushes exactly `MAX_OPS` (100) unique issue ops in one call;
+    all apply, stock lands at zero, exactly 100 ledger rows (SYNC-04/-09 at the contract's batch ceiling).
+  - `test_duplicate_retry_storm_applies_once`: the same `op_id` pushed 20 times (a flaky-network retry storm)
+    moves stock exactly once; every repeat returns `"duplicate"` with the identical cached result (SYNC-09).
+- Evidence: `cm_store` 15→18 tests, all passing. Full regression across all 16 addons unaffected.
+- P3 for Developer A (reconcile cost APIs + sync stress tests) is now complete per ROADMAP.
