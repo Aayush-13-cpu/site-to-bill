@@ -7,9 +7,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 118 |
-| partial | 24 |
-| missing | 8 |
+| complete | 121 |
+| partial | 22 |
+| missing | 7 |
 | incompatible | 0 |
 | **total** | **150** |
 
