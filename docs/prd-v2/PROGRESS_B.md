@@ -12,8 +12,8 @@ PROGRESS.md.
 | P1 | Requests, quotes, PO, approvals, prices, three-way match | M04, M09-02, X-10 | `addons/cm_procurement` | `feat/b-p1-procurement` | merged |
 | P1 | Wages and payroll foundation | M08, M01-07 | `addons/cm_labour` | `feat/b-p1-payroll` | merged |
 | P2 | Schedule, daily report, suggestions, phone screens | M03, DES-06 to DES-08 | `addons/cm_planning`, `site-app/src/engineer` | `feat/b-p2-progress` | merged |
-| P3 | Subcontracts, RA accounting, expenses, cash, P&L, dashboards | M09-01, M10, M13 | `addons/cm_finance`, `addons/cm_dashboard` | `feat/b-p3-finance` | done |
-| P4 | Tender, estimates, contracts, guarantees, variations | M02 | `addons/cm_tender` | `feat/b-p4-tender` | next |
+| P3 | Subcontracts, RA accounting, expenses, cash, P&L, dashboards | M09-01, M10, M13 | `addons/cm_finance`, `addons/cm_dashboard` | `feat/b-p3-finance` | merged |
+| P4 | Tender, estimates, contracts, guarantees, variations | M02 | `addons/cm_tender` | `feat/b-p4-tender` | done |
 
 ## Log
 
@@ -46,6 +46,15 @@ payment, each repeated safely.
 **17 Dec 2026, P3.** Certified RA bills post to Odoo accounting and are marked paid by the client's payment. Subcontracts, site expenses
 (office and phone), loans, ten reports with CSV export, and alerts on the overview. A figure that cannot be worked out shows as "Not
 available", never zero.
+
+**17 Dec 2026, P4.** Tenders, estimates with rate analysis, contract register, guarantees and insurance, variations, extensions and
+claims. Winning a bid opens the project, its contract and its BOQ. Expiry dates and bid deadlines appear under Needs attention.
+
+**17 Dec 2026, approval bypass fixed.** A review of the P1 to P4 locks found that a logged-in user could skip an approval by calling the
+API directly: create a record that was already approved, add lines to an approved request or work order, or mark a bill as approved for
+payment. The screens never offered this. Three small mixins in `cm_base/models/cm_draft_mixin.py` now close it for every approval record,
+with tests in `cm_tender/tests/test_locks.py`. **Developer A:** inherit `cm.draft.mixin` on any new model that has a draft and an
+approved state, `cm.line.lock.mixin` on its lines, and `cm.button.only.mixin` for approval marks on Odoo's own models.
 
 ## Business settings that are still empty (nothing invented)
 

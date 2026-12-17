@@ -13,7 +13,7 @@ _WORKFLOW_FIELDS = {"state", "approved_by_id", "approved_on", "bill_id"}
 class CmMeasurement(models.Model):
     _name = "cm.measurement"
     _description = "Measurement Book Entry"
-    _inherit = ["mail.thread", "cm.audit.mixin"]
+    _inherit = ["cm.draft.mixin", "mail.thread", "cm.audit.mixin"]
     _order = "date desc, id desc"
 
     project_id = fields.Many2one("project.project", required=True, index=True, ondelete="restrict", tracking=True)

@@ -64,9 +64,14 @@ class CmLoanLine(models.Model):
             line.total = line.principal + line.interest
 
     def write(self, vals):
-        if any(l.move_id for l in self) and set(vals) - {"move_id"}:
+        if not self.env.su and ("move_id" in vals or any(l.move_id for l in self)):
             raise UserError(_("A paid instalment is locked."))
         return super().write(vals)
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_only_unpaid(self):
+        if any(l.move_id for l in self):
+            raise UserError(_("A paid instalment is locked."))
 
     def action_pay(self):
         for line in self:
@@ -75,6 +80,6 @@ class CmLoanLine(models.Model):
             company, loan = line.loan_id.company_id, line.loan_id
             company._cm_need("cm_loan_account_id", "cm_interest_account_id")
             bank = company._cm_bank(("bank",))
-            line.move_id = company._cm_entry(fields.Date.context_today(line), _("Instalment %(loan)s, due %(date)s", loan=loan.name, date=line.date), [
+            line.sudo().move_id = company._cm_entry(fields.Date.context_today(line), _("Instalment %(loan)s, due %(date)s", loan=loan.name, date=line.date), [
                 (company.cm_loan_account_id, _("Principal"), line.principal, loan.partner_id), (company.cm_interest_account_id, _("Interest"), line.interest, loan.partner_id),
                 (bank.default_account_id, loan.name, -line.total, loan.partner_id)], bank)

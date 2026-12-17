@@ -13,7 +13,7 @@ class CmSiteExpense(models.Model):
 
     _name = "cm.site.expense"
     _description = "Site Expense"
-    _inherit = ["mail.thread", "cm.audit.mixin"]
+    _inherit = ["cm.draft.mixin", "mail.thread", "cm.audit.mixin"]
     _order = "date desc, id desc"
 
     client_uuid = fields.Char(copy=False, index=True)

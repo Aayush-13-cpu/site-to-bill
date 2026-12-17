@@ -6,9 +6,10 @@ descriptions; no two branches bump the same module version — rebase and take t
 
 | Module | Version | Migration scripts | Notes |
 |---|---|---|---|
-| cm_base | 19.0.1.1.0 | none | P1: `cm.location.site_type` (stored compute: existing top-level rows become `site`), `user_ids` (new m2m table) |
+| cm_base | 19.0.1.1.1 | none | B, P4 (1.1.1): three abstract mixins, no schema change. A, P1: `cm.location.site_type` (stored compute: existing top-level rows become `site`), `user_ids` (new m2m table) |
 | cm_boq | 19.0.1.1.0 | none | P1: new models `cm.cost.code`, `cm.recipe.line`, field `cost_code_id`; new dependency `product` (already installed via cm_dpr) |
 | cm_dpr | 19.0.1.1.0 | none | P1 (X-15): `ot_hours`, `hours_worked`, `idle_hours`, `fuel_litres`, delay `hours` float8 → numeric; the ORM casts the column in place on `-u` (Float `column_cast_from` includes float8), values kept, rounded to 2 decimals |
+| cm_tender | 19.0.1.0.0 | none | B, P4: new addon, new tables only |
 | cm_finance | 19.0.1.0.0 | none | B, P3: new addon; `cm.bill.invoice_id` is empty for old bills, which keep working |
 | cm_store_procurement | 19.0.1.0.0 | none | B: new, installs itself when cm_store and cm_procurement are present; marks existing store locations |
 | cm_planning | 19.0.1.0.0 | none | B, P2: new addon; adds `weather` to `cm.site.log`, `cm_report_due` to projects |
@@ -19,7 +20,7 @@ descriptions; no two branches bump the same module version — rebase and take t
 | cm_store | 19.0.1.0.0 | none (new) | P1: fields on `stock.warehouse` / `stock.move`, unique keys on `cm_client_uuid` and `cm_dispatch_move_id`; implies stock groups for storekeeper/PM. Installs `stock` (new dependency in existing DBs) |
 | cm_audit | 19.0.1.0.0 | none | |
 | cm_dashboard | 19.0.1.0.0 | none | |
-| cm_billing | 19.0.1.0.0 | none | |
+| cm_billing | 19.0.1.2.0 | none | B, P4: `cm_variation_approved` on `cm.boq.item`. Existing extra items start unapproved; they were not billable before either |
 
 Verification: `docker compose run --rm odoo -- -d cm_test -u <module> --test-enable --stop-after-init --test-tags /<module>`
 on a DB that had the previous version installed (P0: cm_site_app 1.0.0 → 1.1.0 upgraded cleanly, 20 tests green;

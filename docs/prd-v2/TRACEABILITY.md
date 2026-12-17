@@ -22,12 +22,12 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M01-16 | A | P0–P1 | cm_dpr/models/cm_site_log_lines.py:65, cm_location.py:37 | — | partial |
 | M01-17 | A | P0–P1 | cm_masters.py check_unit_compatible, cm_site_log_lines.py | test_masters.py::test_recipe_incompatible_unit_rejected; cm_dpr/tests/test_site_log.py::test_material_incompatible_unit_rejected | partial |
 | M01-18 | A | P0–P1 | site-app/src/store.ts:104, cm_site_log.py:_cm_sync_masters (1.1.0) | test_sync.py::test_masters_respect_visibility_and_roles; cm_site_app/tests/test_masters.py; site-app/src/masters.test.ts | complete |
-| M02-01 | B | P4 | cm_boq_item.py:44 | — | partial |
-| M02-02 | B | P4 | — | — | missing |
-| M02-03 | B | P4 | — | — | missing |
-| M02-04 | B | P4 | — | — | missing |
-| M02-05 | B | P4 | cm_boq_item.py:46, cm_dpr/wizards/cm_eot_pack_wizard.py:14 | — | partial |
-| M02-06 | B | P4 | — | — | partial |
+| M02-01 | B | P4 | addons/cm_tender/models/estimate.py | cm_tender/tests/test_tender.py::test_rate_analysis_and_approved_estimate_supplies_budget_rates | complete |
+| M02-02 | B | P4 | addons/cm_tender/models/tender.py | cm_tender/tests/test_tender.py::test_won_bid_opens_project_contract_and_boq | complete |
+| M02-03 | B | P4 | addons/cm_tender/models/contract.py, addons/cm_tender/models/alerts.py | cm_tender/tests/test_tender.py::test_granted_extension_moves_the_completion_date | complete |
+| M02-04 | B | P4 | addons/cm_tender/models/tender.py (CmGuarantee) | cm_tender/tests/test_tender.py::test_expiry_and_deadline_reach_the_attention_list, ::test_guarantee_charge_reaches_both_ledgers_once | complete |
+| M02-05 | B | P4 | addons/cm_tender/models/contract.py, addons/cm_billing/models/cm_bill.py | cm_tender/tests/test_tender.py::test_variation_is_traceable_and_billable_only_after_approval | complete |
+| M02-06 | B | P4 | addons/cm_tender/models/estimate.py (_cm_apply) | cm_tender/tests/test_tender.py::test_rate_analysis_and_approved_estimate_supplies_budget_rates | complete |
 | M03-01 | B | P2 | addons/cm_planning/models/activity.py, addons/cm_planning/static/src/gantt.js | cm_planning/tests/test_schedule.py::test_critical_path_skips_saturday, ::test_a_delay_moves_what_follows | complete |
 | M03-02 | B | P2 | addons/cm_planning/models/activity.py (_cm_planned), site-app/src/engineer/Home.tsx | cm_planning/tests/test_schedule.py::test_daily_plan_and_planned_vs_actual, site-app/src/engineer/logic.test.ts | complete |
 | M03-03 | B | P2 | cm_dpr/models/cm_site_log.py:15, cm_site_log_lines.py:121, test_site_log.py | cm_dpr/tests/test_site_log.py | complete |

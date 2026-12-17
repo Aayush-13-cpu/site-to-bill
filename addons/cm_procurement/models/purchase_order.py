@@ -5,7 +5,9 @@ from odoo.addons.cm_ledger.models.cost_line import COST_TYPES
 
 
 class PurchaseOrder(models.Model):
-    _inherit = "purchase.order"
+    _name = "purchase.order"
+    _inherit = ["purchase.order", "cm.button.only.mixin"]
+    _cm_button_only = ("cm_chosen", "cm_choice_reason")
 
     cm_project_id = fields.Many2one("project.project", "Construction project", index=True, tracking=True)
     cm_requisition_id = fields.Many2one("cm.requisition", "Material request", index=True, readonly=True, copy=False)

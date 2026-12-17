@@ -8,7 +8,7 @@ class CmSubcontract(models.Model):
 
     _name = "cm.subcontract"
     _description = "Subcontract Work Order"
-    _inherit = ["mail.thread", "cm.audit.mixin"]
+    _inherit = ["cm.draft.mixin", "mail.thread", "cm.audit.mixin"]
     _order = "id desc"
 
     name = fields.Char("Work order", required=True, copy=False)
@@ -99,7 +99,7 @@ class CmSubcontract(models.Model):
 class CmSubcontractLine(models.Model):
     _name = "cm.subcontract.line"
     _description = "Subcontract Work"
-    _inherit = ["cm.audit.mixin"]
+    _inherit = ["cm.line.lock.mixin", "cm.audit.mixin"]
 
     subcontract_id = fields.Many2one("cm.subcontract", required=True, index=True, ondelete="cascade")
     project_id = fields.Many2one(related="subcontract_id.project_id")
@@ -129,16 +129,14 @@ class CmSubcontractLine(models.Model):
         for line in self:
             line.display_name = line.boq_item_id.display_name
 
-    def write(self, vals):
-        if not self.env.su and any(l.subcontract_id.state != "draft" for l in self):
-            raise UserError(_("An approved work order is locked."))
-        return super().write(vals)
+    def _cm_lock_reason(self):
+        return any(l.subcontract_id.state != "draft" for l in self) and _("An approved work order is locked.")
 
 
 class CmSubcontractMeasure(models.Model):
     _name = "cm.subcontract.measure"
     _description = "Subcontract Measurement"
-    _inherit = ["cm.audit.mixin"]
+    _inherit = ["cm.draft.mixin", "cm.audit.mixin"]
     _order = "date, id"
 
     subcontract_id = fields.Many2one("cm.subcontract", required=True, index=True, ondelete="restrict")

@@ -7,9 +7,9 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## Summary
 | Status | Count |
 |---|---|
-| complete | 86 |
-| partial | 33 |
-| missing | 31 |
+| complete | 92 |
+| partial | 30 |
+| missing | 28 |
 | incompatible | 0 |
 | **total** | **150** |
 
@@ -38,12 +38,12 @@ Status: **complete** = meets the acceptance text with tests · **partial** = som
 ## M02 Tender, estimation, contracts — B / P4 [C2–3,12,14,19]
 | ID | Requirement | Status | Evidence / gap |
 |---|---|---|---|
-| M02-01 | BOQ build-up and rate analysis | partial | BOQ with rates (`cm_boq_item.py:44`); no rate analysis |
-| M02-02 | Bid tracking incl. e-GP tracker (integration = open decision) | missing | — |
-| M02-03 | Contract register, deadlines | missing | — |
-| M02-04 | Guarantees (bid/performance/advance), insurance, expiry, bank charges | missing | — |
-| M02-05 | Variations, EOT, claims traceable to contract/BOQ | partial | `is_extra` flag `cm_boq_item.py:46`; EOT evidence pack `cm_dpr/wizards/cm_eot_pack_wizard.py:14` |
-| M02-06 | Approved estimate supplies budget rates | partial | BOQ `rate` is the budget rate; no estimate approval |
+| M02-01 | BOQ build-up and rate analysis | complete | estimate items with rate analysis, overhead and profit; `addons/cm_tender/models/estimate.py` |
+| M02-02 | Bid tracking incl. e-GP tracker (integration = open decision) | complete | bids incl. e-GP number, typed in; no portal is read (open decision Q8); `addons/cm_tender/models/tender.py` |
+| M02-03 | Contract register, deadlines | complete | register, deadlines, revised amount and completion; `addons/cm_tender/models/contract.py, addons/cm_tender/models/alerts.py` |
+| M02-04 | Guarantees (bid/performance/advance), insurance, expiry, bank charges | complete | guarantees, insurance, expiry alerts, bank charges; `addons/cm_tender/models/tender.py (CmGuarantee)` |
+| M02-05 | Variations, EOT, claims traceable to contract/BOQ | complete | variations, extensions and claims; an extra item is billable only after its variation is approved; `addons/cm_tender/models/contract.py, addons/cm_billing/models/cm_bill.py` |
+| M02-06 | Approved estimate supplies budget rates | complete | an approved estimate sets BOQ budget rates; contract rates stay; `addons/cm_tender/models/estimate.py (_cm_apply)` |
 
 ## M03 Planning and progress — B / P2 [C2,4–7,12,22; M4–5]
 | ID | Requirement | Status | Evidence / gap |

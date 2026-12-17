@@ -1,0 +1,17 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tender_qs,cm.tender qs,model_cm_tender,cm_base.group_qs,1,1,1,1
+access_tender_accountant,cm.tender accountant,model_cm_tender,cm_ledger.group_accountant,1,0,0,0
+access_estimate_qs,cm.estimate qs,model_cm_estimate,cm_base.group_qs,1,1,1,1
+access_estimate_accountant,cm.estimate accountant,model_cm_estimate,cm_ledger.group_accountant,1,0,0,0
+access_estimate_line_qs,cm.estimate.line qs,model_cm_estimate_line,cm_base.group_qs,1,1,1,1
+access_estimate_line_accountant,cm.estimate.line accountant,model_cm_estimate_line,cm_ledger.group_accountant,1,0,0,0
+access_estimate_cost_qs,cm.estimate.cost qs,model_cm_estimate_cost,cm_base.group_qs,1,1,1,1
+access_estimate_cost_accountant,cm.estimate.cost accountant,model_cm_estimate_cost,cm_ledger.group_accountant,1,0,0,0
+access_contract_qs,cm.contract qs,model_cm_contract,cm_base.group_qs,1,1,1,1
+access_contract_accountant,cm.contract accountant,model_cm_contract,cm_ledger.group_accountant,1,0,0,0
+access_guarantee_qs,cm.guarantee qs,model_cm_guarantee,cm_base.group_qs,1,1,1,1
+access_guarantee_accountant,cm.guarantee accountant,model_cm_guarantee,cm_ledger.group_accountant,1,1,1,0
+access_variation_qs,cm.variation qs,model_cm_variation,cm_base.group_qs,1,1,1,1
+access_variation_accountant,cm.variation accountant,model_cm_variation,cm_ledger.group_accountant,1,0,0,0
+access_claim_qs,cm.claim qs,model_cm_claim,cm_base.group_qs,1,1,1,1
+access_claim_accountant,cm.claim accountant,model_cm_claim,cm_ledger.group_accountant,1,0,0,0
