@@ -159,19 +159,22 @@ class TestProcurement(ProcurementCase):
         self.assertTrue(self.vendors[2].supplier_rank)  # listed from the first quote, not only after a bill
 
     def test_buyer_cannot_approve_or_change_an_approved_order_through_the_api(self):
-        """M04: the manager approves the price and quantity, so a buyer may not set the status or edit them afterwards."""
+        """M04: the manager approves the price and quantity, so a buyer may not set the status or edit them afterwards.
+
+        UserError includes AccessError: newer Odoo 19 builds refuse some of these themselves.
+        """
         req = self._approved(aggregate=0)
         order = req.with_user(self.buyer).cm_create_quote(self.vendors[0])
         order.order_line.write({"price_unit": 800, "tax_ids": [(5,)]})
         order.cm_choose("Lowest price")
-        with self.assertRaises(AccessError), self.env.cr.savepoint():
+        with self.assertRaises(UserError), self.env.cr.savepoint():
             order.write({"state": "purchase"})
-        with self.assertRaises(AccessError), self.env.cr.savepoint():  # dropping the project must not avoid the manager
+        with self.assertRaises(UserError), self.env.cr.savepoint():  # dropping the project must not avoid the manager
             order.write({"cm_project_id": False})
             order.button_approve()
-        with self.assertRaises(AccessError), self.env.cr.savepoint():
+        with self.assertRaises(UserError), self.env.cr.savepoint():
             self.env["purchase.order"].with_user(self.buyer).create({"partner_id": self.vendors[0].id, "cm_project_id": self.project.id, "state": "purchase"})
-        with self.assertRaises(AccessError), self.env.cr.savepoint():
+        with self.assertRaises(UserError), self.env.cr.savepoint():
             self.env["purchase.order"].with_user(self.buyer).with_context(default_state="purchase").create({"partner_id": self.vendors[0].id, "cm_project_id": self.project.id})
         order.button_confirm()
         self.assertEqual(order.state, "to approve")

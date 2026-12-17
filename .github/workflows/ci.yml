@@ -45,6 +45,7 @@ jobs:
         run: |
           sed "s/change-me/$(openssl rand -hex 24)/" .env.example > .env
           sed "s/change-me/$(openssl rand -hex 24)/" config/odoo.conf.example > config/odoo.conf
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-core # the Nepali letters of the approved screens
       - run: scripts/e2e-phone.sh shots
       - if: failure()
         uses: actions/upload-artifact@v4
