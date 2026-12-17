@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cm_finance.Reports">
+        <div class="o_action o_cm_reports h-100 overflow-auto p-3">
+            <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Reports">
+                <button t-foreach="state.menu" t-as="m" t-key="m.name" t-attf-class="btn {{ state.report.name === m.name ? 'btn-primary' : 'btn-light' }}" t-on-click="() => this.open(m.name)" t-out="m.title"/>
+            </nav>
+            <section t-if="state.report" class="o_cm_sheet" t-att-aria-busy="state.loading">
+                <header class="d-flex flex-wrap justify-content-between align-items-end gap-2">
+                    <div><h1 t-out="state.report.title"/><p class="text-muted mb-0"><t t-if="state.report.label"><t t-out="state.report.label"/> · </t><t t-if="state.report.period === 'year'">Fiscal year <t t-out="state.report.fiscal_year"/> · </t>Updated <t t-out="state.report.updated"/> · Amounts in <t t-out="state.report.currency"/></p></div>
+                    <div class="d-flex gap-2 align-items-end">
+                        <t t-if="!['all', 'none'].includes(state.report.period)">
+                            <label>From<input type="date" class="form-control" t-model="state.from"/></label><label>To<input type="date" class="form-control" t-model="state.to"/></label>
+                            <button class="btn btn-secondary" t-on-click="() => this.open(state.report.name, state.from, state.to)">Show</button></t>
+                        <button class="btn btn-secondary" t-on-click="export">Export CSV</button>
+                    </div>
+                </header>
+                <p t-if="state.report.note" class="o_cm_note" t-out="state.report.note"/>
+                <p t-if="!state.report.rows.length" class="text-muted">Nothing was recorded in this period.</p>
+                <div t-else="" class="table-responsive"><table class="table">
+                    <thead><tr><th t-foreach="state.report.columns" t-as="c" t-key="c.key" scope="col" t-att-class="c.type === 'text' ? '' : 'text-end'" t-out="c.label"/></tr></thead>
+                    <tbody><tr t-foreach="state.report.rows" t-as="r" t-key="r_index"><td t-foreach="state.report.columns" t-as="c" t-key="c.key" t-attf-class="{{ c.type === 'text' ? '' : 'text-end' }} {{ r[c.key] === null ? 'text-muted' : r[c.key] &lt; 0 ? 'o_cm_neg' : '' }}" t-out="show(r[c.key], c.type)"/></tr></tbody>
+                    <tfoot t-if="Object.keys(state.report.total).length"><tr><th t-foreach="state.report.columns" t-as="c" t-key="c.key" t-att-class="c.type === 'text' ? '' : 'text-end'" t-out="c_first ? 'Total' : c.sum ? show(state.report.total[c.key], c.type) : ''"/></tr></tfoot>
+                </table></div>
+            </section>
+        </div>
+    </t>
+</templates>

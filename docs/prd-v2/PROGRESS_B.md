@@ -11,9 +11,9 @@ PROGRESS.md.
 | P0 | Cost ledger and contracts | M10-01, M10-08, X-01, X-05, X-09 | `addons/cm_ledger`, `docs/contracts`, ADR 0004 | `feat/b-p0-ledger` | merged |
 | P1 | Requests, quotes, PO, approvals, prices, three-way match | M04, M09-02, X-10 | `addons/cm_procurement` | `feat/b-p1-procurement` | merged |
 | P1 | Wages and payroll foundation | M08, M01-07 | `addons/cm_labour` | `feat/b-p1-payroll` | merged |
-| P2 | Schedule, daily report, suggestions, phone screens | M03, DES-06 to DES-08 | `addons/cm_planning`, `site-app/src/engineer` | `feat/b-p2-progress` | done |
-| P3 | Subcontracts, RA accounting, expenses, cash, P&L, dashboards | M09-01, M10, M13 | `addons/cm_finance`, `addons/cm_dashboard` | `feat/b-p3-finance` | next |
-| P4 | Tender, estimates, contracts, guarantees, variations | M02 | `addons/cm_tender` | `feat/b-p4-tender` | planned |
+| P2 | Schedule, daily report, suggestions, phone screens | M03, DES-06 to DES-08 | `addons/cm_planning`, `site-app/src/engineer` | `feat/b-p2-progress` | merged |
+| P3 | Subcontracts, RA accounting, expenses, cash, P&L, dashboards | M09-01, M10, M13 | `addons/cm_finance`, `addons/cm_dashboard` | `feat/b-p3-finance` | done |
+| P4 | Tender, estimates, contracts, guarantees, variations | M02 | `addons/cm_tender` | `feat/b-p4-tender` | next |
 
 ## Log
 
@@ -43,6 +43,10 @@ both sides' 1.2.0 additions; storekeepers start on the store home, others on min
 cost. **Joint P1 exit gate passes** (`cm_store_procurement/tests/test_joint_gate.py`): request, PO, partial receipt, issue, matched bill,
 payment, each repeated safely.
 
+**17 Dec 2026, P3.** Certified RA bills post to Odoo accounting and are marked paid by the client's payment. Subcontracts, site expenses
+(office and phone), loans, ten reports with CSV export, and alerts on the overview. A figure that cannot be worked out shows as "Not
+available", never zero.
+
 ## Business settings that are still empty (nothing invented)
 
 | Setting | Needed for | Until it is set |
@@ -57,3 +61,5 @@ payment, each repeated safely.
 | Wages, payable and advance accounts | Posting payroll | Posting stops and names the missing account |
 | Employer SSF share as project cost | Labour cost per site | In the general ledger only, not in project cost |
 | Product cost or costing method (Q2) | Cost of issued material | Uses Odoo's product cost. With none, the issue stands and is marked "No cost known" |
+| Client bill, subcontract, expense and loan accounts | Posting | Posting stops and names the missing account |
+| Shared overhead split (Q4) | Project P&L | Overhead stays on the project it was entered for |

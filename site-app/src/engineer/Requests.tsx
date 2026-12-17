@@ -28,7 +28,7 @@ export function Requests(c: Ctx) {
         {c.ops.filter((o) => o.status === 'needs_attention').map((op) => {
           const r = op.action === 'requisition.upsert' ? (op.payload as RequestDraft) : undefined
           return (
-            <section key={op.op_id} className="card attention-card"><strong>{r ? item(r.boq_item_id) : 'Your decision was not used'}</strong><p className="hint danger">{op.error?.message}</p>{r && <small>{summary(r)}</small>}
+            <section key={op.op_id} className="card attention-card"><strong>{r ? item(r.boq_item_id) : op.action === 'expense.upsert' ? `Expense: ${(op.payload as { description: string }).description}` : op.action === 'approval.decide' ? 'Your decision was not used' : 'An entry was not accepted'}</strong><p className="hint danger">{op.error?.message}</p>{r && <small>{summary(r)}</small>}
               <div className="row">{r && <button className="btn secondary" onClick={() => fix(op)}>Correct it</button>}
                 {confirm === op.op_id ? <button className="btn danger" onClick={() => outboxRemove(op.op_id).then(c.reload)}>Yes, remove</button>
                   : <button className="btn secondary" onClick={() => setConfirm(op.op_id)}>Remove</button>}</div></section>

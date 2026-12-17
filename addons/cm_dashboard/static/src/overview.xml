@@ -61,6 +61,14 @@
                         <t t-out="d.kpis.overdue_bills"/> overdue · <t t-out="money(d.kpis.overdue_amount)"/>
                     </span>
                 </button>
+                <div t-if="d.kpis.cash !== undefined" t-attf-class="o_cm_kpi {{ d.kpis.cash &lt; 0 ? 'danger' : '' }}">
+                    <span class="o_cm_kpi_label"><i class="fa fa-bank me-1" aria-hidden="true"/>Bank and cash</span>
+                    <span class="o_cm_kpi_value" t-out="money(d.kpis.cash)"/>
+                </div>
+                <div t-if="d.today_value and d.today_value.rows.length" t-attf-class="o_cm_kpi {{ d.today_value.total.result &lt; 0 ? 'warn' : '' }}">
+                    <span class="o_cm_kpi_label"><i class="fa fa-line-chart me-1" aria-hidden="true"/>Earned minus cost today</span>
+                    <span class="o_cm_kpi_value" t-out="money(d.today_value.total.result)"/>
+                </div>
             </section>
 
             <div class="o_cm_grid">

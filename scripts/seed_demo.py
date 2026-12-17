@@ -71,5 +71,34 @@ for vendor, price in zip(vendors, (815, 790, 840)):
 first.order_ids[1].with_user(gopal).cm_choose("Lowest price, delivers in two days")
 first.order_ids[1].with_user(gopal).button_confirm()
 request(priority="urgent", note="pour planned Saturday", line_ids=[(0, 0, {"product_id": cement.id, "quantity": 300}), (0, 0, {"product_id": aggregate.id, "quantity": 12})])
+# Finance demo: accounts, yesterday's approved report, a certified bill, an expense and a loan. Rates are demo figures.
+if "cm.site.expense" in env:
+    Account = env["account.account"]
+    for i, (field, kind) in enumerate((("income", "income"), ("vat", "liability_current"), ("tds", "asset_current"), ("retention", "asset_current"), ("advance", "liability_current"),
+                                       ("sub_retention", "liability_current"), ("sub_expense", "expense"), ("site_expense", "expense"), ("loan", "liability_non_current"),
+                                       ("interest", "expense"), ("worker_advance", "asset_current"), ("wage_expense", "expense"), ("wage_payable", "liability_current"))):
+        name = f"cm_{field}_account_id"
+        env.company[name] = Account.create({"code": f"NP{i:02d}", "name": env.company._fields[name].string.replace(" account", ""), "account_type": kind})
+    project.write({"cm_retention_pct": 5, "cm_tds_pct": 1.5, "cm_vat_pct": 13, "cm_payment_days": 42, "cm_billing_terms_confirmed": True})
+    worker = env["hr.employee"].search([("name", "=", "Hari Tamang")])
+    for days_ago, concrete, rebar in ((3, 22, 2.4), (2, 24, 2.2), (1, 20, 2.5)):
+        day = today - timedelta(days=days_ago)
+        log = env["cm.site.log"].create({"project_id": project.id, "date": day, "weather": "clear", "work_ids": [
+            (0, 0, {"boq_item_id": items["2.1"].id, "location_id": pier.id, "quantity": concrete}), (0, 0, {"boq_item_id": items["2.2"].id, "location_id": pier.id, "quantity": rebar})],
+            "labour_ids": [(0, 0, {"trade": "mason", "employee_id": worker.id, "boq_item_id": items["2.1"].id, "ot_hours": 2}), (0, 0, {"trade": "helper", "headcount": 14, "gang": "Ram", "boq_item_id": items["2.1"].id})],
+            "equipment_ids": [(0, 0, {"equipment_id": env["maintenance.equipment"].search([("name", "=", "Excavator EX-03")]).id, "hours_worked": 6, "idle_hours": 2, "fuel_litres": 60})]})
+        log.action_submit()
+        log.action_approve()
+        env["cm.cost.ledger"].post({"event_id": f"demo:{days_ago}", "project_id": project.id, "boq_item_id": items["2.1"].id, "date": day, "cost_type": "material", "amount": concrete * 7.5 * 800,
+                                    "name": "Cement issued", "product_id": cement.id, "quantity": concrete * 7.5, "uom_id": cement.uom_id.id})
+    env["cm.measurement"].cm_generate_from_site_work(project.id).action_approve()
+    bill = env["cm.bill"].create({"project_id": project.id, "period_to": today})
+    bill.action_submit()
+    bill.action_certify()
+    bill.action_post_invoice()
+    expense = env["cm.site.expense"].create({"project_id": project.id, "name": "Binding wire", "amount": 4500, "boq_item_id": items["2.2"].id})
+    expense.action_submit()
+    expense.action_post()
+    env["cm.loan"].create({"name": "Excavator loan", "partner_id": env["res.partner"].create({"name": "Demo Bank"}).id, "principal": 8000000, "annual_rate": 11, "months": 48, "first_due": today + timedelta(days=12)}).action_plan()
 env.cr.commit()
 print(password)

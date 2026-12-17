@@ -97,7 +97,7 @@ Added in **1.3.0** by `cm_planning` (backward compatible: new optional keys):
 - `plan`: `[{project_id, boq_item_id, date, quantity}]` for today and the next 6 days, so targets show without signal.
 - `done_today`: `[{project_id, boq_item_id, quantity}]` already on today's log on the server.
 - `materials`: `[{project_id, product_id, on_hand, days_left, lead_days}]`. `days_left` is `null` until daily use is configured.
-- `crusher`: `[{product_id, quantity}]` in crusher yards. `workers`: `[{id, name, trade}]`. `uoms`: `[{id, name}]` used by recipes.
+- `crusher`: `[{product_id, quantity}]` in crusher yards. `workers`: `[{id, name, trade}]`. `uoms`: `[{id, name}]` used by recipes. `overhead_codes`: cost code IDs usable without a work item.
 - `requisitions`: open and recent material requests with their lines and routes. `approvals`: what waits for this manager, else `[]`.
 - Daily log (§2): optional `weather` (`clear`, `cloudy`, `rain`); labour lines accept `employee_id`, `subcontractor_id`, `boq_item_id`, `hours`.
 
@@ -128,6 +128,8 @@ Rules (tested in `addons/cm_site_app/tests/test_ops.py`, `site-app/src/outbox.te
     The line list is complete: a line left out was removed. Result `{id, name, state, warning?}`. Already sent and changed: `conflict`.
   - `approval.decide`: `{kind: "requisition"|"purchase_order"|"bill", id, approve, reason?}`. Managers only. Queued offline it is only an
     intent: the server checks again on arrival and answers `conflict` if somebody decided first.
+  - `expense.upsert` (`cm_finance`): `{uuid, project_id, date, kind: "cash"|"bill"|"advance", amount, description, boq_item_id?, cost_code_id?, submit}`.
+    Needs a work item, or a cost code listed in `overhead_codes`. Photos: `attachment.add` with `res_model` `cm.site.expense`.
 - Error code `closed_period`: the date is before the accounting lock date. Nothing was saved.
 - Actions in 1.0.0: `site_log.upsert` (payload = §2 `log`). Added in 1.2.0: `stock.receipt`, `stock.issue`,
   `stock.transfer`, `stock.count` (§4.1–4.4, addon `cm_store`), `attachment.add` (§5). Addons register actions by

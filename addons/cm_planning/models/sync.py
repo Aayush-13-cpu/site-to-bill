@@ -45,6 +45,7 @@ class CmSiteLog(models.Model):
                            "days_left": m.days_left if m.days_known else None, "lead_days": m.lead_days}
                           for m in Plan.search([("project_id", "in", projects.ids)])],
             "crusher": [{"product_id": pid, "quantity": qty} for pid, qty in self.env["cm.supply"].stock(products).items() if qty > 0],
+            "overhead_codes": self.env["cm.cost.code"].search([("project_id", "in", projects.ids), ("is_overhead", "=", True)]).ids,
             "uoms": [{"id": u.id, "name": u.name} for u in self.env["cm.recipe.line"].search([("project_id", "in", projects.ids)]).uom_id],
             "workers": [{"id": w.id, "name": w.name, "trade": w.cm_trade or None} for w in workers],
             "requisitions": [{"id": r.id, "uuid": r.client_uuid or None, "name": r.name, "project_id": r.project_id.id,

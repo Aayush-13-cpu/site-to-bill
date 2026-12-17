@@ -15,6 +15,7 @@ import { Home } from './engineer/Home'
 import { Report } from './engineer/Report'
 import { Request } from './engineer/Request'
 import { Requests } from './engineer/Requests'
+import { Expense } from './engineer/Expense'
 import { More } from './engineer/More'
 import { Approvals } from './manager/Approvals'
 import { StoreApp } from './StoreApp'
@@ -30,7 +31,7 @@ const NEW_LINE: Record<Section, () => Line> = {
   delay: () => ({ uuid: uuid(), cause: null, hours: null, note: '' }),
 }
 
-export type Screen = 'home' | 'report' | 'request' | 'requests' | 'approvals' | 'more'
+export type Screen = 'home' | 'report' | 'request' | 'requests' | 'approvals' | 'expense' | 'more'
 export type Form = {
   change: (fn: (d: Draft) => void) => void
   addLine: (s: Section, values?: Partial<Line>) => void
@@ -272,7 +273,7 @@ export function App() {
       )}
       {saveError && <div className="banner danger" role="alert">Could not save on this phone (storage full?). Free some space and try again.</div>}
       {screen === 'report' ? <Report {...ctx} /> : screen === 'request' ? <Request {...ctx} key={request?.uuid ?? 'new'} />
-        : screen === 'requests' ? <Requests {...ctx} /> : screen === 'approvals' ? <Approvals {...ctx} />
+        : screen === 'expense' ? <Expense {...ctx} key={projectId} /> : screen === 'requests' ? <Requests {...ctx} /> : screen === 'approvals' ? <Approvals {...ctx} />
           : screen === 'more' ? <More {...ctx} onStore={masters.user.can_store ? () => setStore(true) : undefined} onLanguage={(l) => { setLang(l); putPref('lang', l); redraw((n) => n + 1) }} /> : <Home {...ctx} />}
       {tabbed && (
         <nav className="tabs" aria-label="Main">

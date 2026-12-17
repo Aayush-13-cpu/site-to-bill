@@ -83,17 +83,17 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M08-02 | B | P1–P2 | addons/cm_labour/models/wage_rate.py, addons/cm_labour/models/attendance.py | cm_labour/tests/test_labour.py::test_most_specific_rate_wins, ::test_missing_rate_never_blocks_the_site_and_is_priced_later, ::test_nothing_is_charged_before_approval_and_reopening_reverses | complete |
 | M08-03 | B | P1–P2 | addons/cm_labour/models/payroll.py | cm_labour/tests/test_labour.py::test_payroll_uses_only_approved_rules_and_balances, ::test_attendance_is_paid_once | complete |
 | M08-04 | B | P1–P2 | addons/cm_labour/models/attendance.py (cm.wage.entry) | cm_labour/tests/test_labour.py::test_approved_attendance_becomes_labour_cost_once | complete |
-| M09-01 | B | P1–P3 | — | — | missing |
+| M09-01 | B | P1–P3 | addons/cm_finance/models/subcontract.py | cm_finance/tests/test_finance.py::test_subcontract_measure_bill_retention_payment, ::test_changed_subcontract_bill_is_a_mismatch | complete |
 | M09-02 | B | P1–P3 | addons/cm_procurement/models/vendor_bill.py | cm_procurement/tests/test_three_way_match.py::test_matching_bill_is_approved_then_paid, ::test_billed_more_than_received_blocks_until_resolved, ::test_two_bills_cannot_claim_the_same_receipt | complete |
-| M10-01 | B | P1–P3 | addons/cm_ledger/models/cost_line.py, docs/adr/0004-reuse-odoo-ledgers.md | cm_ledger/tests/test_cost_ledger.py::test_same_event_posts_once_and_changed_values_are_refused, ::test_reversal_not_deletion, ::test_direct_bill_cost_reaches_the_same_ledger | partial |
-| M10-02 | B | P1–P3 | cm_billing/models/cm_bill.py:23, test_billing.py | cm_billing/tests/test_billing.py | complete |
+| M10-01 | B | P1–P3 | addons/cm_ledger/models/cost_line.py, addons/cm_finance/models/ra_invoice.py, docs/adr/0004-reuse-odoo-ledgers.md | cm_finance/tests/test_finance.py::test_daily_report_to_paid_ra_invoice, cm_finance/tests/test_reports.py::test_statements_balance | complete |
+| M10-02 | B | P1–P3 | addons/cm_finance/models/ra_invoice.py, addons/cm_billing/models/cm_bill.py | cm_finance/tests/test_finance.py::test_daily_report_to_paid_ra_invoice, ::test_missing_account_is_named_and_nothing_is_posted | complete |
 | M10-03 | B | P1–P3 | cm_billing/models/project_project.py, cm_billing/models/cm_bill.py, cm_billing/migrations/19.0.1.1.0/post-migrate.py | test_billing.py::test_billing_terms_have_no_invented_defaults, ::test_submit_requires_confirmed_billing_terms | complete |
 | M10-04 | B | P1–P3 | cm_bill.py:66-73, test_receivables.py | cm_billing/tests/test_receivables.py | complete |
-| M10-05 | B | P1–P3 | — | — | missing |
-| M10-06 | B | P1–P3 | — | — | missing |
-| M10-07 | B | P1–P3 | — | — | missing |
+| M10-05 | B | P1–P3 | addons/cm_finance/models/expense.py, site-app/src/engineer/Expense.tsx | cm_finance/tests/test_finance.py::test_site_expense_posts_once_and_balances, ::test_phone_expense_is_idempotent_private_and_respects_closed_periods | complete |
+| M10-06 | B | P1–P3 | addons/cm_finance/models/report.py | cm_finance/tests/test_reports.py::test_earned_value_cost_and_profit_reconcile_to_source | complete |
+| M10-07 | B | P1–P3 | addons/cm_finance/models/loan.py, addons/cm_finance/models/report.py (_report_cash) | cm_finance/tests/test_finance.py::test_loan_plan_clears_exactly_and_posts_interest, cm_finance/tests/test_reports.py::test_cash_forecast_lists_every_expected_payment_once | complete |
 | M10-08 | B | P1–P3 | addons/cm_ledger/models/closed_period.py, addons/cm_ledger/models/res_company.py | cm_ledger/tests/test_cost_ledger.py::test_closed_period_blocks_costs_and_site_records | complete |
-| M10-09 | B | P1–P3 | — | — | missing |
+| M10-09 | B | P1–P3 | addons/cm_labour/models/payroll.py, addons/cm_finance/models/report.py | cm_finance/tests/test_reports.py::test_statements_balance | partial |
 | M11-01 | A | P4 | — | — | missing |
 | M11-02 | A | P4 | — | — | missing |
 | M11-03 | A | P4 | cm_audit_finding.py:24 | — | partial |
@@ -103,11 +103,11 @@ Generated from AUDIT.md on 2026-12-17; update both together. Owner A/B per PRD �
 | M12-02 | A | P4 | cm_site_app/models/cm_sync_operation.py:_cm_attach, cm_store/models/sync.py | cm_store/tests/test_store.py::test_challan_photo_attaches_to_receipt_by_uuid_and_hash; cm_site_app/tests/test_ops.py::test_attachment_only_for_registered_models | partial |
 | M12-03 | A | P4 | site-app/src/store.ts:107 | site-app/src/sync.test.ts; test_sync.py photo idempotency | complete |
 | M12-04 | A | P4 | cm_dpr/models/ir_attachment.py:10 | — | partial |
-| M13-01 | B | P3 | cm_dashboard/models/cm_dashboard.py:17 | — | partial |
-| M13-02 | B | P3 | — | — | missing |
-| M13-03 | B | P3 | — | — | missing |
-| M13-04 | B | P3 | — | — | missing |
-| M13-05 | B | P3 | — | — | partial |
+| M13-01 | B | P3 | addons/cm_finance/models/alerts.py, addons/cm_finance/models/report.py (_report_daily) | cm_finance/tests/test_reports.py::test_alerts_open_the_right_records | complete |
+| M13-02 | B | P3 | addons/cm_finance/models/report.py | cm_finance/tests/test_reports.py::test_earned_value_cost_and_profit_reconcile_to_source | complete |
+| M13-03 | B | P3 | addons/cm_finance/models/report.py (_value, _report_items) | cm_finance/tests/test_reports.py::test_unknown_figures_are_not_zero | complete |
+| M13-04 | B | P3 | addons/cm_finance/models/alerts.py | cm_finance/tests/test_reports.py::test_alerts_open_the_right_records | partial |
+| M13-05 | B | P3 | addons/cm_finance/models/report.py, addons/cm_finance/static/src/reports.js | cm_finance/tests/test_reports.py::test_earned_value_cost_and_profit_reconcile_to_source | complete |
 | M13-06 | B | P3 | — | — | missing |
 | X-01 | shared | all | addons/cm_ledger/models/cost_line.py | cm_ledger/tests/test_cost_ledger.py::test_invalid_events_are_rejected | complete |
 | X-02 | shared | all | cm_security.xml, test_cm_base.py | cm_base/tests/test_cm_base.py | complete |

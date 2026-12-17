@@ -12,7 +12,9 @@ const DAY_STATE = {
     holiday: { icon: "fa-minus", label: "Saturday" },
     none: { icon: "fa-circle-o", label: "Not yet" },
 };
-const ALERT_ICON = { finding: "fa-shield", approval: "fa-check-square-o", missing: "fa-calendar-times-o", bill: "fa-money" };
+const ALERT_ICON = { finding: "fa-shield", approval: "fa-check-square-o", missing: "fa-calendar-times-o", bill: "fa-money",
+    stock: "fa-cubes", price: "fa-line-chart", delivery: "fa-truck", request: "fa-shopping-cart", budget: "fa-exclamation-circle", mismatch: "fa-balance-scale",
+    finance: "fa-calculator", retention: "fa-lock", idle: "fa-pause-circle", expiry: "fa-hourglass-half" };
 const AGEING = [
     { key: "0-30", label: "0–30 days" },
     { key: "31-60", label: "31–60 days" },
