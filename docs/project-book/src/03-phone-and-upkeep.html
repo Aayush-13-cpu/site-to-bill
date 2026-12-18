@@ -1,0 +1,345 @@
+<section class="part" id="part4" data-label="Part IV" data-title="The Phone App">
+<p class="eyebrow">Part IV</p><h1>The Phone App</h1>
+<p class="part-intro">A web app that installs like a phone app, works without signal, and never loses or doubles an entry.</p>
+<ul><li>15 · Offline First, Synced Safely</li></ul>
+</section>
+
+<section class="chapter" id="ch15" data-label="Chapter 15" data-title="Offline First, Synced Safely">
+<header><p class="eyebrow">Chapter 15</p><h1>Offline First, Synced Safely</h1>
+<p class="lede">Everything is saved on the phone first. Sending is a separate step that can fail, repeat or arrive late, and nothing breaks.</p></header>
+
+<h2>What it is</h2>
+<p>The phone app is a <strong>PWA</strong> (progressive web app): a website that can be added to the home screen and keeps working offline.
+Its source is in <code>site-app/</code>, written in React 18 and TypeScript and built with Vite. <code>npm run build</code> writes the result
+into <code>addons/cm_site_app/static/app</code>, and that built copy is committed. Odoo serves it at <code>/site</code>.</p>
+<p>Because the app comes from the same address as Odoo, it uses the same login session: no second password, and no cross-site (CORS)
+setup. A <strong>service worker</strong> (<code>sw.js</code>) keeps the app's files on the phone so it opens without signal. Phones only allow
+this over HTTPS; <code>localhost</code> is the one exception, for development.</p>
+
+<h2>Screens by role</h2>
+<table>
+  <thead><tr><th>Who</th><th>Screens</th><th>Source</th></tr></thead>
+  <tbody>
+    <tr><td>Site engineer</td><td>Home, Daily report (Work, Labour, Machines, Photos), Request material, Requests, Expense, More</td><td>src/engineer/</td></tr>
+    <tr><td>Manager</td><td>Approvals: requests, orders and bills with quantity, price and budget left</td><td>src/manager/</td></tr>
+    <tr><td>Storekeeper</td><td>Receive, Issue, Transfer, Count</td><td>src/StoreApp.tsx</td></tr>
+  </tbody>
+</table>
+<p>Every label exists in Nepali and English (<code>src/i18n.ts</code>); a test fails if a new label has no Nepali text. The look follows the
+PDF mockups: warm off-white background, burnt-orange main actions, 48-pixel touch targets.</p>
+
+<h2>The outbox</h2>
+<figure>
+<svg viewBox="0 0 640 200" role="img" aria-label="Outbox and sync">
+  <rect class="soft" x="10" y="18" width="250" height="160" rx="6"/><text class="tb" x="135" y="38" text-anchor="middle">Phone</text>
+  <rect class="box" x="26" y="52" width="100" height="40" rx="4"/><text class="t" x="76" y="76" text-anchor="middle">Screen</text>
+  <rect class="box" x="146" y="52" width="100" height="110" rx="4"/><text class="tb" x="196" y="72" text-anchor="middle">Outbox</text>
+  <text class="s" x="196" y="90" text-anchor="middle">IndexedDB</text><text class="s" x="196" y="110" text-anchor="middle">op 1 · waiting</text>
+  <text class="s" x="196" y="126" text-anchor="middle">op 2 · waiting</text><text class="s" x="196" y="142" text-anchor="middle">op 3 · attention</text>
+  <path class="ln" d="M126 72 H144"/><text class="s" x="76" y="120" text-anchor="middle">Save = done</text><text class="s" x="76" y="134" text-anchor="middle">for the user</text>
+  <rect class="soft" x="380" y="18" width="250" height="160" rx="6"/><text class="tb" x="505" y="38" text-anchor="middle">Odoo</text>
+  <rect class="box" x="396" y="52" width="100" height="56" rx="4"/><text class="t" x="446" y="74" text-anchor="middle">ops/push</text><text class="s" x="446" y="90" text-anchor="middle">checks again</text>
+  <rect class="box" x="514" y="52" width="104" height="56" rx="4"/><text class="t" x="566" y="74" text-anchor="middle">cm.sync.</text><text class="t" x="566" y="88" text-anchor="middle">operation</text>
+  <text class="s" x="505" y="134" text-anchor="middle">op_id is unique: a repeat</text><text class="s" x="505" y="148" text-anchor="middle">returns the first result</text>
+  <path class="ln2" d="M246 90 H394"/><text class="s" x="320" y="82" text-anchor="middle">when there is signal,</text><text class="s" x="320" y="106" text-anchor="middle">in order</text>
+  <path class="ln" d="M496 80 H512"/>
+</svg>
+<figcaption>Figure 15.1 · Saving and sending are separate. The server remembers every operation it applied.</figcaption>
+</figure>
+<p>Each change becomes an <strong>operation</strong> with a random <code>op_id</code>, a sequence number, an action name and its data,
+stored in the phone's IndexedDB database <code>site-app-outbox</code>. When there is signal, the app sends operations in order to
+<code>POST /cm/api/v1/ops/push</code>. The server answers each one:</p>
+<table>
+  <thead><tr><th>Answer</th><th>Meaning</th><th>Phone does</th></tr></thead>
+  <tbody>
+    <tr><td>applied</td><td>Done now and remembered</td><td>Removes it from the outbox</td></tr>
+    <tr><td>duplicate</td><td>Already done earlier (for example the reply was lost); here is the original result</td><td>Removes it</td></tr>
+    <tr><td>conflict</td><td>The office changed or locked the record; nothing was changed</td><td>Keeps it, shows "Needs attention"</td></tr>
+    <tr><td>rejected</td><td>Not valid or not allowed</td><td>Keeps it, shows the reason; never dropped silently</td></tr>
+    <tr><td>retry</td><td>A short-lived problem</td><td>Tries again later</td></tr>
+  </tbody>
+</table>
+<p>That is what <strong>idempotent</strong> means: sending the same operation twice has the same effect as sending it once. The table
+<code>cm.sync.operation</code> has a database rule that an <code>op_id</code> can exist only once.</p>
+
+<h2>The actions</h2>
+<p><code>site_log.upsert</code>, <code>attachment.add</code>, <code>requisition.upsert</code>, <code>approval.decide</code>,
+<code>expense.upsert</code>, and the store actions <code>stock.receipt</code>, <code>stock.issue</code>, <code>stock.transfer</code>,
+<code>stock.count</code>. Each addon registers its own action, so the sync code does not need to know every module. Reference data for the
+pickers (projects, work items, workers, materials) comes from <code>POST /cm/api/v1/masters</code>.</p>
+<p>The full contract, with payloads and error codes, is <code>docs/api/sync.md</code> (contract 1.3.0) and
+<code>docs/api/openapi.yaml</code>.</p>
+
+<div class="note"><p class="label">Offline approvals</p><p>A manager can approve on the phone without signal, but that is only an intent. When it
+arrives, the server checks everything again, as if the button were pressed in the office at that moment.</p></div>
+</section>
+
+<section class="part" id="part5" data-label="Part V" data-title="Correct and Up to Date">
+<p class="eyebrow">Part V</p><h1>Correct and Up to Date</h1>
+<p class="part-intro">How the team knows the software works, how two developers work on it without breaking each other, and how Odoo,
+the code, the databases and the documents are kept in step.</p>
+<ul><li>16 · Tests and Automated Checks</li><li>17 · Two Developers, One Main Branch</li><li>18 · Keeping Everything Up to Date</li>
+<li>19 · Running It and Where It Stands</li></ul>
+</section>
+
+<section class="chapter" id="ch16" data-label="Chapter 16" data-title="Tests and Automated Checks">
+<header><p class="eyebrow">Chapter 16</p><h1>Tests and Automated Checks</h1>
+<p class="lede">Tests are written first, and every business rule from the requirements has one.</p></header>
+
+<h2>Three kinds of tests</h2>
+<table>
+  <thead><tr><th>Kind</th><th>Count</th><th>Where</th><th>Run with</th></tr></thead>
+  <tbody>
+    <tr><td>Odoo tests: models, rules, access, flows</td><td>281</td><td>addons/*/tests/</td><td>scripts/test-odoo.sh</td></tr>
+    <tr><td>Phone unit tests: outbox, sync, dates, labels</td><td>50</td><td>site-app/src/*.test.ts</td><td>cd site-app &amp;&amp; npm test</td></tr>
+    <tr><td>Phone in real Chrome, with screen comparison</td><td>1 flow, 14 screens</td><td>scripts/e2e-phone.mjs</td><td>scripts/e2e-phone.sh</td></tr>
+  </tbody>
+</table>
+<p>An Odoo test creates users with specific roles and checks both that the right person can act and that the wrong one cannot. For example,
+the revision tests check that a site engineer cannot approve their own request, cannot set the state directly, and cannot ask to revise a
+bill they are not allowed to see.</p>
+<p>The browser test runs a storekeeper through the phone app and compares each screen with an approved picture in
+<code>docs/prd-v2/screens/</code>. More than 1% of pixels changed fails the test (a new date changes about 0.1%, a missing button 5.7%).
+After an intended change, <code>UPDATE_SCREENS=1</code> saves new pictures, which a person then looks at.</p>
+
+<h2>Five checks on every pull request</h2>
+<table>
+  <thead><tr><th>Check</th><th>What it proves</th></tr></thead>
+  <tbody>
+    <tr><td>contracts</td><td>Python lint, contract fixtures and API descriptions are valid; no secrets committed</td></tr>
+    <tr><td>odoo</td><td>All addons install on an empty database and all 281 tests pass</td></tr>
+    <tr><td>phone-app</td><td>Phone unit tests pass and the committed build matches the source</td></tr>
+    <tr><td>phone-e2e</td><td>The phone app works in real Chrome and the screens look as approved</td></tr>
+    <tr><td>upgrade</td><td>The version on <code>main</code>, with demo data, upgrades cleanly to this branch</td></tr>
+  </tbody>
+</table>
+<p>The checks are defined in <code>.github/workflows/ci.yml</code> and also run on every push to <code>main</code>.</p>
+
+<h2>Requirement to test</h2>
+<p><code>docs/prd-v2/TRACEABILITY.md</code> lists each of the 150 requirements with its code and its test. A requirement is called complete
+only when a test proves it.</p>
+</section>
+
+<section class="chapter" id="ch17" data-label="Chapter 17" data-title="Two Developers, One Main Branch">
+<header><p class="eyebrow">Chapter 17</p><h1>Two Developers, One Main Branch</h1>
+<p class="lede">Short branches, pull requests, automated checks, and written contracts between the two halves.</p></header>
+
+<h2>The workflow</h2>
+<ol>
+  <li><code>git fetch</code> and start from the latest <code>main</code>.</li>
+  <li>Make a short-lived branch named <code>feat/&lt;a|b&gt;-&lt;phase&gt;-&lt;task&gt;</code>, for example
+  <code>feat/b-p4-revisions</code>.</li>
+  <li>Write the test, then the code; run the tests locally.</li>
+  <li>Push the branch and open a pull request. The five checks run.</li>
+  <li>When all checks pass, merge into <code>main</code>. Never force-push <code>main</code>.</li>
+</ol>
+
+<h2>How the halves meet</h2>
+<ul>
+  <li><strong>Contracts:</strong> <code>docs/contracts/cost-ledger.md</code> (how any module posts a cost),
+  <code>docs/contracts/procurement.md</code>, <code>docs/api/sync.md</code>. Each has a version; a change that breaks the other side needs a
+  new version.</li>
+  <li><strong>Bridge addons</strong> join A's and B's modules so each side installs and tests alone (chapter 5).</li>
+  <li><strong>Decision records</strong> in <code>docs/adr/</code> explain the big choices: keep the stack (0001), the operation outbox (0002),
+  the mockup theme (0003), reuse Odoo's ledgers (0004).</li>
+  <li><strong>Progress logs:</strong> <code>docs/prd-v2/PROGRESS.md</code> (A, plus the open business questions Q1–Q18) and
+  <code>PROGRESS_B.md</code> (B, plus the business settings that are still empty).</li>
+</ul>
+
+<h2>Is my copy up to date with the other developer?</h2>
+<p>Run these and read the answers:</p>
+<pre>git fetch --prune
+<span class="c"># in step when the first line is just "## main...origin/main":</span>
+git status -sb
+<span class="c"># commits on GitHub you do not have yet (empty = none):</span>
+git log --oneline main..origin/main
+<span class="c"># work waiting to be merged:</span>
+gh pr list --state open</pre>
+<p>On 18 December 2026 nothing was missing: every change from both developers was in <code>main</code>, and no pull request was open. Two of A's old branches
+still showed one extra commit each, but both were plain merges of work already in <code>main</code>, checked by comparing file trees.</p>
+</section>
+
+<section class="chapter" id="ch18" data-label="Chapter 18" data-title="Keeping Everything Up to Date">
+<header><p class="eyebrow">Chapter 18</p><h1>Keeping Everything Up to Date</h1>
+<p class="lede">Five things must stay in step: Odoo, the code, each database, the phone build, and the documents.</p></header>
+
+<table class="split">
+  <thead><tr><th>What</th><th>How it goes out of date</th><th>How you notice</th><th>How to bring it up to date</th></tr></thead>
+  <tbody>
+    <tr><td>Odoo itself</td><td>Odoo publishes fixes to version 19 under the same image tag</td><td>CI pulls the newest image; local may be older</td><td><code>docker compose pull</code>, then restart; source copy: <code>git -C odoo pull --depth 1</code></td></tr>
+    <tr><td>The code</td><td>The other developer merges to <code>main</code></td><td><code>git fetch</code>, <code>git status</code></td><td><code>git pull --ff-only</code> on <code>main</code></td></tr>
+    <tr><td>Each database</td><td>New code, old tables: a new model has no table yet</td><td>Errors such as "relation does not exist"; module version in Apps is older</td><td>Back up, then upgrade with <code>-u cm_base</code></td></tr>
+    <tr><td>Phone build</td><td>Source changed, built copy not rebuilt</td><td>CI check "committed build is up to date"</td><td><code>npm run build</code> and commit the output</td></tr>
+    <tr><td>Documents</td><td>Code changed, docs did not</td><td>Review in the pull request</td><td>Update CHANGELOG, TRACEABILITY, PROGRESS, this book</td></tr>
+  </tbody>
+</table>
+
+<h2>Odoo: taking updates without forking</h2>
+<p>We run the official image <code>odoo:19.0</code> unchanged and only add our <code>addons/</code> folder to its path. When Odoo fixes a bug
+or a security problem in version 19, a newer image with the same tag appears. <code>docker compose pull</code> fetches it. Because we never
+edited Odoo, there is nothing to merge. CI always pulls the newest image, so it is often ahead of a developer's machine; that is useful.
+In December 2026, CI's newer Odoo raised a different error type when a buyer tried to approve an order, and a test was adjusted before
+anyone met it in production.</p>
+
+<h2>Databases: versions, upgrades and migrations</h2>
+<p>Each addon's manifest has a version such as <code>19.0.1.1.0</code> (Odoo series 19.0, then our own major, minor and patch). Code changes
+reach a database only when the addon is upgraded. The rule is to upgrade with <code>-u cm_base</code>, because every addon depends on it,
+so Odoo upgrades all of ours together; upgrading one addon alone can fail because they share models from <code>cm_base</code>.</p>
+<p>When data must change shape, a <strong>migration</strong> script runs during the upgrade, for example
+<code>cm_billing/migrations/19.0.1.1.0/post-migrate.py</code>, which removed the built-in tax rates from existing projects. The
+<strong>upgrade</strong> check in CI installs the version on <code>main</code> with demo data and upgrades it to the new branch, so a broken
+upgrade is caught before merge.</p>
+<div class="warn"><p class="label">Lesson from 18 December 2026</p><p>The development server runs with <code>--dev=xml,reload</code>: it
+reloads by itself when code changes. After the revision feature was merged and pulled, it reloaded at once, but the development database
+had no revision table yet, so its Overview would have failed. The fix was the normal one: back up (<code>scripts/backup.sh cm_dev</code>),
+then upgrade. Habit: <strong>after every pull, upgrade the database you use.</strong></p></div>
+
+<h2>Backups come first</h2>
+<p>Before upgrading a database that matters, run <code>scripts/backup.sh &lt;database&gt;</code>. It writes a zip with the database and its
+files to the git-ignored <code>backups/</code> folder. Restoring and the production upgrade order (stop, back up, pull, upgrade, start) are in
+<code>docs/OPERATIONS.md</code>.</p>
+
+<h2>Releases</h2>
+<p>A release is a git <strong>tag</strong> on <code>main</code> with notes in <code>CHANGELOG.md</code>: <code>v2.0.0-beta.1</code>, then
+<code>v2.0.0-beta.2</code> (17 December 2026). Work merged after the last tag is listed under "Unreleased" until the next one. To go back,
+check out the previous tag and restore the backup taken before the upgrade.</p>
+</section>
+
+<section class="chapter" id="ch19" data-label="Chapter 19" data-title="Running It and Where It Stands">
+<header><p class="eyebrow">Chapter 19</p><h1>Running It and Where It Stands</h1>
+<p class="lede">Three ways to run the system, and an honest list of what is still open.</p></header>
+
+<h2>Three ways to run it</h2>
+<table>
+  <thead><tr><th>Setup</th><th>What it is</th><th>Start</th></tr></thead>
+  <tbody>
+    <tr><td>Development</td><td>Odoo and PostgreSQL in Docker, code reloads on change, database <code>cm_dev</code> at http://127.0.0.1:8069</td><td><code>docker compose up -d</code> (README.md)</td></tr>
+    <tr><td>Demo</td><td>A separate database <code>cm_demo</code> with demo users and data, at http://localhost:8070</td><td>Appendix C (it stops when the computer restarts; the data stays)</td></tr>
+    <tr><td>Production</td><td>Several Odoo workers behind Caddy, which provides HTTPS with automatic certificates and passes the live-update connection (websocket)</td><td><code>docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d</code> (docs/OPERATIONS.md)</td></tr>
+  </tbody>
+</table>
+<p>Secrets live in <code>.env</code>, never in git. The database manager page is disabled in production.</p>
+
+<h2>Where it stands on 18 December 2026</h2>
+<ul>
+  <li><strong>Requirements:</strong> 121 complete, 22 partial, 7 missing of 150. Developer B's part is complete except SMS and WhatsApp
+  alerts (M13-06).</li>
+  <li><strong>New since beta.2:</strong> revision requests (chapter 14).</li>
+  <li><strong>Tests:</strong> 281 Odoo tests and 50 phone tests pass; all five CI checks pass on <code>main</code>.</li>
+</ul>
+
+<h2>Waiting for the owner</h2>
+<table>
+  <thead><tr><th>Decision</th><th>Until then</th></tr></thead>
+  <tbody>
+    <tr><td>VAT, TDS, SSF, accounts, bill formula (accountant checklist)</td><td>Bills cannot be submitted; payroll deducts nothing; postings stop and name the missing account</td></tr>
+    <tr><td>Wage rates, hours per day</td><td>Attendance is kept and marked "missing" wage</td></tr>
+    <tr><td>Approval amount limits</td><td>The manager approves everything (limits would be new development)</td></tr>
+    <tr><td>Fuel limits, idle limit, photo rules</td><td>Fuel check skipped per machine; idle limit 30%; photos only where marked</td></tr>
+    <tr><td>Server and domain</td><td>Runs locally only</td></tr>
+    <tr><td>SMS or WhatsApp provider</td><td>No text alerts (M13-06)</td></tr>
+    <tr><td>Native speaker check of Nepali wording</td><td>Nepali labels as written by the developers</td></tr>
+    <tr><td>Whether the GitHub repository stays public</td><td>Public</td></tr>
+  </tbody>
+</table>
+<p>Not yet tested: real phones on mobile data, many people at once, and a public domain with a real certificate.</p>
+
+<h2>Keeping this book current</h2>
+<p>The book's pages are HTML files in <code>docs/project-book/src/</code>. After a change worth recording, edit the chapter and rebuild:</p>
+<pre>python3 docs/project-book/build.py   <span class="c"># writes docs/Site-to-Bill-Project-Book.pdf</span></pre>
+<p>It needs Google Chrome (or Chromium) and <code>pdftotext</code>. Update the date and commit on the cover and in "How to Read This Book".</p>
+</section>
+
+<section class="appendix" id="appA" data-label="Appendix A" data-title="Map of the Repository">
+<header><p class="eyebrow">Appendix A</p><h1>Map of the Repository</h1></header>
+<table class="split">
+  <thead><tr><th>Path</th><th>What is there</th></tr></thead>
+  <tbody>
+    <tr><td>addons/</td><td>Our 20 Odoo addons, all named cm_*</td></tr>
+    <tr><td>site-app/</td><td>Phone app source (React, TypeScript, Vite)</td></tr>
+    <tr><td>addons/cm_site_app/static/app/</td><td>Built phone app, committed, served at /site</td></tr>
+    <tr><td>Construction_PRD_v2/</td><td>The requirements: PRD, CONTRACT, DESIGN, ROADMAP, EXECUTION, reference PDFs</td></tr>
+    <tr><td>docs/prd-v2/</td><td>AUDIT, TRACEABILITY, PROGRESS (A), PROGRESS_B, INTEGRATION_REPORT, approved screens</td></tr>
+    <tr><td>docs/api/, docs/contracts/</td><td>Sync API and the contracts between modules</td></tr>
+    <tr><td>docs/adr/</td><td>Architecture decision records</td></tr>
+    <tr><td>docs/OPERATIONS.md</td><td>Install, back up, restore, upgrade, troubleshoot</td></tr>
+    <tr><td>docs/USER_GUIDE.md, docs/WORKFLOWS.md</td><td>Guide per role; workflow diagrams</td></tr>
+    <tr><td>docs/project-book/</td><td>This book's sources and build script</td></tr>
+    <tr><td>design-system/</td><td>Colours, type and touch rules (MASTER.md)</td></tr>
+    <tr><td>scripts/</td><td>test-odoo.sh, e2e-phone.sh, backup.sh, seed_demo.py</td></tr>
+    <tr><td>.github/workflows/ci.yml</td><td>The five automated checks</td></tr>
+    <tr><td>docker-compose*.yml, deploy/Caddyfile</td><td>Development and production containers; HTTPS proxy</td></tr>
+    <tr><td>odoo/</td><td>Read-only copy of Odoo 19 source, git-ignored</td></tr>
+    <tr><td>CLAUDE.md, README.md, CHANGELOG.md</td><td>Rules for AI assistants, setup for a new device, release notes</td></tr>
+  </tbody>
+</table>
+</section>
+
+<section class="appendix" id="appB" data-label="Appendix B" data-title="Glossary">
+<header><p class="eyebrow">Appendix B</p><h1>Glossary</h1></header>
+<dl class="glossary two-col">
+  <dt>AD / BS</dt><dd>The international calendar and Bikram Sambat, Nepal's official calendar. Stored in AD, shown in both.</dd>
+  <dt>Addon (module)</dt><dd>A folder of code and data that Odoo installs; ours are named cm_*.</dd>
+  <dt>Advance recovery</dt><dd>Part of each bill kept by the client to pay back the mobilisation advance given at the start.</dd>
+  <dt>Analytic line</dt><dd>Odoo's record of an amount against a project's analytic account; our cost ledger.</dd>
+  <dt>BOQ</dt><dd>Bill of Quantities: the contract's list of work items, quantities and rates.</dd>
+  <dt>CI</dt><dd>Continuous integration: automated checks on GitHub for every pull request.</dd>
+  <dt>Cost code</dt><dd>A code grouping costs for reports, for example by building part.</dd>
+  <dt>DPR / daily site log</dt><dd>Daily progress report: one record per project and day.</dd>
+  <dt>EOT</dt><dd>Extension of time: more days granted to finish, supported by delay records.</dd>
+  <dt>Idempotent</dt><dd>Doing it twice has the same effect as doing it once.</dd>
+  <dt>IndexedDB</dt><dd>The browser's on-device database; holds the phone's outbox.</dd>
+  <dt>IPC / RA bill</dt><dd>Interim payment certificate / running account bill: a periodic claim for work done.</dd>
+  <dt>Lock date</dt><dd>Odoo's closing date; nothing can be posted on or before it.</dd>
+  <dt>MB</dt><dd>Measurement book: quantities of work accepted for billing.</dd>
+  <dt>Mixin</dt><dd>A small abstract model that gives other models a behaviour.</dd>
+  <dt>Munshi</dt><dd>Site clerk or supervisor who records attendance and daily notes.</dd>
+  <dt>ORM</dt><dd>Object-relational mapper: Odoo's layer that turns records into SQL.</dd>
+  <dt>PRD</dt><dd>Product requirements document; ours is Construction_PRD_v2/.</dd>
+  <dt>PWA</dt><dd>Progressive web app: a website that installs and works offline.</dd>
+  <dt>QS</dt><dd>Quantity surveyor: measures work and prepares bills.</dd>
+  <dt>Record rule</dt><dd>Odoo rule limiting which rows a group may see.</dd>
+  <dt>Retention</dt><dd>Part of each bill the client holds until the work is finished and defects are fixed.</dd>
+  <dt>Revision</dt><dd>A request, approved by the manager, to reopen a locked record.</dd>
+  <dt>SSF</dt><dd>Social Security Fund: contributions from worker and employer.</dd>
+  <dt>TDS</dt><dd>Tax deducted at source: tax the payer withholds and pays to the government.</dd>
+  <dt>Three-way match</dt><dd>Checking a vendor bill against the order and what was received.</dd>
+  <dt>VAT</dt><dd>Value added tax on the bill.</dd>
+</dl>
+</section>
+
+<section class="appendix" id="appC" data-label="Appendix C" data-title="Command Cheat Sheet">
+<header><p class="eyebrow">Appendix C</p><h1>Command Cheat Sheet</h1></header>
+<pre><span class="c"># start the development system (Odoo at http://127.0.0.1:8069)</span>
+docker compose up -d
+docker compose logs -f odoo
+
+<span class="c"># get the other developer's work, then bring your database in line</span>
+git switch main &amp;&amp; git fetch &amp;&amp; git pull --ff-only
+scripts/backup.sh cm_dev
+docker compose run --rm odoo -- -d cm_dev -u cm_base --stop-after-init
+
+<span class="c"># tests</span>
+<span class="c"># all Odoo tests on a fresh database:</span>
+scripts/test-odoo.sh
+<span class="c"># one addon:</span>
+docker compose run --rm odoo -- -d cm_test -i cm_dashboard --test-enable \
+    --stop-after-init --test-tags /cm_dashboard
+<span class="c"># phone app tests, then rebuild /site:</span>
+cd site-app &amp;&amp; npm test &amp;&amp; npm run build
+<span class="c"># phone in Chrome (UPDATE_SCREENS=1 to renew pictures):</span>
+scripts/e2e-phone.sh
+
+<span class="c"># demo server on port 8070 (database cm_demo)</span>
+docker compose run -d --rm --name cm_demo_web -p 127.0.0.1:8070:8069 odoo -- \
+    -d cm_demo '--db-filter=^cm_demo$'
+
+<span class="c"># newer Odoo 19 image; read-only Odoo source</span>
+docker compose pull
+git -C odoo -c http.version=HTTP/1.1 pull --depth 1
+
+<span class="c"># rebuild this book</span>
+python3 docs/project-book/build.py</pre>
+<div class="warn"><p class="label">Never</p><p>Never run <code>docker compose down -v</code>: it deletes the database volume. Never commit <code>.env</code>,
+<code>config/odoo.conf</code> or database dumps. Never force-push <code>main</code>.</p></div>
+</section>
