@@ -84,6 +84,7 @@ To try the app with example data, use a separate database. See the first lines o
 | [Workflows](docs/WORKFLOWS.md) | How a request becomes a payment, and a daily report becomes a bill |
 | [Deployment, backup and restore](docs/OPERATIONS.md) | The person who runs the server |
 | [Release notes](CHANGELOG.md) | What is in each version, and what is not |
+| [Project book (PDF)](docs/Site-to-Bill-Project-Book.pdf) | Developers new to the project: how it is built on Odoo and kept up to date |
 | [Requirements](Construction_PRD_v2/) and [their status](docs/prd-v2/TRACEABILITY.md) | Developers |
 
 ## Tests

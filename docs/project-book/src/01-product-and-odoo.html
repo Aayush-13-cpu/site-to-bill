@@ -1,0 +1,397 @@
+<section class="part" id="part1" data-label="Part I" data-title="The Product">
+<p class="eyebrow">Part I</p><h1>The Product</h1>
+<p class="part-intro">What Site-to-Bill does, who uses it, and how the work is divided into modules.</p>
+<ul><li>1 · What Site-to-Bill Is For</li><li>2 · The Thirteen Modules</li></ul>
+</section>
+
+<section class="chapter" id="ch1" data-label="Chapter 1" data-title="What Site-to-Bill Is For">
+<header><p class="eyebrow">Chapter 1</p><h1>What Site-to-Bill Is For</h1>
+<p class="lede">Record once. Know daily. Bill faster.</p></header>
+
+<h2>The problem</h2>
+<p>A Nepali building or road contractor runs several sites at once. Each day, on each site, someone writes down how much work was done,
+how many workers came, which machines ran, how much fuel and cement were used, and what delayed the work. Weeks later the office turns
+those notes into a <strong>running bill</strong> to the client (an RA or IPC bill), pays workers and suppliers, and tries to work out whether
+the project is making money.</p>
+<p>The same numbers are typed three or four times: in the site diary, in Excel, in the bill, in the accounts. Every copy is a chance for a
+mistake, and by the time the office knows a site is losing money, the money is gone.</p>
+
+<h2>The promise</h2>
+<p>Site-to-Bill records each fact once, where it happens, and lets every other step reuse it:</p>
+<ul>
+  <li><strong>Record once:</strong> the site engineer records the day on a phone, even without signal. Store, labour, machine and
+  crusher records come from the same people who do the work.</li>
+  <li><strong>Know daily:</strong> the office sees progress, cost, delays and problems the same day on the Construction Overview.</li>
+  <li><strong>Bill faster:</strong> approved site quantities become measurement entries, and measurement entries become the client bill,
+  without retyping.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 640 210" role="img" aria-label="From site record to payment">
+  <rect class="soft" x="8" y="20" width="108" height="54" rx="5"/><text class="tb" x="62" y="43" text-anchor="middle">Daily site log</text><text class="s" x="62" y="60" text-anchor="middle">phone, offline</text>
+  <rect class="box" x="140" y="20" width="108" height="54" rx="5"/><text class="tb" x="194" y="43" text-anchor="middle">Approved</text><text class="s" x="194" y="60" text-anchor="middle">QS in the office</text>
+  <rect class="box" x="272" y="20" width="108" height="54" rx="5"/><text class="tb" x="326" y="43" text-anchor="middle">Measurement</text><text class="s" x="326" y="60" text-anchor="middle">book entry</text>
+  <rect class="box" x="404" y="20" width="108" height="54" rx="5"/><text class="tb" x="458" y="43" text-anchor="middle">RA / IPC bill</text><text class="s" x="458" y="60" text-anchor="middle">certified</text>
+  <rect class="dark" x="536" y="20" width="96" height="54" rx="5"/><text class="tb w" x="584" y="43" text-anchor="middle">Invoice</text><text class="s w" x="584" y="60" text-anchor="middle">and payment</text>
+  <path class="ln" d="M116 47 H138"/><path class="ln" d="M248 47 H270"/><path class="ln" d="M380 47 H402"/><path class="ln" d="M512 47 H534"/>
+  <rect class="soft" x="8" y="120" width="108" height="44" rx="5"/><text class="t" x="62" y="146" text-anchor="middle">Workers</text>
+  <rect class="soft" x="140" y="120" width="108" height="44" rx="5"/><text class="t" x="194" y="146" text-anchor="middle">Machines, fuel</text>
+  <rect class="soft" x="272" y="120" width="108" height="44" rx="5"/><text class="t" x="326" y="146" text-anchor="middle">Material issued</text>
+  <rect class="soft" x="404" y="120" width="108" height="44" rx="5"/><text class="t" x="458" y="146" text-anchor="middle">Subcontracts, bills</text>
+  <rect class="box" x="536" y="120" width="96" height="44" rx="5"/><text class="tb" x="584" y="139" text-anchor="middle">Cost ledger</text><text class="s" x="584" y="154" text-anchor="middle">one per company</text>
+  <path class="dash" d="M62 74 V118 M194 74 V118"/>
+  <path class="ln" d="M116 142 H138"/><path class="ln" d="M248 142 H270"/><path class="ln" d="M380 142 H402"/><path class="ln" d="M512 142 H534"/>
+  <text class="s" x="320" y="196" text-anchor="middle">Top row: what the client pays for. Bottom row: what the work costs. The Overview and reports compare the two.</text>
+</svg>
+<figcaption>Figure 1.1 · One record on site feeds both the bill and the cost.</figcaption>
+</figure>
+
+<h2>Who uses it</h2>
+<p>Each person gets one <strong>role</strong>. A role decides which menus they see and what they may do. Chapter 6 shows how roles build
+on each other.</p>
+<table>
+  <thead><tr><th>Role</th><th>Typical work</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td>Munshi / Supervisor</td><td>Records attendance and daily notes</td><td>Phone</td></tr>
+    <tr><td>Site Engineer</td><td>Daily report, material requests, site expenses</td><td>Phone</td></tr>
+    <tr><td>Storekeeper</td><td>Receive, issue, transfer and count material</td><td>Phone</td></tr>
+    <tr><td>Equipment Operator / Mechanic</td><td>Machine hours, fuel, breakdowns</td><td>Phone</td></tr>
+    <tr><td>Crusher Supervisor</td><td>Crusher production and dispatch</td><td>Phone and office</td></tr>
+    <tr><td>Quantity Surveyor (QS)</td><td>BOQ, approves daily logs, measurement book, client bills</td><td>Office</td></tr>
+    <tr><td>Procurement Officer</td><td>Quotes, purchase orders, vendors</td><td>Office</td></tr>
+    <tr><td>Finance / Accountant</td><td>Vendor bills, payroll posting, payments, reports</td><td>Office</td></tr>
+    <tr><td>Project Manager / Owner</td><td>Approves orders, payments, rates, revisions; sees everything</td><td>Phone and office</td></tr>
+    <tr><td>Auditor</td><td>Runs audit checks, follows findings to closure</td><td>Office</td></tr>
+  </tbody>
+</table>
+
+<h2>Built for Nepal</h2>
+<ul>
+  <li><strong>Offline first.</strong> Many sites have no signal. The phone app saves everything on the phone and sends it when it can.</li>
+  <li><strong>Two calendars.</strong> Dates are stored in the international calendar (AD) and shown in Bikram Sambat (BS) too.</li>
+  <li><strong>Nepali money and units.</strong> Amounts are in rupees (NPR) and shown in lakh and crore; units include bag (50 kg),
+  quintal and lump sum.</li>
+  <li><strong>Nepali language</strong> on every phone screen, with a switch to English.</li>
+  <li><strong>Saturday</strong> is the weekly holiday: no daily log is expected that day.</li>
+  <li><strong>No guessed rules.</strong> Tax rates, wage rates and approval limits are business decisions. The software never invents
+  them; until they are entered, the feature that needs them stops and says what is missing.</li>
+</ul>
+
+<div class="takeaways"><h3>Key points</h3><ul>
+<li>Site-to-Bill turns one record on site into both the client bill and the project cost.</li>
+<li>Site people use a phone app that works offline; the office uses Odoo in the browser.</li>
+<li>Business rules that the law or the owner decides are configuration, never defaults in code.</li>
+</ul></div>
+</section>
+
+<section class="chapter" id="ch2" data-label="Chapter 2" data-title="The Thirteen Modules">
+<header><p class="eyebrow">Chapter 2</p><h1>The Thirteen Modules</h1>
+<p class="lede">The requirements split the product into thirteen business modules. Each one is built as one or more Odoo addons.</p></header>
+
+<h2>Where the requirements come from</h2>
+<p>The folder <code>Construction_PRD_v2/</code> is the authority. Its <strong>PRD</strong> (product requirements document) lists 150 numbered
+requirements such as <code>M10-03</code> (module 10, requirement 3). <code>CONTRACT.md</code> fixes how modules talk to each other,
+<code>DESIGN.md</code> the look, <code>ROADMAP.md</code> the phases P0 to P4, and <code>EXECUTION.md</code> the way of working.
+Anything not in these documents is out of scope.</p>
+
+<h2>Two developers</h2>
+<p>Two developers build the product in parallel, each owning modules, and meet through written contracts and tests:</p>
+<ul>
+  <li><strong>Developer A:</strong> master data, stores and transfers, equipment, crusher, quality, documents, the sync protocol, theme and
+  migrations.</li>
+  <li><strong>Developer B:</strong> tenders, daily progress, procurement, payroll, payables, finance and dashboards.</li>
+</ul>
+
+<table class="split">
+  <thead><tr><th>Module</th><th>Business area</th><th>Addon(s)</th><th>Owner</th></tr></thead>
+  <tbody>
+    <tr><td>M01</td><td>Master data: projects, sites, BOQ, cost codes, recipes, units</td><td>cm_base, cm_boq</td><td>A</td></tr>
+    <tr><td>M02</td><td>Tenders, estimates and contracts</td><td>cm_tender</td><td>B</td></tr>
+    <tr><td>M03</td><td>Planning and daily progress</td><td>cm_dpr, cm_planning</td><td>B</td></tr>
+    <tr><td>M04</td><td>Procurement</td><td>cm_procurement</td><td>B</td></tr>
+    <tr><td>M05</td><td>Stores and inventory</td><td>cm_store (+ cm_store_procurement link)</td><td>A</td></tr>
+    <tr><td>M06</td><td>Equipment and rental</td><td>cm_equipment (+ cm_plant_finance link)</td><td>A</td></tr>
+    <tr><td>M07</td><td>Crusher</td><td>cm_crusher</td><td>A</td></tr>
+    <tr><td>M08</td><td>Labour, HR and payroll</td><td>cm_labour</td><td>B</td></tr>
+    <tr><td>M09</td><td>Subcontracts and payables</td><td>cm_finance, cm_procurement</td><td>B</td></tr>
+    <tr><td>M10</td><td>Finance and accounting</td><td>cm_ledger, cm_billing, cm_finance</td><td>B</td></tr>
+    <tr><td>M11</td><td>Quality, safety and compliance</td><td>cm_quality</td><td>A</td></tr>
+    <tr><td>M12</td><td>Document control</td><td>cm_documents</td><td>A</td></tr>
+    <tr><td>M13</td><td>Dashboards and reporting</td><td>cm_dashboard, cm_finance</td><td>B</td></tr>
+    <tr><td>SYNC, X, DES</td><td>Offline sync, cross-cutting rules, design</td><td>cm_site_app, site-app/, cm_audit</td><td>shared</td></tr>
+  </tbody>
+</table>
+
+<h2>Where the work stands</h2>
+<p>On 18 December 2026, of the 150 requirements, <strong>121 are complete, 22 partial and 7 missing</strong>
+(<code>docs/prd-v2/TRACEABILITY.md</code>). Developer B's part is complete except M13-06, SMS and WhatsApp alerts, which waits for the
+owner to choose a provider. Chapter 19 lists what is open and why.</p>
+
+<div class="note"><p class="label">Three numbers to remember</p>
+<p>20 addons. 281 automated Odoo tests and 50 phone tests. 5 automated checks on every pull request.</p></div>
+</section>
+
+<section class="part" id="part2" data-label="Part II" data-title="Built on Odoo">
+<p class="eyebrow">Part II</p><h1>Built on Odoo</h1>
+<p class="part-intro">Odoo does most of the work. This part explains what Odoo is, what we take from it, and how our 20 addons plug in
+without changing a line of Odoo itself.</p>
+<ul><li>3 · Odoo in One Chapter</li><li>4 · What We Reuse from Odoo</li><li>5 · Our 20 Addons</li><li>6 · Shared Building Blocks</li></ul>
+</section>
+
+<section class="chapter" id="ch3" data-label="Chapter 3" data-title="Odoo in One Chapter">
+<header><p class="eyebrow">Chapter 3</p><h1>Odoo in One Chapter</h1>
+<p class="lede">Odoo is a business application framework plus a set of ready apps: accounting, purchase, inventory, projects, HR.</p></header>
+
+<h2>The pieces</h2>
+<p><strong>Odoo</strong> is open source (Odoo Community, licence LGPL-3). We use <strong>version 19</strong>, run from the official Docker
+image <code>odoo:19.0</code>. It has three parts:</p>
+<ul>
+  <li>A <strong>Python server</strong> that holds the business logic and answers web requests.</li>
+  <li>A <strong>PostgreSQL database</strong> (version 16 here) where every record lives.</li>
+  <li>A <strong>web client</strong> in the browser, written in Odoo's own JavaScript framework (OWL), that draws lists, forms and
+  dashboards from descriptions the server sends.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 640 170" role="img" aria-label="Odoo request path">
+  <rect class="box" x="10" y="50" width="110" height="56" rx="5"/><text class="tb" x="65" y="74" text-anchor="middle">Browser</text><text class="s" x="65" y="91" text-anchor="middle">Odoo web client</text>
+  <rect class="soft" x="160" y="20" width="300" height="116" rx="6"/><text class="tb" x="310" y="40" text-anchor="middle">Odoo server (Python)</text>
+  <rect class="box" x="176" y="52" width="82" height="70" rx="4"/><text class="t" x="217" y="80" text-anchor="middle">Routes</text><text class="s" x="217" y="96" text-anchor="middle">JSON-RPC, /site</text>
+  <rect class="box" x="270" y="52" width="82" height="70" rx="4"/><text class="t" x="311" y="80" text-anchor="middle">Models</text><text class="s" x="311" y="96" text-anchor="middle">business rules</text>
+  <rect class="box" x="364" y="52" width="82" height="70" rx="4"/><text class="t" x="405" y="80" text-anchor="middle">ORM</text><text class="s" x="405" y="96" text-anchor="middle">records ↔ SQL</text>
+  <rect class="dark" x="500" y="50" width="130" height="56" rx="5"/><text class="tb w" x="565" y="74" text-anchor="middle">PostgreSQL</text><text class="s w" x="565" y="91" text-anchor="middle">one database</text>
+  <path class="ln2" d="M120 78 H174"/><path class="ln" d="M258 87 H268"/><path class="ln" d="M352 87 H362"/><path class="ln2" d="M446 78 H498"/>
+  <text class="s" x="320" y="160" text-anchor="middle">Our code lives in the middle box, as addons loaded next to Odoo's own.</text>
+</svg>
+<figcaption>Figure 3.1 · A click travels from the browser through the server's models to the database.</figcaption>
+</figure>
+
+<h2>Models, fields and records</h2>
+<p>A <strong>model</strong> is a Python class that Odoo turns into a database table. Each <strong>field</strong> is a column. A row is a
+<strong>record</strong>. You never write SQL for normal work: the <strong>ORM</strong> (object-relational mapper) does it. Here is a real
+field we added to Odoo's company model, so the payroll knows how long a working day is:</p>
+<pre><span class="k">class</span> ResCompany(models.Model):
+    _inherit = <span class="e">"res.company"</span>      <span class="c"># extend Odoo's model, do not copy it</span>
+
+    cm_hours_per_day = fields.Float(<span class="e">"Working hours per day"</span>, default=8.0, digits=(16, 2))</pre>
+<p>Field types include <code>Char</code>, <code>Float</code>, <code>Monetary</code> (money with a currency), <code>Date</code>,
+<code>Many2one</code> (a link to one other record), <code>One2many</code> (a list of child records) and <code>Selection</code> (one of a
+fixed list, often a <em>state</em> such as draft, submitted, approved). A <strong>computed</strong> field is calculated from others and can be
+stored so it can be searched.</p>
+
+<h2>Views, actions and menus</h2>
+<p>Screens are described in XML, not drawn in code. A <strong>list view</strong> shows many records, a <strong>form view</strong> one record,
+a <strong>search view</strong> the filters. An <strong>action</strong> says "open this model with these views", and a <strong>menu</strong>
+item points to an action. PDF documents such as the daily report or the client bill are <strong>QWeb reports</strong>: HTML templates
+printed to PDF.</p>
+
+<h2>Security: three layers</h2>
+<ol>
+  <li><strong>Groups</strong> (roles): a user belongs to groups; a group can include another group.</li>
+  <li><strong>Access rights</strong> (<code>ir.model.access.csv</code>): per model and group, may they read, write, create, delete.</li>
+  <li><strong>Record rules</strong> (<code>ir.rule</code>): per group, which rows they see, for example "only revisions I asked for".</li>
+</ol>
+<p>Code can bypass all three with <code>sudo()</code>. We use it only after our own check of who is asking, and say why in a comment.</p>
+
+<h2>Addons</h2>
+<p>Everything in Odoo, including its own apps, is an <strong>addon</strong> (also called a module): a folder with a
+<code>__manifest__.py</code> that gives its name, <strong>version</strong>, the addons it <strong>depends</strong> on, and the data files to
+load. Installing an addon (<code>-i</code>) creates its tables and screens; <strong>upgrading</strong> it (<code>-u</code>) brings the
+database in line with the new code. Chapter 18 explains why upgrading matters so much.</p>
+
+<h2>Inheritance: extending without editing</h2>
+<p>Odoo lets an addon change another addon from the outside:</p>
+<ul>
+  <li><code>_inherit = "purchase.order"</code> adds fields and methods to Odoo's purchase order. An overridden method calls
+  <code>super()</code> so Odoo's own logic still runs.</li>
+  <li>A view with <code>inherit_id</code> and an <strong>xpath</strong> adds or moves elements in Odoo's screen.</li>
+</ul>
+<div class="warn"><p class="label">House rule</p><p>We never edit Odoo's own code. The folder <code>odoo/</code> holds a read-only copy of the
+Odoo 19 source for reading only; the server runs the unchanged official image. This is what lets us take Odoo's security fixes by simply
+pulling a newer image (chapter 18).</p></div>
+
+<h2>Two Odoo habits that shaped our code</h2>
+<ul>
+  <li><strong>mail.thread</strong> gives a record a chatter: a history of messages and tracked field changes. We use it so every approval
+  and change is visible on the record.</li>
+  <li><strong>Constraints run as superuser.</strong> Odoo checks constraints without knowing who made the change. So rules like "only the
+  manager may change an approved record" are written in <code>create</code> and <code>write</code>, where the user is known (chapter 6).</li>
+</ul>
+</section>
+
+<section class="chapter" id="ch4" data-label="Chapter 4" data-title="What We Reuse from Odoo">
+<header><p class="eyebrow">Chapter 4</p><h1>What We Reuse from Odoo</h1>
+<p class="lede">Reuse before build: Odoo core first, community addons second, our own model only when neither fits.</p></header>
+
+<p>Building a second accounting system or a second stock system would mean two truths that drift apart. So the decision record
+<code>docs/adr/0004-reuse-odoo-ledgers.md</code> fixes it: accounting, purchasing and stock are Odoo's own, and our addons add only what a
+construction contractor needs on top.</p>
+
+<table class="split">
+  <thead><tr><th>Odoo app</th><th>What it does for us</th><th>What we add</th></tr></thead>
+  <tbody>
+    <tr><td>project</td><td>A construction project is an Odoo project</td><td>Sites, BOQ, billing terms, schedule</td></tr>
+    <tr><td>uom, product</td><td>Units and materials</td><td>Nepali units; material recipes per work item</td></tr>
+    <tr><td>stock</td><td>Warehouses, stock moves, transfers, counts</td><td>Site stores, issue to a work item, crusher yards</td></tr>
+    <tr><td>purchase</td><td>Requests for quotation, purchase orders, receipts</td><td>Material requests, crusher-first routing, approval, price history, three-way match</td></tr>
+    <tr><td>account</td><td>Journal entries, invoices, vendor bills, payments, lock dates</td><td>Client RA invoices, retention, finance setup, reports</td></tr>
+    <tr><td>analytic</td><td>Analytic lines on each project's analytic account</td><td>The cost ledger: work item, cost code, cost type, event ID</td></tr>
+    <tr><td>hr</td><td>Employees</td><td>Workers with trade, SSF and PAN numbers; wage rates; payroll</td></tr>
+    <tr><td>maintenance</td><td>Equipment</td><td>Machine hours, fuel, rental, cost per hour, fuel limit</td></tr>
+    <tr><td>mail</td><td>Chatter, tracking, activities</td><td>History on every approval record</td></tr>
+    <tr><td>base_import</td><td>Excel import</td><td>BOQ import from the contractor's sheet</td></tr>
+  </tbody>
+</table>
+
+<h2>Built here because Odoo Community does not have it</h2>
+<p>Payroll, the schedule chart, loans, financial statements and the three-way match (order, receipt, bill) are in Odoo's paid edition only,
+so we built small versions of them inside our addons.</p>
+
+<h2>Closed periods</h2>
+<p>Odoo's accounting has <strong>lock dates</strong>: after a month is closed nothing can be posted into it. We use the same switch for site
+records: a daily log, measurement or cost dated in a closed period is refused with the error code <code>closed_period</code>, and the
+correction goes into the current period instead (<code>cm_ledger/models/res_company.py</code>).</p>
+</section>
+
+<section class="chapter" id="ch5" data-label="Chapter 5" data-title="Our 20 Addons">
+<header><p class="eyebrow">Chapter 5</p><h1>Our 20 Addons</h1>
+<p class="lede">Every addon of ours starts with cm_ (construction management) and lives in addons/.</p></header>
+
+<p>Each addon depends only on addons below it. The figure shows the layers, read from the manifests: an addon can use everything in the
+rows beneath it and nothing above.</p>
+
+<figure>
+<svg viewBox="0 0 640 330" role="img" aria-label="Addon dependency layers">
+  <g font-family="Noto Sans">
+  <text class="s" x="6" y="22">top</text>
+  <rect class="soft" x="60" y="8" width="170" height="24" rx="4"/><text class="t" x="145" y="25" text-anchor="middle">cm_tender</text>
+  <rect class="soft" x="240" y="8" width="170" height="24" rx="4" stroke-dasharray="4 2"/><text class="t" x="325" y="25" text-anchor="middle">cm_plant_finance ◆</text>
+  <rect class="soft" x="60" y="42" width="170" height="24" rx="4"/><text class="t" x="145" y="59" text-anchor="middle">cm_finance</text>
+  <rect class="soft" x="60" y="76" width="170" height="24" rx="4"/><text class="t" x="145" y="93" text-anchor="middle">cm_planning</text>
+  <rect class="soft" x="240" y="76" width="170" height="24" rx="4" stroke-dasharray="4 2"/><text class="t" x="325" y="93" text-anchor="middle">cm_store_procurement ◆</text>
+  <rect class="soft" x="60" y="110" width="110" height="24" rx="4"/><text class="t" x="115" y="127" text-anchor="middle">cm_labour</text>
+  <rect class="soft" x="176" y="110" width="110" height="24" rx="4"/><text class="t" x="231" y="127" text-anchor="middle">cm_procurement</text>
+  <rect class="box" x="292" y="110" width="110" height="24" rx="4"/><text class="t" x="347" y="127" text-anchor="middle">cm_equipment</text>
+  <rect class="box" x="408" y="110" width="110" height="24" rx="4"/><text class="t" x="463" y="127" text-anchor="middle">cm_crusher</text>
+  <rect class="box" x="524" y="110" width="110" height="24" rx="4"/><text class="t" x="579" y="127" text-anchor="middle">cm_quality</text>
+  <rect class="soft" x="60" y="144" width="170" height="24" rx="4"/><text class="t" x="145" y="161" text-anchor="middle">cm_ledger</text>
+  <rect class="soft" x="240" y="144" width="170" height="24" rx="4"/><text class="t" x="325" y="161" text-anchor="middle">cm_dashboard</text>
+  <rect class="soft" x="60" y="178" width="170" height="24" rx="4"/><text class="t" x="145" y="195" text-anchor="middle">cm_billing</text>
+  <rect class="box" x="240" y="178" width="170" height="24" rx="4"/><text class="t" x="325" y="195" text-anchor="middle">cm_store</text>
+  <rect class="box" x="60" y="212" width="170" height="24" rx="4"/><text class="t" x="145" y="229" text-anchor="middle">cm_audit</text>
+  <rect class="box" x="240" y="212" width="170" height="24" rx="4"/><text class="t" x="325" y="229" text-anchor="middle">cm_site_app</text>
+  <rect class="soft" x="60" y="246" width="170" height="24" rx="4"/><text class="t" x="145" y="263" text-anchor="middle">cm_dpr</text>
+  <rect class="box" x="60" y="280" width="170" height="24" rx="4"/><text class="t" x="145" y="297" text-anchor="middle">cm_boq</text>
+  <rect class="box" x="240" y="280" width="170" height="24" rx="4"/><text class="t" x="325" y="297" text-anchor="middle">cm_documents</text>
+  <rect class="dark" x="60" y="306" width="350" height="22" rx="4"/><text class="tb w" x="235" y="321" text-anchor="middle">cm_base  (on Odoo: project, uom)</text>
+  <text class="s" x="6" y="322">bottom</text>
+  <text class="s" x="430" y="200">Shaded: Developer B</text>
+  <text class="s" x="430" y="216">White: Developer A or shared</text>
+  <text class="s" x="430" y="232">◆ installs itself (bridge)</text>
+  </g>
+</svg>
+<figcaption>Figure 5.1 · Addon layers from the manifests' depends lists (simplified: an addon may also use Odoo apps directly).</figcaption>
+</figure>
+
+<h2>Each addon in one line</h2>
+<table class="split">
+  <thead><tr><th>Addon</th><th>What it does</th><th>Extends in Odoo</th></tr></thead>
+  <tbody>
+    <tr><td>cm_base</td><td>Roles, site locations, Nepali units, BS dates, the approval-lock mixins</td><td>project.project</td></tr>
+    <tr><td>cm_boq</td><td>Bill of Quantities per project, imported from Excel; cost codes; material recipes</td><td>—</td></tr>
+    <tr><td>cm_documents</td><td>Drawings, contracts, letters in versions; nothing is overwritten</td><td>—</td></tr>
+    <tr><td>cm_dpr</td><td>Daily site log: work, labour, material, machines, delays, photos; approval; PDF; extension-of-time pack</td><td>ir.attachment</td></tr>
+    <tr><td>cm_audit</td><td>Tamper-evident audit trail, audit runs with automatic checks, findings</td><td>maintenance.equipment</td></tr>
+    <tr><td>cm_site_app</td><td>Serves the phone app at <code>/site</code> and the sync API</td><td>—</td></tr>
+    <tr><td>cm_billing</td><td>Measurement book and running bills with retention, advance recovery, TDS and VAT</td><td>project.project</td></tr>
+    <tr><td>cm_store</td><td>Site stores on Odoo Inventory: receive, issue, transfer, count</td><td>stock.move, stock.warehouse</td></tr>
+    <tr><td>cm_ledger</td><td>The one cost ledger on analytic lines; closed periods</td><td>account.analytic.line, account.move.line, res.company</td></tr>
+    <tr><td>cm_dashboard</td><td>Construction Overview, Needs attention, revision requests</td><td>—</td></tr>
+    <tr><td>cm_labour</td><td>Attendance to wages, wage rates, payroll with approved SSF and tax rules</td><td>hr.employee, res.company</td></tr>
+    <tr><td>cm_procurement</td><td>Material requests, quotes, purchase approval, price history, three-way match, payment approval</td><td>purchase.order, stock.move, account.move and more</td></tr>
+    <tr><td>cm_equipment</td><td>Owned and hired machines, daily machine cost, rental, transport trips</td><td>maintenance.equipment</td></tr>
+    <tr><td>cm_crusher</td><td>Crusher batches, production by grade, dispatch, cost per tonne</td><td>stock.move</td></tr>
+    <tr><td>cm_quality</td><td>Test records, safety checklists, incidents, permit expiry</td><td>—</td></tr>
+    <tr><td>cm_store_procurement ◆</td><td>Joins stores and procurement: store locations, ready requests, issue cost</td><td>stock.move, stock.warehouse</td></tr>
+    <tr><td>cm_planning</td><td>Schedule with critical path, planned against actual, report due time, issue requests from recipes</td><td>project.project</td></tr>
+    <tr><td>cm_finance</td><td>Client RA invoices, subcontracts, site expenses, loans, project result, cash forecast, statements, alerts</td><td>account.move, project.project, res.company</td></tr>
+    <tr><td>cm_tender</td><td>Tenders, rate analysis, contracts, guarantees, variations, extensions of time, claims</td><td>—</td></tr>
+    <tr><td>cm_plant_finance ◆</td><td>Joins machines and crusher with the cost ledger and the attention list</td><td>project.project</td></tr>
+  </tbody>
+</table>
+
+<h2>Why the two bridges install themselves</h2>
+<p>Stores belong to Developer A and procurement to Developer B. If <code>cm_store</code> imported <code>cm_procurement</code>, neither could
+be installed or tested alone. So each side stays independent, and a small <strong>bridge</strong> addon depends on both. Its manifest says
+<code>auto_install: True</code>: Odoo installs it by itself as soon as both sides are present. <code>cm_plant_finance</code> does the same
+for machines, crusher and finance.</p>
+
+<h2>What is inside one addon</h2>
+<pre>addons/cm_dashboard/
+  __manifest__.py          <span class="c"># name, version 19.0.1.1.0, depends, data files</span>
+  models/                  <span class="c"># Python: cm_dashboard.py, cm_revision.py</span>
+  views/                   <span class="c"># XML: screens, actions, menus</span>
+  security/                <span class="c"># access rights (csv) and record rules (xml)</span>
+  static/src/              <span class="c"># browser code: overview.js, .xml, .scss</span>
+  tests/                   <span class="c"># test_dashboard.py, test_revision.py</span></pre>
+</section>
+
+<section class="chapter" id="ch6" data-label="Chapter 6" data-title="Shared Building Blocks">
+<header><p class="eyebrow">Chapter 6</p><h1>Shared Building Blocks</h1>
+<p class="lede">cm_base holds what every other addon relies on. That is why it is always the one to upgrade.</p></header>
+
+<h2>Roles that build on each other</h2>
+<figure>
+<svg viewBox="0 0 640 200" role="img" aria-label="Role hierarchy">
+  <rect class="dark" x="250" y="8" width="160" height="30" rx="4"/><text class="tb w" x="330" y="28" text-anchor="middle">Project Manager / Owner</text>
+  <rect class="box" x="40" y="70" width="130" height="28" rx="4"/><text class="t" x="105" y="89" text-anchor="middle">Quantity Surveyor</text>
+  <rect class="box" x="190" y="70" width="130" height="28" rx="4"/><text class="t" x="255" y="89" text-anchor="middle">Crusher Supervisor</text>
+  <rect class="box" x="340" y="70" width="130" height="28" rx="4"/><text class="t" x="405" y="89" text-anchor="middle">Operator / Mechanic</text>
+  <rect class="box" x="40" y="118" width="130" height="28" rx="4"/><text class="t" x="105" y="137" text-anchor="middle">Site Engineer</text>
+  <rect class="box" x="190" y="118" width="130" height="28" rx="4"/><text class="t" x="255" y="137" text-anchor="middle">Storekeeper</text>
+  <rect class="soft" x="190" y="166" width="280" height="28" rx="4"/><text class="tb" x="330" y="185" text-anchor="middle">Munshi / Supervisor (every role)</text>
+  <path class="ln" d="M300 38 L120 68"/><path class="ln" d="M320 38 L260 68"/><path class="ln" d="M345 38 L400 68"/>
+  <path class="ln" d="M105 98 V116"/><path class="ln" d="M255 98 V116"/><path class="ln" d="M405 98 V164"/>
+  <path class="ln" d="M105 146 L230 164"/><path class="ln" d="M255 146 V164"/>
+  <text class="s" x="500" y="80">Separate roles that</text><text class="s" x="500" y="93">also include Munshi:</text>
+  <text class="s" x="500" y="110">Procurement Officer</text><text class="s" x="500" y="123">Finance / Accountant</text><text class="s" x="500" y="136">Auditor</text>
+</svg>
+<figcaption>Figure 6.1 · An arrow means "includes". The project manager has every site and office role below.</figcaption>
+</figure>
+
+<h2>Sites, locations and units</h2>
+<ul>
+  <li><strong>Locations</strong> (<code>cm.location</code>) form a tree per project: a top-level location is a site or a crusher; below it
+  blocks, floors, chainages. Users can be assigned to a site, which sets their defaults on the phone.</li>
+  <li><strong>Units:</strong> the BOQ keeps the unit exactly as written in the contract, linked to an Odoo unit so quantities can be
+  converted. <code>cm_base</code> adds bag (50 kg), quintal (100 kg) and lump sum.</li>
+</ul>
+
+<h2>Bikram Sambat dates</h2>
+<p>Dates are stored in AD (<code>fields.Date</code>) and shown in BS next to them. The conversion table
+<code>cm_base/static/bs_calendar.json</code> covers BS 2000–2086 (14 April 1943 to 13 April 2030) and was built from the majority of three
+open-source tables. Outside that range the app shows "n/a" instead of guessing. Any model adds a BS field with one line:</p>
+<pre>date_bs = bs_date_field(<span class="e">"date"</span>, <span class="e">"date_bs"</span>)</pre>
+<p>The phone app reads the same JSON through <code>site-app/src/bs.ts</code>, so office and phone always agree.</p>
+
+<h2>Approval locks: the three mixins</h2>
+<p>A <strong>mixin</strong> is a small abstract model that other models inherit to get a behaviour. Three mixins in
+<code>cm_base/models/cm_draft_mixin.py</code> make "approved means locked" impossible to skip, also through the API:</p>
+<table>
+  <thead><tr><th>Mixin</th><th>Rule it enforces</th></tr></thead>
+  <tbody>
+    <tr><td>cm.draft.mixin</td><td>A new record always starts as a draft, with no approver set. A request that tries to create it already approved is refused.</td></tr>
+    <tr><td>cm.button.only.mixin</td><td>Approval marks (who approved) can only be set by the buttons, never by a direct write.</td></tr>
+    <tr><td>cm.line.lock.mixin</td><td>Lines follow their parent: once it is submitted or approved, nobody adds, changes, moves or removes a line.</td></tr>
+  </tbody>
+</table>
+<div class="note"><p class="label">Rule for new code</p><p>A new approval model inherits <code>cm.draft.mixin</code>, and its lines inherit
+<code>cm.line.lock.mixin</code>. Otherwise the API could skip the approval.</p></div>
+
+<h2>Money and quantities</h2>
+<ul>
+  <li>Money uses <code>Monetary</code> fields in rupees and is rounded by the currency.</li>
+  <li>Quantities and hours are decimals with explicit <code>digits</code>, compared with Odoo's <code>float_compare</code>, never
+  <code>==</code>, because 0.1 + 0.2 is not exactly 0.3 in a computer.</li>
+</ul>
+</section>

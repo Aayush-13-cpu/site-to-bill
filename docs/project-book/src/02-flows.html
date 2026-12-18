@@ -1,0 +1,302 @@
+<section class="part" id="part3" data-label="Part III" data-title="How the Work Flows">
+<p class="eyebrow">Part III</p><h1>How the Work Flows</h1>
+<p class="part-intro">Each chapter follows one business flow from the first record to its effect on cost, bills and reports, naming the
+models and buttons involved.</p>
+<ul><li>7 · A Day on Site</li><li>8 · One Cost Ledger</li><li>9 · From BOQ to Client Bill</li><li>10 · Buying Material</li>
+<li>11 · Stores, Machines and the Crusher</li><li>12 · Labour and Payroll</li><li>13 · Tenders, Contracts, Quality and Documents</li>
+<li>14 · Approvals, Revisions and the Audit</li></ul>
+</section>
+
+<section class="chapter" id="ch7" data-label="Chapter 7" data-title="A Day on Site">
+<header><p class="eyebrow">Chapter 7</p><h1>A Day on Site</h1>
+<p class="lede">The daily site log is the centre of the product. Almost every other figure starts from an approved log.</p></header>
+
+<h2>What one log holds</h2>
+<p>One <code>cm.site.log</code> per project and day (addon <code>cm_dpr</code>). Its sections are separate line models:</p>
+<table>
+  <thead><tr><th>Section</th><th>Model</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>Work done</td><td>cm.site.log.work</td><td>BOQ item 2.1 slab concrete, Block A, 3 m³</td></tr>
+    <tr><td>Labour</td><td>cm.site.log.labour</td><td>7 masons, 12 helpers, hours</td></tr>
+    <tr><td>Material used</td><td>cm.site.log.material</td><td>40 bags cement</td></tr>
+    <tr><td>Machines</td><td>cm.site.log.equipment</td><td>Excavator 6 h working, 1 h idle, 60 l fuel</td></tr>
+    <tr><td>Delays</td><td>cm.site.log.delay</td><td>Rain, 2 hours</td></tr>
+    <tr><td>Photos</td><td>attachments</td><td>Required for BOQ items marked "photo required"</td></tr>
+  </tbody>
+</table>
+
+<h2>Three states</h2>
+<figure>
+<svg viewBox="0 0 640 140" role="img" aria-label="Daily log states">
+  <rect class="box" x="20" y="30" width="140" height="44" rx="5"/><text class="tb" x="90" y="50" text-anchor="middle">Draft</text><text class="s" x="90" y="65" text-anchor="middle">phone or office</text>
+  <rect class="box" x="250" y="30" width="140" height="44" rx="5"/><text class="tb" x="320" y="50" text-anchor="middle">Submitted</text><text class="s" x="320" y="65" text-anchor="middle">locked for the site</text>
+  <rect class="dark" x="480" y="30" width="140" height="44" rx="5"/><text class="tb w" x="550" y="50" text-anchor="middle">Approved</text><text class="s w" x="550" y="65" text-anchor="middle">locked; effects posted</text>
+  <path class="ln" d="M160 46 H248"/><text class="s" x="204" y="40" text-anchor="middle">Submit (engineer)</text>
+  <path class="ln" d="M390 46 H478"/><text class="s" x="434" y="40" text-anchor="middle">Approve (QS)</text>
+  <path class="ln" d="M300 74 C300 92, 110 92, 110 76"/><text class="s" x="205" y="101" text-anchor="middle">Send back (engineer)</text>
+  <path class="ln" d="M550 74 C550 124, 70 124, 70 76" stroke-dasharray="4 3"/><text class="s" x="320" y="134" text-anchor="middle">Reopen (manager, via a revision)</text>
+</svg>
+<figcaption>Figure 7.1 · A log moves forward with buttons only. Reopening an approved log is a manager's decision.</figcaption>
+</figure>
+
+<h2>What approval sets off</h2>
+<p>Approving a log is the moment the site's facts become official. Each addon listens for it and does its own part:</p>
+<ul>
+  <li><strong>Progress:</strong> the BOQ item's done quantity rises, and the Overview's progress by value moves.</li>
+  <li><strong>Labour cost</strong> (<code>cm_labour</code>): each attendance line is priced with an approved wage rate and posted once to the
+  cost ledger. A worker or trade without a rate does not block the site: the entry waits as "missing" and appears under Needs attention.</li>
+  <li><strong>Machine cost</strong> (<code>cm_equipment</code>): machine hours become a site charge.</li>
+  <li><strong>Measurement:</strong> the QS can generate draft measurement entries from approved work, never twice for the same line
+  (chapter 9).</li>
+</ul>
+<p>If an approved log is reopened, these effects are reversed, not deleted: a reversing entry is posted, and the new approval posts a new
+version. The audit records every reopening (chapter 14).</p>
+
+<h2>Delays and extension of time</h2>
+<p>Delay hours by cause (rain, material, drawings, power cuts, client instruction…) are kept per day. The <strong>extension-of-time pack</strong>
+wizard collects them for a period into a PDF that supports a claim to the client.</p>
+
+<h2>Planning</h2>
+<p><code>cm_planning</code> adds a schedule of activities with a critical path, planned against actual progress, the weather on the daily
+report, the time by which each day's report is due, and a button that turns a log's work into a material issue request using the BOQ
+item's recipe.</p>
+</section>
+
+<section class="chapter" id="ch8" data-label="Chapter 8" data-title="One Cost Ledger">
+<header><p class="eyebrow">Chapter 8</p><h1>One Cost Ledger</h1>
+<p class="lede">Every project cost is posted in one place, in one way, exactly once.</p></header>
+
+<h2>The rule</h2>
+<p>Any addon that creates a project cost calls one service:</p>
+<pre>env[<span class="e">"cm.cost.ledger"</span>].post({
+    <span class="e">"event_id"</span>: <span class="e">"labour:812:v1"</span>,         <span class="c"># unique: a repeat returns the same line</span>
+    <span class="e">"project_id"</span>: project.id,
+    <span class="e">"boq_item_id"</span>: item.id,                      <span class="c"># optional: which work item</span>
+    <span class="e">"cost_type"</span>: <span class="e">"labour"</span>,                <span class="c"># or material, equipment, fuel, subcontract…</span>
+    <span class="e">"amount"</span>: 14400.0,
+    ...
+})</pre>
+<p>The service (<code>cm_ledger/models/cost_line.py</code>) checks the event, refuses negative amounts ("reverse the original event
+instead"), refuses a cost code from another project and a date in a closed period, and writes one Odoo <strong>analytic line</strong> on the
+project's analytic account. Posting the same <code>event_id</code> twice returns the existing line; posting it with different values is an
+error. That makes every posting safe to retry, which matters for a phone that may send the same thing twice. The contract is written in
+<code>docs/contracts/cost-ledger.md</code>.</p>
+
+<h2>Two ledgers, two questions</h2>
+<p>Odoo's general ledger (journal entries) answers "what is the company's legal result?". The cost ledger answers "what did this site and
+this work item cost?". They are never added together. To avoid counting a cost twice, each kind of cost enters the cost ledger at one
+moment only:</p>
+<table>
+  <thead><tr><th>Cost</th><th>Enters the cost ledger when</th></tr></thead>
+  <tbody>
+    <tr><td>Stock material</td><td>It is issued to a work item</td></tr>
+    <tr><td>Subcontract, testing, services</td><td>The vendor bill is posted</td></tr>
+    <tr><td>Labour</td><td>Attendance on the daily log is approved</td></tr>
+    <tr><td>Machines and fuel</td><td>The machine log is accepted</td></tr>
+  </tbody>
+</table>
+
+<h2>Finance Setup</h2>
+<p>Postings to the general ledger need accounts: contract income, VAT payable, TDS deducted by clients, retention, advances, subcontract
+expense, site expense, loans, interest, wages expense, wages payable, worker advances. They are set by the accountant under
+<strong>Construction › Configuration › Finance Setup</strong>. A missing account is never guessed: the posting stops and names it.</p>
+
+<h2>Reports</h2>
+<p><code>cm_finance</code> builds the project result (earned value against cost), receivables by age, cash position and cash forecast, cash
+flow statement, changes in equity and the other statements. Cash figures include Odoo's "outstanding" payment accounts, because Odoo
+Community keeps registered payments there until they are matched with the bank.</p>
+</section>
+
+<section class="chapter" id="ch9" data-label="Chapter 9" data-title="From BOQ to Client Bill">
+<header><p class="eyebrow">Chapter 9</p><h1>From BOQ to Client Bill</h1>
+<p class="lede">The contract's price list, measured work, and the running bill that turns it into money.</p></header>
+
+<h2>The BOQ</h2>
+<p>The <strong>Bill of Quantities</strong> (BOQ) is the contract's list of work items with quantity, unit and rate, for example "2.1 RCC
+slab, 120 m³ at Rs 14,500". <code>cm_boq</code> imports it from the contractor's Excel sheet into <code>cm.boq.item</code>. Each item can
+carry a <strong>cost code</strong> (for cost reports) and a <strong>recipe</strong> (material per unit of work, for example cement bags per
+m³), which planning and stores use to suggest and check material.</p>
+
+<h2>Measurement book</h2>
+<p>A <strong>measurement</strong> (<code>cm.measurement</code>, addon <code>cm_billing</code>) records the quantity of a BOQ item that
+the client's engineer accepts. The QS generates drafts from approved daily work and approves them. An approved measurement is locked; it
+can only be reset while it is not in a bill.</p>
+
+<h2>The running bill</h2>
+<p>A <strong>running account bill</strong> (RA bill, also called interim payment certificate, IPC) claims payment for work measured so
+far. <code>cm.bill</code> moves through four states:</p>
+<figure>
+<svg viewBox="0 0 640 96" role="img" aria-label="Bill states">
+  <rect class="box" x="10" y="26" width="130" height="40" rx="5"/><text class="tb" x="75" y="51" text-anchor="middle">Draft</text>
+  <rect class="box" x="175" y="26" width="130" height="40" rx="5"/><text class="tb" x="240" y="51" text-anchor="middle">Submitted RA-nn</text>
+  <rect class="box" x="340" y="26" width="130" height="40" rx="5"/><text class="tb" x="405" y="51" text-anchor="middle">Certified</text>
+  <rect class="dark" x="505" y="26" width="125" height="40" rx="5"/><text class="tb w" x="567" y="51" text-anchor="middle">Paid</text>
+  <path class="ln" d="M140 46 H173"/><path class="ln" d="M305 46 H338"/><path class="ln" d="M470 46 H503"/>
+  <text class="s" x="157" y="18" text-anchor="middle">QS</text><text class="s" x="322" y="18" text-anchor="middle">manager</text><text class="s" x="487" y="18" text-anchor="middle">payment</text>
+  <text class="s" x="320" y="88" text-anchor="middle">A submitted bill can be sent back; a certified bill is final (corrections go in the next bill).</text>
+</svg>
+<figcaption>Figure 9.1 · Bill states and who moves them.</figcaption>
+</figure>
+<p><strong>Compute</strong> fills the lines from approved measurements, cumulative to date. <strong>Submit</strong> numbers the bill
+(RA-01, RA-02…) and fixes its due date from the project's payment days. It refuses to submit until someone has ticked
+<strong>Billing terms confirmed</strong> on the project. <strong>Certify</strong> is the manager's step. In <code>cm_finance</code>, a
+certified bill becomes one customer invoice in Odoo, with its figures taken from the bill, never retyped.</p>
+
+<h2>The money on a bill</h2>
+<pre>Client pays = work value + VAT − retention − advance recovery − TDS</pre>
+<p>All four are percentages of this bill's work value, taken from the project's billing terms and copied onto the bill when it is
+created, so a later change of terms never alters an old bill. Advance recovery never exceeds the advance still unrecovered.
+<strong>Retention</strong> is money the client holds until the end; a wizard records its release. <strong>TDS</strong> is tax the client
+withholds and pays to the government on your behalf.</p>
+<div class="warn"><p class="label">No invented rates</p><p>An early version had VAT 13%, TDS 1.5% and retention 5% built in. They were
+removed: these rates come from the law and the contract, and the accountant confirms them. The accountant checklist lists every such
+setting.</p></div>
+</section>
+
+<section class="chapter" id="ch10" data-label="Chapter 10" data-title="Buying Material">
+<header><p class="eyebrow">Chapter 10</p><h1>Buying Material</h1>
+<p class="lede">From a site engineer's request to a paid vendor bill, with the company's own stock used first.</p></header>
+
+<figure>
+<svg viewBox="0 0 640 150" role="img" aria-label="Procurement flow">
+  <rect class="soft" x="6" y="20" width="96" height="48" rx="5"/><text class="tb" x="54" y="40" text-anchor="middle">Request</text><text class="s" x="54" y="56" text-anchor="middle">phone</text>
+  <rect class="box" x="114" y="20" width="96" height="48" rx="5"/><text class="tb" x="162" y="40" text-anchor="middle">Approve</text><text class="s" x="162" y="56" text-anchor="middle">manager; routes</text>
+  <rect class="box" x="222" y="20" width="96" height="48" rx="5"/><text class="tb" x="270" y="40" text-anchor="middle">Quotes</text><text class="s" x="270" y="56" text-anchor="middle">choose + reason</text>
+  <rect class="box" x="330" y="20" width="96" height="48" rx="5"/><text class="tb" x="378" y="40" text-anchor="middle">Order</text><text class="s" x="378" y="56" text-anchor="middle">manager approves</text>
+  <rect class="box" x="438" y="20" width="96" height="48" rx="5"/><text class="tb" x="486" y="40" text-anchor="middle">Receive</text><text class="s" x="486" y="56" text-anchor="middle">store, phone</text>
+  <rect class="dark" x="546" y="20" width="88" height="48" rx="5"/><text class="tb w" x="590" y="40" text-anchor="middle">Bill, pay</text><text class="s w" x="590" y="56" text-anchor="middle">3-way match</text>
+  <path class="ln" d="M102 44 H112"/><path class="ln" d="M210 44 H220"/><path class="ln" d="M318 44 H328"/><path class="ln" d="M426 44 H436"/><path class="ln" d="M534 44 H544"/>
+  <rect class="soft" x="114" y="96" width="96" height="40" rx="5"/><text class="t" x="162" y="120" text-anchor="middle">From site store</text>
+  <rect class="soft" x="222" y="96" width="96" height="40" rx="5"/><text class="t" x="270" y="120" text-anchor="middle">From crusher</text>
+  <path class="dash" d="M162 68 V94 M190 68 L258 94"/>
+  <text class="s" x="440" y="118">Own stock first; only the rest is bought.</text>
+</svg>
+<figcaption>Figure 10.1 · Procurement in cm_procurement, with receipts in cm_store.</figcaption>
+</figure>
+
+<ol>
+  <li><strong>Request.</strong> The engineer asks for material by work item on the phone (<code>cm.requisition</code>). The app suggests
+  quantities from the recipe and today's work.</li>
+  <li><strong>Approve and route.</strong> The manager approves. Each line is routed: site store first, then the company's crusher, and only
+  the rest is bought (route "from store", "from crusher", "needs PO" or "split").</li>
+  <li><strong>Quotes.</strong> The buyer sends one request for quotation per vendor and records the quotes. Choosing one needs a written
+  reason. The vendor appears in the vendor list from their first quote.</li>
+  <li><strong>Order.</strong> The chosen quote becomes a purchase order that waits for the manager. Each line shows the last, lowest and
+  average price paid, and flags a price jump. From the moment it waits for approval, only the manager may change vendor, price or quantity,
+  also through the API.</li>
+  <li><strong>Receive.</strong> The storekeeper receives against the order on the phone, with a photo of the delivery note, and marks what
+  is damaged or short.</li>
+  <li><strong>Three-way match.</strong> The vendor bill is compared with the order and the receipt. A mismatch is shown with what does not
+  match, and the bill cannot be approved for payment until it is resolved.</li>
+  <li><strong>Payment approval.</strong> The manager approves payment; the accountant registers it in Odoo.</li>
+</ol>
+<p>Managers see waiting requests, orders and bills in one list, <strong>Approvals</strong>, on the phone and in the office
+(<code>cm.approval</code>). A decision made offline is only an intent: the same checks run again when it reaches the server.</p>
+</section>
+
+<section class="chapter" id="ch11" data-label="Chapter 11" data-title="Stores, Machines and the Crusher">
+<header><p class="eyebrow">Chapter 11</p><h1>Stores, Machines and the Crusher</h1>
+<p class="lede">Developer A's supply modules, all built on Odoo Inventory and Maintenance.</p></header>
+
+<h2>Stores</h2>
+<p>Each site store is an Odoo warehouse (<code>cm_store</code>). The storekeeper's phone has four actions, each an idempotent sync
+operation (chapter 15):</p>
+<ul>
+  <li><strong>Receive</strong> against a purchase order line (<code>stock.receipt</code>).</li>
+  <li><strong>Issue</strong> to a work item and a person (<code>stock.issue</code>). The app warns when it is more than the work needs, but
+  does not block. The issue posts the material cost to the cost ledger.</li>
+  <li><strong>Transfer</strong> to another store through a transit location (<code>stock.transfer</code>); the other store must receive it.</li>
+  <li><strong>Count</strong> (<code>stock.count</code>): the difference is kept for the office to decide.</li>
+</ul>
+
+<h2>Machines</h2>
+<p><code>cm_equipment</code> extends Odoo's maintenance equipment with owned or hired status, cost per hour, rental agreements and
+transport trips. Daily machine lines on the site log (hours working and idle, fuel) become cost entries. A rent-or-buy wizard compares the
+two. Machine hours without a work item wait under Needs attention until the project has a machine cost code.</p>
+
+<h2>Crusher</h2>
+<p><code>cm_crusher</code> records production batches by grade (for example 20 mm aggregate, dust), keeps stock by grade, and dispatches to
+sites as stock transfers with an internal cost per tonne. The internal rate is configured per grade; there is no default.</p>
+</section>
+
+<section class="chapter" id="ch12" data-label="Chapter 12" data-title="Labour and Payroll">
+<header><p class="eyebrow">Chapter 12</p><h1>Labour and Payroll</h1>
+<p class="lede">Workers are entered once, in the daily log, and that attendance becomes both labour cost and wages.</p></header>
+
+<ol>
+  <li><strong>Attendance</strong> is the labour section of the daily log. Nobody enters workers twice.</li>
+  <li><strong>Wage rates</strong> (<code>cm.wage.rate</code>): a daily rate and an overtime rate per hour, for one worker or a whole trade,
+  optionally per project. The manager approves each rate; then it is locked. To change it, end the old rate with a date and add a new one,
+  so old wages stay correct.</li>
+  <li><strong>Wage entries</strong> (<code>cm.wage.entry</code>): approving a log prices each line. Part days use the company's working hours
+  per day (4 of 8 hours is half a day). Lines without a rate are marked "missing".</li>
+  <li><strong>Payroll</strong> (<code>cm.payroll</code>) for a period: Draft → Approved (manager) → Posted (journal entry) → Paid.</li>
+  <li><strong>Deductions</strong> come only from approved <strong>payroll rules</strong> (<code>cm.payroll.rule</code>): SSF and other
+  rules, each "from the worker" or "paid by the company", as a percentage of gross or a fixed amount. None are supplied with the software.
+  Without rules the payroll says "nothing is deducted".</li>
+</ol>
+<div class="note"><p class="label">Limit</p><p>Rules are percentages or fixed amounts. Income tax with slabs is not supported; the accountant
+checklist asks how it is calculated today.</p></div>
+</section>
+
+<section class="chapter" id="ch13" data-label="Chapter 13" data-title="Tenders, Contracts, Quality and Documents">
+<header><p class="eyebrow">Chapter 13</p><h1>Tenders, Contracts, Quality and Documents</h1>
+<p class="lede">What happens before the work starts, and the records that prove it was done right.</p></header>
+
+<h2>Tenders and contracts (cm_tender)</h2>
+<ul>
+  <li><strong>Tenders</strong> move through Preparing, Submitted, Won, Lost or Not bidding, with closing-date alerts.</li>
+  <li><strong>Estimates</strong> build a bid rate from direct cost plus overhead and profit percentages (rate analysis).</li>
+  <li><strong>Contracts</strong> register the award; <strong>guarantees and insurance</strong> are tracked to expiry and release.</li>
+  <li><strong>Variations</strong> change scope and amount after approval; extra work can be billed only after its variation is approved.
+  <strong>Extensions of time</strong> and <strong>claims</strong> are recorded against the contract.</li>
+</ul>
+
+<h2>Subcontracts, expenses and loans (cm_finance)</h2>
+<p>A subcontract is a work order with measured work, bills, retention held from the subcontractor and payments. Site expenses (cash paid,
+bills received, advances) come from the phone and wait for the office to check. Loans keep their instalment schedules.</p>
+
+<h2>Quality and safety (cm_quality)</h2>
+<p>Test records (for example cube tests), safety checklists, incidents, and permits and licences with expiry warnings.</p>
+
+<h2>Documents (cm_documents)</h2>
+<p>Drawings, contracts, approvals and letters are kept in versions. A new version never overwrites the old one.</p>
+</section>
+
+<section class="chapter" id="ch14" data-label="Chapter 14" data-title="Approvals, Revisions and the Audit">
+<header><p class="eyebrow">Chapter 14</p><h1>Approvals, Revisions and the Audit</h1>
+<p class="lede">Approved records are locked. Changes go through a revision. Every change is in a trail that cannot be quietly edited.</p></header>
+
+<h2>Revisions</h2>
+<p>Sometimes an approved record is wrong. Editing it in place would change history and the costs and bills built on it. So a change goes
+through a <strong>revision request</strong> (<code>cm.revision</code>, in <code>cm_dashboard</code>):</p>
+<ol>
+  <li>Anyone opens <strong>Construction › Overview › Ask for a revision</strong>, picks the locked record and writes what is wrong.</li>
+  <li>The request appears under the manager's <strong>Needs attention</strong> and in the <strong>Revisions waiting</strong> figure.</li>
+  <li>The manager presses <strong>Approve and reopen</strong>: the record's own reset button runs, so its rules about who may reopen and
+  what is reversed still apply, and the reason is written into the record's history. Or the manager presses <strong>Reject</strong>, which
+  needs a note.</li>
+  <li>A decided request is frozen. Only one request per record can wait at a time.</li>
+</ol>
+<p>It covers daily logs, measurement entries and submitted bills. A certified bill stays final. Wage rates and payroll rules change by
+ending the old one and adding a new one. Other addons can add their records by extending <code>cm.revision._revisable()</code>.</p>
+
+<h2>The audit trail</h2>
+<p><code>cm.audit.log</code> records every create, change and delete of audited construction data: who, when, and each field's old and new
+value. It is built in five layers:</p>
+<ol>
+  <li>No access right lets anyone write or delete entries.</li>
+  <li>The Python code refuses writes and deletes.</li>
+  <li>A database trigger refuses UPDATE and DELETE, even for the database user.</li>
+  <li>Each entry carries a SHA-256 fingerprint that includes the previous entry's fingerprint, like a chain of seals. Editing,
+  deleting or reordering an old entry breaks the chain.</li>
+  <li>A stored anchor (the last verified entry) catches a chain whose end was cut off.</li>
+</ol>
+<p>A scheduled job checks the whole chain every day.</p>
+
+<h2>Audit runs and findings</h2>
+<p>An auditor picks a period and projects and presses <strong>Run audit</strong>. The run checks for work beyond the BOQ quantity, missing
+or late daily logs, reopened approved logs, fuel with no working hours, fuel above a machine's limit, high idle time, approval without
+required photos, and a broken trail. Each problem becomes a <strong>finding</strong> with a risk (high, medium, low), a responsible person,
+a due date and the corrective action. A finished run is frozen, so later fixes never rewrite an old audit report.</p>
+</section>
