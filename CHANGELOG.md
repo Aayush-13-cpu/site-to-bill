@@ -1,5 +1,12 @@
 # Release notes
 
+## Unreleased
+
+**New**
+
+- **Revisions:** ask to change an approved daily log, measurement entry or submitted bill, with the reason. The project manager approves
+  (the record reopens as a draft) or rejects with a note. Requests are on the Overview and under Construction > Revisions.
+
 ## 2.0.0-beta.2 (17 December 2026)
 
 **Upgrade if you use beta.1:** it corrects two errors that affect money.

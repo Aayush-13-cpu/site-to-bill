@@ -75,6 +75,12 @@ class CmDashboard(models.AbstractModel):
             attention.append({"kind": "approval", "risk": "medium", "title": f"Approve daily log: {log.display_name}",
                               "meta": f"Waiting since {log.submitted_on.date() if log.submitted_on else log.date}",
                               "res_model": "cm.site.log", "res_id": log.id})
+        revisions = self.env["cm.revision"].search([("state", "=", "draft")], order="id")
+        if self.env.user.has_group("cm_base.group_pm"):
+            for rev in revisions[:5]:
+                attention.append({"kind": "revision", "risk": "medium", "title": f"Revision asked: {rev.name}",
+                                  "meta": f"{rev.requested_by_id.name} · {rev.reason.strip().partition(chr(10))[0][:80]}",
+                                  "res_model": "cm.revision", "res_id": rev.id})
         if today.weekday() != SATURDAY:
             for card in cards:
                 if not card["today_state"]:
@@ -91,7 +97,7 @@ class CmDashboard(models.AbstractModel):
             "currency": {"symbol": company.currency_id.symbol, "position": company.currency_id.position},
             "kpis": {
                 "projects": len(projects), "logs_today": len(todays),
-                "to_approve": len(submitted), "workers_today": sum(todays.mapped("labour_total")),
+                "to_approve": len(submitted), "revisions": len(revisions), "workers_today": sum(todays.mapped("labour_total")),
                 "delay_week": sum(recent.mapped("delay_hours")),
                 "findings": {r: risks.get(r, 0) for r in ("high", "medium", "low")},
                 "overdue": len(findings.filtered("is_overdue")),

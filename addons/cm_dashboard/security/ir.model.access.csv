@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_cm_revision_user,cm.revision user,model_cm_revision,cm_base.group_munshi,1,1,1,0

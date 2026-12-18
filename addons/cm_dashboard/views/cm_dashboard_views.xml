@@ -8,4 +8,89 @@
     <!-- Sequence 1: the Construction app opens on the overview. -->
     <menuitem id="menu_cm_overview" name="Overview" parent="cm_base.menu_cm_root"
               action="cm_dashboard_action" sequence="1"/>
+
+    <record id="cm_revision_view_list" model="ir.ui.view">
+        <field name="name">cm.revision.list</field>
+        <field name="model">cm.revision</field>
+        <field name="arch" type="xml">
+            <list string="Revisions" decoration-info="state == 'draft'" decoration-muted="state == 'rejected'">
+                <field name="create_date" string="Asked on"/>
+                <field name="name" string="Record"/>
+                <field name="project_id"/>
+                <field name="requested_by_id"/>
+                <field name="reason"/>
+                <field name="approved_by_id" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_revision_view_form" model="ir.ui.view">
+        <field name="name">cm.revision.form</field>
+        <field name="model">cm.revision</field>
+        <field name="arch" type="xml">
+            <form string="Revision">
+                <header>
+                    <button name="action_approve" string="Approve and reopen" type="object" class="btn-primary"
+                            invisible="state != 'draft' or not id" groups="cm_base.group_pm"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            invisible="state != 'draft' or not id" groups="cm_base.group_pm"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="id">
+                        An approved record is locked. Pick it, say what is wrong, and save: the project manager
+                        decides. Approving reopens the record as a draft so it can be corrected and approved again.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="record_ref" readonly="id" options="{'no_create': True}"/>
+                            <field name="project_id" invisible="not id"/>
+                            <field name="requested_by_id" invisible="not id"/>
+                        </group>
+                        <group invisible="not id">
+                            <field name="approved_by_id" invisible="state == 'draft'"/>
+                            <field name="decided_on" invisible="state == 'draft'"/>
+                        </group>
+                    </group>
+                    <label for="reason"/>
+                    <field name="reason" readonly="state != 'draft'" placeholder="Example: quantity typed as 2 m³, the slab was 3 m³ (see photo)."/>
+                    <label for="decision_note" invisible="not id"/>
+                    <field name="decision_note" invisible="not id" readonly="state != 'draft'"
+                           placeholder="Required to reject: why the record stays as it is."/>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_revision_view_search" model="ir.ui.view">
+        <field name="name">cm.revision.search</field>
+        <field name="model">cm.revision</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Record"/>
+                <field name="project_id"/>
+                <field name="requested_by_id"/>
+                <filter name="waiting" string="Waiting for manager" domain="[('state', '=', 'draft')]"/>
+                <filter name="mine" string="Asked by me" domain="[('requested_by_id', '=', uid)]"/>
+                <group>
+                    <filter name="group_project" string="Project" context="{'group_by': 'project_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_revision_action" model="ir.actions.act_window">
+        <field name="name">Revisions</field>
+        <field name="res_model">cm.revision</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No revisions yet</p>
+            <p>Approved records are locked. To change one, ask for a revision with the reason; the project manager decides.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cm_revisions" name="Revisions" parent="cm_base.menu_cm_root"
+              action="cm_revision_action" sequence="90"/>
 </odoo>
