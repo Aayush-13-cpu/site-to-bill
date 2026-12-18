@@ -12,6 +12,9 @@
                     <button class="btn btn-primary" t-on-click="() => this.newRecord('cm.site.log')">
                         <i class="fa fa-plus me-1" aria-hidden="true"/>New daily log
                     </button>
+                    <button class="btn btn-secondary" t-on-click="() => this.newRecord('cm.revision')">
+                        <i class="fa fa-history me-1" aria-hidden="true"/>Ask for a revision
+                    </button>
                     <button t-if="d.user.is_auditor" class="btn btn-secondary" t-on-click="() => this.newRecord('cm.audit.run')">
                         <i class="fa fa-shield me-1" aria-hidden="true"/>Run audit
                     </button>
@@ -29,6 +32,10 @@
                 <button t-attf-class="o_cm_kpi {{ d.kpis.to_approve ? 'warn' : '' }}" t-on-click="openToApprove">
                     <span class="o_cm_kpi_label"><i class="fa fa-check-square-o me-1" aria-hidden="true"/>Waiting for approval</span>
                     <span class="o_cm_kpi_value" t-out="d.kpis.to_approve"/>
+                </button>
+                <button t-attf-class="o_cm_kpi {{ d.kpis.revisions ? 'warn' : '' }}" t-on-click="openRevisions">
+                    <span class="o_cm_kpi_label"><i class="fa fa-history me-1" aria-hidden="true"/>Revisions waiting</span>
+                    <span class="o_cm_kpi_value" t-out="d.kpis.revisions"/>
                 </button>
                 <button class="o_cm_kpi" t-on-click="openTodayLogs">
                     <span class="o_cm_kpi_label"><i class="fa fa-users me-1" aria-hidden="true"/>Workers on site today</span>

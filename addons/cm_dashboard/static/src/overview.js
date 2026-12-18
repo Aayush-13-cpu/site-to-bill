@@ -14,7 +14,7 @@ const DAY_STATE = {
 };
 const ALERT_ICON = { finding: "fa-shield", approval: "fa-check-square-o", missing: "fa-calendar-times-o", bill: "fa-money",
     stock: "fa-cubes", price: "fa-line-chart", delivery: "fa-truck", request: "fa-shopping-cart", budget: "fa-exclamation-circle", mismatch: "fa-balance-scale",
-    finance: "fa-calculator", retention: "fa-lock", idle: "fa-pause-circle", expiry: "fa-hourglass-half" };
+    revision: "fa-history", finance: "fa-calculator", retention: "fa-lock", idle: "fa-pause-circle", expiry: "fa-hourglass-half" };
 const AGEING = [
     { key: "0-30", label: "0–30 days" },
     { key: "31-60", label: "31–60 days" },
@@ -82,6 +82,9 @@ export class ConstructionOverview extends Component {
     }
     openToApprove() {
         this.openList("Waiting for approval", "cm.site.log", [["state", "=", "submitted"]]);
+    }
+    openRevisions() {
+        this.action.doAction("cm_dashboard.cm_revision_action", { additionalContext: { search_default_waiting: 1 } });
     }
     openDelays() {
         this.openList("Delays this week", "cm.site.log", [["delay_hours", ">", 0], ["date", ">=", this.state.data.week_start]]);

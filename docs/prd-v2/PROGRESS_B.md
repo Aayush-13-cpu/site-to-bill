@@ -87,6 +87,11 @@ workflow diagrams, release notes and INTEGRATION_REPORT.md. Office roles can exp
 
 Open in Part B: M13-06 (SMS/WhatsApp), until the owner names a provider and which messages to send.
 
+**18 Dec 2026, revisions (owner request).** Approved records are locked; `cm.revision` is the way to change one. Anyone asks, with the
+reason; the project manager approves (the record's own `action_reset_draft` reopens it, so its rules and reversals still apply) or
+rejects with a note. On the Overview: "Ask for a revision", a "Revisions waiting" figure, and requests under Needs attention. Covers daily
+logs, measurement entries and submitted bills. Other modules add theirs by extending `cm.revision._revisable()`.
+
 ## Business settings that are still empty (nothing invented)
 
 | Setting | Needed for | Until it is set |

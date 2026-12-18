@@ -20,7 +20,8 @@ Do not clear the browser's data while something is waiting. Use **नेपा�
 3. Tap **Send report** before the report time shown on the home screen.
 4. To get material, open **Request material**. The app suggests what today's work needs. Check it, choose the date, and send.
 
-A sent report is locked. If something is wrong, ask the office to send it back.
+A sent report is locked. If something is wrong, ask the office to send it back. Once it is approved, it needs a revision: in the
+office, open **Construction > Overview > Ask for a revision**, choose the report and say what is wrong.
 
 ## Storekeeper
 
@@ -36,6 +37,11 @@ made offline are sent later, and the office checks them again at that moment.
 
 **In the office,** start at **Construction > Overview**. "Needs attention" lists what is late, over budget, expiring or does not match.
 Click a line to open it.
+
+**Revisions.** Approved records are locked. Anyone can ask to change one with **Ask for a revision** on the Overview, giving the reason.
+The request appears under "Needs attention". **Approve and reopen** turns the record back into a draft, to correct and approve again;
+**Reject** needs a note. The reason is kept on the record. All requests are under **Construction > Revisions**. This works today for daily
+logs, measurement entries and submitted bills. A certified bill stays final: correct it in the next bill.
 
 ## Quantity surveyor
 
