@@ -2,7 +2,15 @@
 
 ## Unreleased
 
+**Changed**
+
+- **Crusher** is its own app for crusher managers (the role was Crusher Supervisor), with one page per crusher. A manager sees only the
+  crushers they are assigned to. Project managers no longer have it: give the role to whoever runs each crusher.
+
 **New**
+
+- **Construction > Equipment:** machines owned by the company, personally owned (and by whom) or rental with the rate. An hourly rental rate
+  is now charged when the machine has no hourly cost.
 
 - **Revisions:** ask to change an approved daily log, measurement entry or submitted bill, with the reason. The project manager approves
   (the record reopens as a draft) or rejects with a note. Requests are on the Overview and under Construction > Revisions.

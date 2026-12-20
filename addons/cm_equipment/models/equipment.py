@@ -1,10 +1,12 @@
 import math
 from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 
 OWNERSHIP = [
-    ("owned", "Owned"),
-    ("hired", "Hired"),
+    ("owned", "Owned by company"),
+    ("personal", "Personally owned"),
+    ("hired", "Rental"),
     ("internal", "Internal transfer"),
 ]
 
@@ -20,6 +22,10 @@ class MaintenanceEquipment(models.Model):
     _inherit = "maintenance.equipment"
 
     ownership_type = fields.Selection(OWNERSHIP, default="owned", required=True, index=True)
+    owner_id = fields.Many2one("res.partner", "Personal owner", ondelete="restrict")
+    rental_ids = fields.One2many("cm.equipment.rental", "equipment_id", "Rental agreements")
+    rental_rate = fields.Monetary("Rental rate", currency_field="company_currency_id", compute="_compute_rental")
+    rental_basis = fields.Selection(HIRE_BASIS, "Rental basis", compute="_compute_rental")
     site_id = fields.Many2one("cm.location", "Assigned site", ondelete="set null", index=True,
                                domain="[('site_type', '!=', False)]")
     operator_id = fields.Many2one("hr.employee", "Assigned operator", ondelete="set null")
@@ -37,6 +43,22 @@ class MaintenanceEquipment(models.Model):
     # running hours = sum of all approved DPR equipment lines
     running_hours_total = fields.Float("Total running hours", digits=(16, 2), compute="_compute_running_hours", store=False)
     maintenance_hours_remaining = fields.Float("Hours until maintenance", digits=(16, 2), compute="_compute_running_hours", store=False)
+
+    @api.constrains("ownership_type", "owner_id")
+    def _check_owner(self):
+        if any(eq.ownership_type == "personal" and not eq.owner_id for eq in self):
+            raise ValidationError(_("Say who owns a personally owned machine."))
+
+    def _cm_active_rental(self):
+        self.ensure_one()
+        return self.env["cm.equipment.rental"].search([("equipment_id", "=", self.id), ("state", "=", "active")], limit=1)
+
+    @api.depends("ownership_type", "rental_ids.state", "rental_ids.rate", "rental_ids.basis")
+    def _compute_rental(self):
+        for eq in self:
+            rental = eq._cm_active_rental() if eq.ownership_type == "hired" else False
+            eq.rental_rate = rental.rate if rental else 0.0
+            eq.rental_basis = rental.basis if rental else False
 
     @api.depends_context("company")
     def _compute_running_hours(self):

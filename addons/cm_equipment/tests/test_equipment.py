@@ -1,3 +1,5 @@
+from odoo.exceptions import ValidationError
+from odoo.tests import new_test_user
 from odoo.tests.common import TransactionCase
 
 
@@ -250,3 +252,20 @@ class TestEquipmentCost(TransactionCase):
         entry = self.env["cm.equipment.cost.entry"].search([("log_line_id", "=", line6.id)])
         self.assertTrue(entry.cm_cost_missing)
         self.assertFalse(self.env["account.analytic.line"].search([("cm_event_id", "=", entry._cm_event())]))
+
+    def test_pm_adds_personal_machine_with_owner(self):
+        pm = new_test_user(self.env, "fleet_pm", groups="cm_base.group_pm")
+        env = self.env(user=pm)
+        owner = env["res.partner"].create({"name": "Owner Person"})
+        machine = env["maintenance.equipment"].create({"name": "JCB", "ownership_type": "personal", "owner_id": owner.id})
+        self.assertEqual(machine.owner_id, owner)
+        self.assertTrue(env.ref("cm_equipment.menu_cm_machines").id in env["ir.ui.menu"]._visible_menu_ids())
+        with self.assertRaises(ValidationError):
+            env["maintenance.equipment"].create({"name": "No owner", "ownership_type": "personal"})
+
+    def test_hourly_rental_rate_charged_without_hourly_cost(self):
+        self.equip_hired.hourly_cost = 0
+        self.assertEqual((self.equip_hired.rental_rate, self.equip_hired.rental_basis), (3000, "hour"))
+        line = self._make_eq_line(self.equip_hired, 10)
+        self.site_log._set_state({"state": "approved"})
+        self.assertAlmostEqual(self.env["cm.equipment.cost.entry"].search([("log_line_id", "=", line.id)]).amount, 30000)

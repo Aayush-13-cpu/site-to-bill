@@ -51,12 +51,21 @@ logs, measurement entries and submitted bills. A certified bill stays final: cor
 4. **Bills:** choose the project and the date. Quantities, retention, advance, TDS and VAT are filled in. Submit, then print.
 5. **Contracts:** tenders, estimates, guarantees, variations and extensions of time. Extra work can be billed after its variation is approved.
 
-## Crusher supervisor
+## Crusher manager
 
-The office gives you the role **Crusher Supervisor**.
+The office gives you the role **Crusher Manager** and assigns you to your crusher (Site Locations > the crusher > Assigned users). You see
+only your own crusher, in the **Crusher** app. A project manager does not have this app.
 
-1. **Crusher > Production Batches:** enter the raw material, the grades produced and the running hours, then confirm.
-2. **Crusher > Dispatches:** enter the truck, the grade and the tonnes. The site store receives the same load.
+1. **Crusher > My Crushers:** open your crusher to see stock by grade, production, dispatches and the permit. You can edit its name, permit,
+   royalty and the material of each grade, add grades, and add a new crusher. Only the office changes who manages it.
+2. **Record production:** enter the raw material, the grades produced and the running hours, then confirm.
+3. **Dispatch** on a grade, or **Dispatch truck:** enter the truck and the tonnes. The site store receives the same load.
+
+## Equipment (project manager)
+
+1. **Construction > Equipment > Machines > New:** choose **Owned by company**, **Personally owned** (and by whom) or **Rental**.
+2. For a rental, open the **Rental** tab and add the vendor, rate, basis and start date. A per-hour rate is charged to the site when
+   **Hourly cost** is empty; for day, month or trip rates, set the Hourly cost.
 
 ## Buyer
 

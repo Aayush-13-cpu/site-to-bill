@@ -1,7 +1,7 @@
 {
     "name": "Construction Base",
     "summary": "Site roles, site locations and Nepali units for Site-to-Bill",
-    "version": "19.0.1.1.2",
+    "version": "19.0.1.2.0",
     "category": "Services/Project",
     "author": "Site-to-Bill",
     "license": "LGPL-3",

@@ -1,6 +1,6 @@
 from odoo.tests.common import TransactionCase
 from odoo.tests import new_test_user
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 
 class TestCrusher(TransactionCase):
@@ -215,3 +215,47 @@ class TestCrusher(TransactionCase):
         }])["results"]
         self.assertEqual(result["status"], "applied")
         self.assertAlmostEqual(stock.qty_on_hand, 5)
+
+    def test_crusher_page(self):
+        """One page per crusher: total stock, and dispatch pre-filled from a grade row."""
+        self._make_batch([("20mm", 40), ("dust", 5)]).action_confirm()
+        self.assertAlmostEqual(self.crusher_loc.crusher_stock_tonnes, 45)
+        row = self.crusher_loc.grade_stock_ids.filtered(lambda s: s.grade == "20mm")
+        self.assertEqual(row.action_cm_new_dispatch()["context"],
+                         {"default_location_id": self.crusher_loc.id, "default_grade": "20mm"})
+        view = self.env.ref("cm_crusher.view_cm_crusher_form")
+        self.assertIn("grade_stock_ids", self.env["cm.location"].get_view(view.id, "form")["arch"])
+
+    def test_each_manager_has_own_crusher_and_pm_has_no_crusher_app(self):
+        mine = new_test_user(self.env, "cr_mine", groups="cm_base.group_crusher")
+        other = new_test_user(self.env, "cr_other", groups="cm_base.group_crusher")
+        pm = new_test_user(self.env, "cr_pm", groups="cm_base.group_pm")
+        self.crusher_loc.user_ids = mine
+        batch = self._make_batch([("20mm", 10)])
+        Batch = self.env["cm.crusher.batch"]
+        self.assertEqual(Batch.with_user(mine).search([("id", "=", batch.id)]), batch)
+        self.assertFalse(Batch.with_user(other).search([("id", "=", batch.id)]))
+        menu = self.env.ref("cm_crusher.menu_crusher_root").id
+        self.assertIn(menu, self.env["ir.ui.menu"].with_user(mine)._visible_menu_ids())
+        self.assertNotIn(menu, self.env["ir.ui.menu"].with_user(pm)._visible_menu_ids())
+
+    def test_manager_manages_own_crusher_only(self):
+        mine = new_test_user(self.env, "cr_boss", groups="cm_base.group_crusher")
+        other = new_test_user(self.env, "cr_else", groups="cm_base.group_crusher")
+        self.crusher_loc.user_ids = mine
+        crusher = self.crusher_loc.with_user(mine)
+        crusher.write({"permit_number": "EXT-009", "royalty_rate": 75})
+        crusher.write({"grade_stock_ids": [(0, 0, {"grade": "40mm"})]})
+        new = self.env["cm.location"].with_user(mine).create(
+            {"name": "Second Crusher", "project_id": self.project.id, "site_type": "crusher"})
+        self.assertEqual(new.sudo().user_ids, mine)
+        site = self.env["cm.location"].create({"name": "A Site", "project_id": self.project.id})
+        for forbidden in (lambda: self.crusher_loc.with_user(other).write({"royalty_rate": 1}),
+                          lambda: crusher.write({"user_ids": [(4, other.id)]}),
+                          lambda: crusher.write({"site_type": "site"}),
+                          lambda: site.with_user(mine).write({"name": "Mine now"}),
+                          lambda: self.env["cm.location"].with_user(mine).create({"name": "B Site", "project_id": self.project.id})):
+            with self.assertRaises(AccessError), self.cr.savepoint():
+                forbidden()
+        # what the dispatch form needs
+        self.env["cm.boq.item"].with_user(mine).search([], limit=1).mapped("name")

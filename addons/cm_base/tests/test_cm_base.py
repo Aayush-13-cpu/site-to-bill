@@ -22,9 +22,10 @@ class TestCmBase(TransactionCase):
 
     # Roles -----------------------------------------------------------------
     def test_role_hierarchy(self):
-        for group in ("qs", "site_engineer", "storekeeper", "operator", "crusher", "munshi"):
+        for group in ("qs", "site_engineer", "storekeeper", "operator", "munshi"):
             self.assertTrue(self.pm.has_group(f"cm_base.group_{group}"), group)
         self.assertTrue(self.pm.has_group("project.group_project_manager"))
+        self.assertFalse(self.pm.has_group("cm_base.group_crusher"))  # the crusher has its own managers
         self.assertTrue(self.engineer.has_group("cm_base.group_munshi"))
         self.assertFalse(self.engineer.has_group("cm_base.group_qs"))
         operator = new_test_user(self.env, "cm_operator", groups="cm_base.group_operator")

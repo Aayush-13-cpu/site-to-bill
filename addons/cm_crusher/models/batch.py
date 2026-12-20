@@ -158,6 +158,11 @@ class CmCrusherGradeStock(models.Model):
             raise UserError(_("This grade still has stock. Its material can change once the stock is used up."))
         return super().write(vals)
 
+    def action_cm_new_dispatch(self):
+        self.ensure_one()
+        return self.location_id._cm_new_record("cm.crusher.dispatch", _("Dispatch truck"),
+                                               location_id=self.location_id.id, grade=self.grade)
+
     def _cm_product(self):
         """The grade's material. Never matched on a similar name: grade 10mm must not move Rebar 10mm."""
         self.ensure_one()

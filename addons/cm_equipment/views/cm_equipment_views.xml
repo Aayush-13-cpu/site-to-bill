@@ -20,6 +20,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='name']" position="after">
                 <field name="ownership_type" widget="radio" options="{'horizontal': true}"/>
+                <field name="owner_id" invisible="ownership_type != 'personal'" required="ownership_type == 'personal'"/>
                 <field name="site_id"/>
                 <field name="operator_id"/>
                 <field name="hourly_cost" widget="monetary"/>
@@ -28,6 +29,24 @@
                 <field name="maintenance_last_hours"/>
                 <field name="running_hours_total"/>
                 <field name="maintenance_hours_remaining"/>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Rental" name="cm_rental" invisible="ownership_type != 'hired'">
+                    <p class="text-muted">A per-hour rate is charged to the site when Hourly cost is empty. For day, month or trip rates, set the Hourly cost.</p>
+                    <field name="rental_ids">
+                        <list editable="bottom">
+                            <field name="vendor_id"/>
+                            <field name="rate" widget="monetary"/>
+                            <field name="basis"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="min_guaranteed_hours"/>
+                            <field name="wet_hire"/>
+                            <field name="state"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </page>
             </xpath>
         </field>
     </record>
@@ -134,9 +153,58 @@
         </field>
     </record>
 
-    <!-- Menu -->
-    <menuitem id="menu_cm_equipment_root" name="Equipment" sequence="30"
-              parent="maintenance.menu_equipment_form" action="action_cm_equipment_rental"/>
-    <menuitem id="menu_cm_transport_trips" name="Transport Trips" sequence="31"
-              parent="maintenance.menu_equipment_form" action="action_cm_transport_trip"/>
+    <!-- Machines: the Construction > Equipment tab -->
+    <record id="view_cm_equipment_list" model="ir.ui.view">
+        <field name="name">maintenance.equipment.list.cm.fleet</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="ownership_type"/>
+                <field name="owner_id"/>
+                <field name="rental_rate" widget="monetary"/>
+                <field name="rental_basis"/>
+                <field name="hourly_cost" widget="monetary"/>
+                <field name="site_id"/>
+                <field name="operator_id"/>
+                <field name="company_currency_id" column_invisible="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cm_equipment_search" model="ir.ui.view">
+        <field name="name">maintenance.equipment.search.cm.fleet</field>
+        <field name="model">maintenance.equipment</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="site_id"/>
+                <filter name="company" string="Owned by company" domain="[('ownership_type', '=', 'owned')]"/>
+                <filter name="personal" string="Personally owned" domain="[('ownership_type', '=', 'personal')]"/>
+                <filter name="rental" string="Rental" domain="[('ownership_type', '=', 'hired')]"/>
+                <group>
+                    <filter name="group_ownership" string="Ownership" context="{'group_by': 'ownership_type'}"/>
+                    <filter name="group_site" string="Site" context="{'group_by': 'site_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_cm_equipment" model="ir.actions.act_window">
+        <field name="name">Machines</field>
+        <field name="res_model">maintenance.equipment</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_cm_equipment_list"/>
+        <field name="search_view_id" ref="view_cm_equipment_search"/>
+        <field name="context">{'search_default_group_ownership': 1}</field>
+    </record>
+
+    <menuitem id="menu_cm_equipment_root" name="Equipment" parent="cm_base.menu_cm_root" sequence="22"
+              groups="cm_base.group_operator,cm_base.group_qs"/>
+    <menuitem id="menu_cm_machines" name="Machines" parent="menu_cm_equipment_root" action="action_cm_equipment" sequence="10"/>
+    <menuitem id="menu_cm_rentals" name="Rental Agreements" parent="menu_cm_equipment_root" action="action_cm_equipment_rental" sequence="20"/>
+    <menuitem id="menu_cm_transport_trips" name="Transport Trips" parent="menu_cm_equipment_root" action="action_cm_transport_trip" sequence="30"/>
 </odoo>
