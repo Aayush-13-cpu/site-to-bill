@@ -17,7 +17,7 @@ const check = (name, ok, detail = '') => { results.push(ok); console.log(`${ok ?
 async function browser() {
   const port = 9300 + Math.floor(Math.random() * 600)
   const chrome = spawn(process.env.CHROME || 'google-chrome', ['--headless=new', `--remote-debugging-port=${port}`, '--no-first-run', '--no-sandbox',
-    '--hide-scrollbars', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'cm-e2e-'))}`, 'about:blank'], { stdio: 'ignore' })
+    '--hide-scrollbars', '--font-render-hinting=none', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'cm-e2e-'))}`, 'about:blank'], { stdio: 'ignore' })
   let target
   for (let i = 0; i < 60 && !target; i++) {
     await sleep(200)

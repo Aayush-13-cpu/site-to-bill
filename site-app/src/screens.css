@@ -102,3 +102,5 @@ details ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .card, .attention-card, .info, .mini-tiles button { box-shadow: var(--shadow); }
 .stats span, .today span, .section-title, h2.section { font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
 .stats strong, .money strong, .attention .num { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: -0.03em; }
+/* the site name must fit beside "Offline · will sync" on one line */
+.app .home-head h1, .home-head select.site { font-size: 19px; }
