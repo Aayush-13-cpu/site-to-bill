@@ -1,0 +1,7 @@
+# Plain HTTP on the server's IP, for a server without a domain (CADDYFILE=Caddyfile.http in .env).
+# Passwords travel unencrypted, and the phone app cannot work offline. Use ./Caddyfile as soon as there is a domain.
+:80 {
+	encode gzip
+	reverse_proxy /websocket* odoo:8072
+	reverse_proxy odoo:8069
+}

@@ -1,0 +1,9 @@
+[Unit]
+Description=Deploy Site-to-Bill when the production branch moves
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/srv/site-to-bill/scripts/deploy.sh
