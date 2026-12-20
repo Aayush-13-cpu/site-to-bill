@@ -1,0 +1,26 @@
+// Today screen. Shared page classes come from cm_theme; colours only from --cm-* variables (dark mode).
+.cm_today {
+    .btn, .form-control, .form-select { min-height: 48px; }  // tablet touch targets
+    .cm_figure { min-height: 48px; }
+    .form-control:disabled { background: var(--cm-muted-bg); color: var(--cm-muted); }
+    .cm_today_nav { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .cm_today_nav .btn-light { min-width: 48px; }
+    .cm_today_nav .form-select { width: auto; }
+    .cm_today_date {
+        display: flex; align-items: center; gap: 8px; margin: 0; color: var(--cm-muted);
+        strong { color: var(--cm-ink); }
+        input { width: auto; }
+    }
+    .cm_today_tabs .btn { padding-inline: 16px; }
+    .cm_today_mark .btn { min-width: 88px; border: 1px solid var(--cm-border); }
+    .cm_today_mark .cm_on_present { background: var(--cm-green-bg); color: var(--cm-green); border-color: var(--cm-green); font-weight: 600; }
+    .cm_today_mark .cm_on_absent { background: var(--cm-red-bg); color: var(--cm-red); border-color: var(--cm-red); font-weight: 600; }
+    .cm_today_ot { width: 96px; margin-left: auto; text-align: right; }
+    .cm_today_lock {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; padding: 4px 16px;
+        background: var(--cm-blue-bg); color: var(--cm-blue); border-radius: var(--cm-radius);
+        .btn-link { color: var(--cm-blue); font-weight: 600; }
+    }
+    .cm_today_remarks { padding: 16px; }
+    .cm_today_submit { display: flex; justify-content: flex-end; margin-top: 12px; }
+}
