@@ -122,8 +122,7 @@
                         <li t-foreach="d.attention" t-as="a" t-key="a.kind + '-' + a.res_id">
                             <button t-attf-class="cm_row {{ a.risk === 'high' ? 'cm_high' : a.risk === 'medium' ? 'cm_medium' : '' }}" t-on-click="() => this.openAttention(a)">
                                                                 <span>
-                                    <i t-attf-class="fa me-2 {{ alertIcon[a.kind] }}" aria-hidden="true"/>
-                                    <span class="fw-bold d-block" t-out="a.title"/>
+                                    <span class="fw-bold d-block"><i t-attf-class="fa me-2 {{ alertIcon[a.kind] }}" aria-hidden="true"/><t t-out="a.title"/></span>
                                     <span class="small text-muted d-block" t-out="a.meta"/>
                                 </span>
                                 <span class="cm_action">Open</span>

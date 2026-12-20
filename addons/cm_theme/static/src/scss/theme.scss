@@ -57,12 +57,14 @@
 .cm_figure {
     display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px;
     background: var(--cm-card); border: 0; text-align: left; color: inherit;
-    &:first-child { background: var(--cm-muted-bg); }
     &.cm_link:hover { background: var(--cm-muted-bg); cursor: pointer; }
     .cm_label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cm-muted); }
     .cm_value { font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
     .cm_note { font-size: 0.8rem; color: var(--cm-muted); }
 }
+
+// first figure of a strip only: a figure nested inside another must not pick this up
+.cm_strip > .cm_figure:first-child { background: var(--cm-muted-bg); }
 
 .cm_card { background: var(--cm-card); border: 1px solid var(--cm-border); border-radius: var(--cm-radius); overflow: hidden; margin-bottom: 16px; }
 .cm_card_head {
@@ -103,4 +105,15 @@
 // ---- Type: Inter for text, Mukta for Devanagari, JetBrains Mono for money and codes ----
 .o_web_client { font-family: Inter, Mukta, system-ui, sans-serif; }
 .o_web_client h1, .o_web_client h2, .o_web_client h3, .o_web_client h4 { font-family: Inter, Mukta, system-ui, sans-serif; letter-spacing: -0.015em; }
-.o_list_view td.o_list_number, .o_field_monetary, .cm_table .cm_num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.92em; }
+.cm_table td.cm_num { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.92em; }
+
+// ---- Same page header on every list and form ----
+.o_control_panel .o_breadcrumb .o_last_breadcrumb_item, .o_control_panel .o_breadcrumb .active { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; }
+.o_control_panel { padding-top: 14px !important; }
+
+// ---- Empty screens: plain message, no cartoon, no faded sample rows ----
+.o_view_nocontent .o_view_nocontent_smiling_face::before, .o_view_nocontent .o_view_nocontent_empty_folder::before,
+.o_view_nocontent .o_view_nocontent_neutral_face::before { display: none !important; }
+.o_view_nocontent .o_nocontent_help > p:first-child { font-size: 1rem; font-weight: 600; }
+.o_view_sample_data .o_list_table tbody, .o_view_sample_data .o_list_table tfoot, .o_view_sample_data .o_kanban_record { visibility: hidden; }
+.o_kanban_renderer { background: var(--cm-bg) !important; }

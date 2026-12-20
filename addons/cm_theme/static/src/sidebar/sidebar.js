@@ -46,11 +46,23 @@ export class CmSidebar extends Component {
             open: saved.open || {},
             collapsed: !!saved.collapsed,
             project: saved.project || null, // {id, name}
+            screen: saved.screen || null, // menu id of the filtered project screen
             query: "",
             active: null,
             projects: [],
         });
-        useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => (this.state.active = this.currentActionId()));
+        // the URL keeps only the plain action, so after a reload put the project filter back
+        let restore = !!(this.state.project && this.state.screen);
+        useBus(this.env.bus, "ACTION_MANAGER:UI-UPDATED", () => {
+            this.state.active = this.currentActionId();
+            if (restore) {
+                restore = false;
+                const s = this.screens.find((x) => x.menu.id === this.state.screen);
+                if (s && s.menu.actionID === this.state.active) {
+                    this.openScreen(s);
+                }
+            }
+        });
         useBus(this.env.bus, "MENUS:APP-CHANGED", () => this.render());
         onWillStart(async () => {
             this.state.projects = await this.orm.searchRead("project.project", [], ["name"], { limit: 12, order: "name" });
@@ -60,8 +72,8 @@ export class CmSidebar extends Component {
     }
 
     save() {
-        const { open, collapsed, project } = this.state;
-        localStorage.setItem(KEY, JSON.stringify({ open, collapsed, project }));
+        const { open, collapsed, project, screen } = this.state;
+        localStorage.setItem(KEY, JSON.stringify({ open, collapsed, project, screen }));
     }
 
     currentActionId() {
@@ -103,6 +115,8 @@ export class CmSidebar extends Component {
 
     async openMenu(menu) {
         this.state.query = "";
+        this.state.screen = null;
+        this.save();
         await this.menus.selectMenu(menu);
     }
 
@@ -121,6 +135,7 @@ export class CmSidebar extends Component {
 
     leaveProject() {
         this.state.project = null;
+        this.state.screen = null;
         this.save();
     }
 
@@ -132,6 +147,8 @@ export class CmSidebar extends Component {
 
     async openOverview() {
         const id = this.state.project.id;
+        this.state.screen = null;
+        this.save();
         this.state.active = "overview";
         if (registry.category("actions").contains(HOME)) {
             await this.action.doAction(
@@ -155,6 +172,8 @@ export class CmSidebar extends Component {
         action.display_name = `${action.display_name || action.name} · ${this.state.project.name}`;
         await this.action.doAction(action, { clearBreadcrumbs: true, additionalContext: ctx });
         this.menus.setCurrentMenu(s.menu);
+        this.state.screen = s.menu.id;
+        this.save();
         this.state.active = "p" + s.menu.id;
     }
 }
