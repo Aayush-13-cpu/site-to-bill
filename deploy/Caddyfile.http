@@ -1,5 +1,11 @@
 # Plain HTTP on the server's IP, for a server without a domain (CADDYFILE=Caddyfile.http in .env).
 # Passwords travel unencrypted, and the phone app cannot work offline. Use ./Caddyfile as soon as there is a domain.
+{
+	# a web server on the same machine may sit in front and do HTTPS: believe what it says about the visitor
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
 :80 {
 	encode gzip
 	reverse_proxy /websocket* odoo:8072
