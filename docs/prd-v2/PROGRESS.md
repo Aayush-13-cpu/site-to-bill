@@ -338,3 +338,5 @@ Joint exit gate (with B): Request → PO → partial receipt → issue → match
 - Each item gets its own cost code with the same number (Q10 still open: regroup under Construction > Cost Codes when the structure is agreed).
 - Not read: tables without ruled lines in a PDF or photo, and scanned Nepali text (only the English model is installed).
 - Crusher is its own app for crusher managers; `group_pm` no longer implies `group_crusher`. Equipment tab with ownership and rental rate.
+
+- 2026-12-20: Closeout screen (read-only checklist, `cm_dashboard`) added at the owner's request. It is not in PRD M01-M13; confirm whether the PRD should include it.
