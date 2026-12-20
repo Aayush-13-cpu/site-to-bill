@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cm_labour.Today">
+        <div class="o_action cm_page cm_today">
+            <div t-if="!state.project" class="cm_empty"><strong>No project yet.</strong>Create a project to record its days.</div>
+            <t t-else="">
+            <t t-set="d" t-value="state.data"/>
+            <t t-set="f" t-value="d.figures"/>
+            <header class="cm_page_head">
+                <div>
+                    <h1>Today</h1>
+                    <p class="cm_sub">
+                        <span t-out="d.project.name"/>
+                        <span t-if="d.log_id" t-attf-class="cm_badge {{ d.state === 'approved' ? 'cm_green' : d.state === 'submitted' ? 'cm_blue' : '' }}" t-out="d.state_label"/>
+                        <span t-else="" class="cm_badge">Not started</span>
+                    </p>
+                </div>
+                <div class="cm_today_nav">
+                    <select t-if="pickable" class="form-select" aria-label="Project" t-on-change="pickProject">
+                        <option t-foreach="state.projects" t-as="p" t-key="p.id" t-att-value="p.id" t-att-selected="p.id === state.project" t-out="p.name"/>
+                    </select>
+                    <button class="btn btn-light" t-on-click="() => this.shift(-1)" aria-label="Previous day" title="Previous day">
+                        <i class="fa fa-chevron-left" aria-hidden="true"/>
+                    </button>
+                    <label class="cm_today_date">
+                        <span><strong t-out="d.day_bs"/> BS</span>
+                        <input type="date" class="form-control" aria-label="Day (AD)" t-att-value="d.day" t-att-max="d.today" t-on-change="pickDay"/>
+                    </label>
+                    <button class="btn btn-light" t-on-click="() => this.shift(1)" t-att-disabled="d.day >= d.today" aria-label="Next day" title="Next day">
+                        <i class="fa fa-chevron-right" aria-hidden="true"/>
+                    </button>
+                    <button class="btn btn-primary" t-on-click="bulk" t-att-disabled="!d.can_edit or !absentIds.length or state.busy">
+                        <i class="fa fa-users me-1" aria-hidden="true"/>Bulk attendance
+                    </button>
+                </div>
+            </header>
+
+            <section class="cm_strip" aria-label="The day in figures">
+                <button class="cm_figure cm_link" t-on-click="() => state.tab = 'attendance'">
+                    <span class="cm_label">Present</span><span class="cm_value" t-out="f.present"/>
+                </button>
+                <button class="cm_figure cm_link" t-on-click="() => state.tab = 'attendance'">
+                    <span class="cm_label">Absent</span><span class="cm_value" t-out="f.absent"/>
+                </button>
+                <button class="cm_figure cm_link" t-on-click="() => state.tab = 'day'">
+                    <span class="cm_label">Work entries</span><span class="cm_value" t-out="f.work"/>
+                </button>
+                <button class="cm_figure cm_link" t-on-click="() => state.tab = 'materials'">
+                    <span class="cm_label">Materials used</span><span class="cm_value" t-out="f.materials"/>
+                </button>
+            </section>
+
+            <div t-if="d.log_id and d.state !== 'draft'" class="cm_today_lock" role="status">
+                <i class="fa fa-lock" aria-hidden="true"/>
+                <span>This day is <t t-out="d.state_label.toLowerCase()"/> and locked. To change it, the daily log must be sent back to draft.</span>
+                <button class="btn btn-link" t-on-click="openLog">Open daily log</button>
+            </div>
+
+            <div class="cm_filters">
+                <div class="btn-group cm_today_tabs" role="tablist" aria-label="Show">
+                    <t t-foreach="tabs" t-as="tab" t-key="tab[0]">
+                        <button role="tab" t-attf-class="btn {{ state.tab === tab[0] ? 'btn-secondary active' : 'btn-light' }}"
+                                t-att-aria-selected="state.tab === tab[0]" t-on-click="() => state.tab = tab[0]">
+                            <t t-out="tab[1]"/> <span class="text-muted" t-out="count(tab[0])"/>
+                        </button>
+                    </t>
+                </div>
+            </div>
+
+            <section t-if="state.tab === 'attendance'" class="cm_card" aria-label="Attendance">
+                <div t-if="!d.workers.length and !d.gangs.length" class="cm_empty">
+                    <strong>No workers yet.</strong>Add workers under Labour, then mark them here.
+                </div>
+                <div t-else="" class="table-responsive"><table class="cm_table">
+                    <thead><tr><th>Worker</th><th>Status</th><th class="cm_num">Overtime (h)</th><th>Note</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="d.workers" t-as="w" t-key="w.employee_id">
+                            <td><strong t-out="w.name"/><br t-if="w.trade"/><small t-if="w.trade" t-out="w.trade"/></td>
+                            <td>
+                                <div class="btn-group cm_today_mark" role="group" t-att-aria-label="'Attendance of ' + w.name">
+                                    <button t-attf-class="btn {{ w.present ? 'cm_on_present' : 'btn-light' }}" t-att-aria-pressed="w.present"
+                                            t-att-disabled="!d.can_edit or state.busy" t-on-click="() => !w.present and this.mark([w.employee_id], true)">Present</button>
+                                    <button t-attf-class="btn {{ !w.present ? 'cm_on_absent' : 'btn-light' }}" t-att-aria-pressed="!w.present"
+                                            t-att-disabled="!d.can_edit or state.busy" t-on-click="() => w.present and this.mark([w.employee_id], false)">Absent</button>
+                                </div>
+                            </td>
+                            <td class="cm_num">
+                                <input t-if="w.present" type="number" min="0" max="24" step="0.5" inputmode="decimal" class="form-control cm_today_ot"
+                                       t-att-value="w.ot_hours || ''" t-att-disabled="!d.can_edit" t-att-aria-label="'Overtime of ' + w.name"
+                                       t-on-change="(ev) => this.saveLine(w, 'ot_hours', ev.target.value)"/>
+                                <span t-else="" class="text-muted">–</span>
+                            </td>
+                            <td>
+                                <input t-if="w.present" type="text" class="form-control" t-att-value="w.note" t-att-disabled="!d.can_edit"
+                                       t-att-aria-label="'Note for ' + w.name" t-on-change="(ev) => this.saveLine(w, 'note', ev.target.value)"/>
+                            </td>
+                        </tr>
+                        <tr t-foreach="d.gangs" t-as="g" t-key="'g' + g.id">
+                            <td><strong t-out="g.name"/><br/><small><t t-out="g.trade"/> · gang</small></td>
+                            <td><span class="cm_badge cm_green"><t t-out="g.headcount"/> present</span></td>
+                            <td class="cm_num" t-out="g.ot_hours || '–'"/>
+                            <td t-out="g.note"/>
+                        </tr>
+                    </tbody>
+                </table></div>
+            </section>
+
+            <section t-if="state.tab === 'materials'" class="cm_card" aria-label="Materials used">
+                <div class="cm_card_head"><h2>Materials used</h2>
+                    <button t-if="d.can_edit" class="btn btn-light" t-on-click="openLog">Add in daily log</button></div>
+                <div t-if="!d.materials.length" class="cm_empty"><strong>No materials recorded for this day.</strong>They come from the daily log.</div>
+                <div t-else="" class="table-responsive"><table class="cm_table">
+                    <thead><tr><th>Material</th><th class="cm_num">Quantity</th><th>Note</th></tr></thead>
+                    <tbody><tr t-foreach="d.materials" t-as="m" t-key="m.id">
+                        <td t-out="m.name"/><td class="cm_num"><t t-out="m.quantity"/> <t t-out="m.unit"/></td><td t-out="m.note"/>
+                    </tr></tbody>
+                </table></div>
+            </section>
+
+            <t t-if="state.tab === 'day'">
+                <section class="cm_card" aria-label="Work done">
+                    <div class="cm_card_head"><h2>Work done</h2>
+                        <button class="btn btn-light" t-on-click="openLog"><t t-out="d.log_id ? 'Open daily log' : 'Start daily log'"/></button></div>
+                    <div t-if="!d.work.length" class="cm_empty"><strong>No work recorded.</strong>Work is entered in the daily log or from the site app.</div>
+                    <div t-else="" class="table-responsive"><table class="cm_table">
+                        <thead><tr><th>Work item</th><th>Location</th><th class="cm_num">Quantity</th><th>Note</th></tr></thead>
+                        <tbody><tr t-foreach="d.work" t-as="w" t-key="w.id">
+                            <td t-out="w.item"/><td t-out="w.location"/><td class="cm_num"><t t-out="w.quantity"/> <t t-out="w.unit"/></td><td t-out="w.note"/>
+                        </tr></tbody>
+                    </table></div>
+                </section>
+                <div class="row g-3">
+                    <div class="col-lg-6"><section class="cm_card" aria-label="Labour">
+                        <div class="cm_card_head"><h2>Labour</h2><span class="cm_badge"><t t-out="f.present"/> present</span></div>
+                        <div t-if="!f.present" class="cm_empty"><strong>Nobody marked present.</strong></div>
+                        <table t-else="" class="cm_table"><tbody>
+                            <tr t-foreach="d.workers.filter((w) => w.present)" t-as="w" t-key="w.employee_id">
+                                <td t-out="w.name"/><td t-out="w.trade"/><td class="cm_num"><t t-if="w.ot_hours">+<t t-out="w.ot_hours"/> h OT</t></td></tr>
+                            <tr t-foreach="d.gangs" t-as="g" t-key="'g' + g.id">
+                                <td t-out="g.name"/><td><t t-out="g.headcount"/> × <t t-out="g.trade"/></td><td class="cm_num"><t t-if="g.ot_hours">+<t t-out="g.ot_hours"/> h OT</t></td></tr>
+                        </tbody></table>
+                    </section></div>
+                    <div class="col-lg-6"><section class="cm_card" aria-label="Equipment and delays">
+                        <div class="cm_card_head"><h2>Equipment and delays</h2><span class="cm_badge"><t t-out="d.photos"/> photos</span></div>
+                        <div t-if="!d.equipment.length and !d.delays.length" class="cm_empty"><strong>No equipment or delays.</strong></div>
+                        <table t-else="" class="cm_table"><tbody>
+                            <tr t-foreach="d.equipment" t-as="e" t-key="'e' + e.id">
+                                <td t-out="e.name"/><td class="cm_num"><t t-out="e.hours"/> h worked · <t t-out="e.idle"/> h idle · <t t-out="e.fuel"/> L</td></tr>
+                            <tr t-foreach="d.delays" t-as="x" t-key="'x' + x.id">
+                                <td><span class="cm_badge cm_amber">Delay</span> <t t-out="x.cause"/></td><td class="cm_num"><t t-out="x.hours"/> h <t t-if="x.note"> · <t t-out="x.note"/></t></td></tr>
+                        </tbody></table>
+                    </section></div>
+                </div>
+                <section class="cm_card" aria-label="Remarks">
+                    <div class="cm_card_head"><h2>Remarks</h2></div>
+                    <div class="cm_today_remarks">
+                        <textarea class="form-control" rows="4" aria-label="Remarks" t-att-disabled="!d.log_id or !d.can_edit"
+                                  t-att-placeholder="d.log_id ? 'Anything else about the day: visitors, instructions, problems' : 'Mark attendance or start the daily log first'"
+                                  t-on-change="saveRemarks" t-att-value="d.remarks"/>
+                        <div t-if="d.can_submit" class="cm_today_submit">
+                            <button class="btn btn-primary" t-on-click="submit" t-att-disabled="state.busy">
+                                <i class="fa fa-paper-plane me-1" aria-hidden="true"/>Submit day
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            </t>
+            </t>
+        </div>
+    </t>
+</templates>

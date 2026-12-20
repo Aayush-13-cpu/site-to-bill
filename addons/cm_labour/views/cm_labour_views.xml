@@ -62,6 +62,8 @@
         <group name="cm_settings" position="inside"><group string="Wages"><field name="cm_hours_per_day"/><field name="cm_wage_expense_account_id"/><field name="cm_wage_payable_account_id"/><field name="cm_worker_advance_account_id"/></group></group></field></record>
 
     <menuitem id="menu_cm_labour" name="Labour" parent="cm_base.menu_cm_root" sequence="25" groups="cm_base.group_site_engineer,cm_ledger.group_accountant"/>
+    <record id="cm_today_action" model="ir.actions.client"><field name="name">Today</field><field name="tag">cm_labour.today</field></record>
+    <menuitem id="menu_cm_today" name="Today" parent="menu_cm_labour" action="cm_today_action" sequence="5" groups="cm_base.group_munshi"/>
     <menuitem id="menu_cm_attendance" name="Attendance" parent="menu_cm_labour" action="cm_attendance_action" sequence="10"/>
     <menuitem id="menu_cm_workers" name="Workers" parent="menu_cm_labour" action="cm_worker_action" sequence="20" groups="cm_ledger.group_accountant"/>
     <menuitem id="menu_cm_wage_entries" name="Wage Entries" parent="menu_cm_labour" action="cm_wage_entry_action" sequence="30" groups="cm_ledger.group_accountant"/>

@@ -12,6 +12,7 @@ const HOME = "cm_dashboard.project_home";
 
 // Project screens: label, menu that must be visible to the user, field holding the project.
 export const PROJECT_SCREENS = [
+    ["Today", "cm_labour.menu_cm_today", "project_id"],
     ["BOQ", "cm_boq.menu_cm_boq", "project_id"],
     ["Schedule", "cm_planning.menu_cm_schedule", "project_id"],
     ["Daily logs", "cm_dpr.menu_cm_site_log", "project_id"],
