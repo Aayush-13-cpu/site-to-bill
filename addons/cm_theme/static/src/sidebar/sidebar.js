@@ -52,7 +52,10 @@ export const PROJECT_GROUPS = [
     ]],
     ["Records", [
         ["Documents", "cm_documents.menu_cm_document_root", "project_id"],
-        ["Quality and safety", "cm_quality.menu_quality_tests", "project_id"],
+        ["Quality tests", "cm_quality.menu_quality_tests", "project_id"],
+        ["Safety checklists", "cm_quality.menu_safety_checklists", "project_id"],
+        ["Safety incidents", "cm_quality.menu_safety_incidents", "project_id"],
+        ["Permits and licences", "cm_quality.menu_compliance_permits", "project_id"],
         ["Findings", "cm_audit.menu_cm_audit_findings", "project_id"],
         ["Closeout", "cm_dashboard.menu_cm_closeout", "project_id"],
     ]],
