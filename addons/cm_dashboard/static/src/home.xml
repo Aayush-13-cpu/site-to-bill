@@ -149,4 +149,63 @@
             </section>
         </div>
     </t>
+
+    <t t-name="cm_dashboard.Closeout">
+        <div class="o_action cm_page">
+            <t t-if="!state.data">
+                <header class="cm_page_head"><div><h1>Closeout</h1><p class="cm_sub">Pick a project to check what is left before handover.</p></div></header>
+                <section class="cm_card"><div class="cm_empty">
+                    <strong>No project picked.</strong>
+                    <select class="form-select w-auto d-inline-block mt-2" aria-label="Project" t-on-change="pick">
+                        <option value="">Choose a project…</option>
+                        <option t-foreach="state.projects" t-as="p" t-key="p.id" t-att-value="p.id" t-out="p.name"/>
+                    </select>
+                </div></section>
+            </t>
+            <t t-else="">
+            <t t-set="d" t-value="state.data"/>
+            <header class="cm_page_head">
+                <div>
+                    <h1>Closeout</h1>
+                    <p class="cm_sub"><span t-out="d.name"/><span>Read only: each line shows what the records say today.</span></p>
+                </div>
+                <button class="btn btn-light" t-on-click="() => this.load()" aria-label="Refresh" title="Refresh">
+                    <i class="fa fa-refresh" aria-hidden="true"/>
+                </button>
+            </header>
+            <section class="cm_strip" aria-label="Summary">
+                <div class="cm_figure"><span class="cm_label">Ready</span><span class="cm_value" t-out="count('ready')"/></div>
+                <div class="cm_figure"><span class="cm_label">Needs review</span><span class="cm_value" t-out="count('review')"/></div>
+                <div class="cm_figure"><span class="cm_label">No records</span><span class="cm_value" t-out="count('empty')"/></div>
+                <div class="cm_figure"><span class="cm_label">Not checked</span><span class="cm_value" t-out="count('missing') + count('denied')"/>
+                    <span class="cm_note">module not installed or no access</span></div>
+            </section>
+            <div class="cm_filters">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Show">
+                    <t t-foreach="[['all', 'All'], ['review', 'Needs review'], ['ready', 'Ready']]" t-as="opt" t-key="opt[0]">
+                        <button t-attf-class="btn {{ state.filter === opt[0] ? 'btn-secondary active' : 'btn-light' }}"
+                                t-att-aria-pressed="state.filter === opt[0]" t-on-click="() => state.filter = opt[0]">
+                            <t t-out="opt[1]"/> <span class="text-muted" t-out="opt[0] === 'all' ? d.rows.length : count(opt[0])"/>
+                        </button>
+                    </t>
+                </div>
+            </div>
+            <section class="cm_card">
+                <div t-if="!rows.length" class="cm_empty"><strong>Nothing to show.</strong>No line has this status.</div>
+                <div t-else="" class="table-responsive"><table class="cm_table">
+                    <thead><tr><th>Check</th><th>What the records say</th><th>Status</th><th/></tr></thead>
+                    <tbody>
+                        <tr t-foreach="rows" t-as="r" t-key="r.key" t-attf-class="{{ canOpen(r) ? 'cm_link' : '' }}" t-att-tabindex="canOpen(r) ? 0 : -1"
+                            t-on-click="() => this.openRow(r)" t-on-keydown="(ev) => ev.key === 'Enter' &amp;&amp; this.openRow(r)">
+                            <td><strong t-out="r.label"/></td>
+                            <td t-out="r.detail"/>
+                            <td><span t-attf-class="cm_badge {{ badge[r.status][0] }}" t-out="badge[r.status][1]"/></td>
+                            <td class="text-end text-nowrap"><span t-if="canOpen(r)" class="text-muted">Open list <i class="fa fa-angle-right" aria-hidden="true"/></span></td>
+                        </tr>
+                    </tbody>
+                </table></div>
+            </section>
+            </t>
+        </div>
+    </t>
 </templates>

@@ -1,0 +1,17 @@
+// Dark bundle only, loaded before Odoo's primary variables: the grey scale is turned round, so core screens follow.
+$o-webclient-color-scheme: dark;
+$o-white: #1D1B18;
+$o-black: #FFFFFF;
+$o-gray-100: #201E1B;
+$o-gray-200: #2A2724;
+$o-gray-300: #383430;
+$o-gray-400: #4A4540;
+$o-gray-500: #6F6961;
+$o-gray-600: #AAA49B;
+$o-gray-700: #C9C3BA;
+$o-gray-800: #E2DDD5;
+$o-gray-900: #F3EFE9;
+// these two default to a literal white, not to the scale above
+$o-view-background-color: #1D1B18;
+$o-webclient-background-color: #171512;
+$white: #1D1B18;

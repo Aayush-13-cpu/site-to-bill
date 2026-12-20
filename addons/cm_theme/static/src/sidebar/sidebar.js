@@ -12,7 +12,9 @@ const HOME = "cm_dashboard.project_home";
 
 // Project screens: label, menu that must be visible to the user, field holding the project.
 export const PROJECT_SCREENS = [
+    ["Today", "cm_labour.menu_cm_today", "project_id"],
     ["BOQ", "cm_boq.menu_cm_boq", "project_id"],
+    ["BOQ tree", "cm_planning.menu_cm_boq_tree", "project_id"],
     ["Schedule", "cm_planning.menu_cm_schedule", "project_id"],
     ["Daily logs", "cm_dpr.menu_cm_site_log", "project_id"],
     ["Attendance", "cm_labour.menu_cm_attendance", "project_id"],
@@ -23,6 +25,7 @@ export const PROJECT_SCREENS = [
     ["Documents", "cm_documents.menu_cm_document_root", "project_id"],
     ["Quality and safety", "cm_quality.menu_quality_tests", "project_id"],
     ["Findings", "cm_audit.menu_cm_audit_findings", "project_id"],
+    ["Closeout", "cm_dashboard.menu_cm_closeout", "project_id"],
 ];
 
 function load() {

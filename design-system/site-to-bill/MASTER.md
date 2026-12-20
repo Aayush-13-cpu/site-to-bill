@@ -29,7 +29,7 @@ Live values: `site-app/src/styles.css :root`; office brand `$o-community-color` 
 Rules: status is never shown by colour alone (pill text is always present). No gradients or illustrations.
 
 ## Typography
-- Sans: **Fira Sans** (400/500/600/700). Quantities and money: **Fira Code**, or Fira Sans with `font-variant-numeric: tabular-nums`.
+- Sans: **Inter** (400 to 700), **Mukta** for Devanagari, **JetBrains Mono** for money and codes; self-hosted in `addons/cm_theme/static/fonts`, used by the office and phone apps.
 - Nepali: **Noto Sans Devanagari** as a fallback in the font stack.
 - Base 16px, line-height 1.5; site app inputs ≥ 16px (prevents iOS zoom). 12px minimum, captions only.
 - Self-host all fonts (offline).

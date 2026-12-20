@@ -6,6 +6,12 @@
     "author": "Site-to-Bill",
     "license": "LGPL-3",
     "depends": ["cm_base"],
-    "assets": {"web.assets_backend": ["cm_theme/static/src/**/*"]},
+    "assets": {
+        "web.assets_backend": ["cm_theme/static/src/**/*", ("remove", "cm_theme/static/src/dark/*")],
+        "web.assets_web_dark": [
+            ("before", "web/static/src/scss/primary_variables.scss", "cm_theme/static/src/dark/variables.scss"),
+            "cm_theme/static/src/dark/dark.scss",
+        ],
+    },
     "auto_install": True,
 }
