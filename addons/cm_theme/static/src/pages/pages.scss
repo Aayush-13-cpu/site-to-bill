@@ -5,6 +5,7 @@
     .o_last_breadcrumb_item { font-size: 1.45rem !important; font-weight: 600; letter-spacing: -0.02em; }
     .cm_about { order: 0; flex: 0 0 100%; margin: -6px 0 0; color: var(--cm-muted); }
     .cm_cp_strip { order: 0; flex: 0 0 100%; margin: 4px 0 0; }
+    .breadcrumb { background: transparent; }
     .cm_figure {
         min-height: 48px; // touch target
         &:first-child .cm_value { font-size: 1.75rem; }
@@ -24,6 +25,8 @@
         .o_control_panel_actions { order: 1 !important; flex: 1 1 320px; }
         .o_control_panel_navigation { order: 2 !important; flex: 0 1 auto; }
     }
+    // forms have no search row: the pager sits beside the plain line
+    .o_form_view .o_control_panel.cm_cp .cm_about { flex: 1 1 0; align-self: center; margin-top: 0; }
 }
 
 @media (max-width: 767.98px) {

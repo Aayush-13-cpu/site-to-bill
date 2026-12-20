@@ -126,7 +126,8 @@ patch(ControlPanel.prototype, {
             const sum = (rows, key) => rows.reduce((t, r) => t + (r[key] || 0), 0);
             const note = (rows) => (amount ? money(sum(rows, `${amount}:sum`)) : "");
             const total = sum(groups, "__count");
-            const figures = [{ key: "all", label: _t("Total"), value: total, note: total ? note(groups) : "" }];
+            // with states, money goes under each count; without, it is a figure of its own
+            const figures = [{ key: "all", label: _t("Total"), value: total, note: state && total ? note(groups) : "" }];
             if (state) {
                 const options = fields[state].selection;
                 for (const [value, label] of options) {
@@ -137,8 +138,10 @@ patch(ControlPanel.prototype, {
                     }
                 }
             }
-            if (amount) {
+            if (amount && state) {
                 figures[0].noteLabel = fields[amount].string;
+            } else if (amount) {
+                figures.push({ key: "amount", label: fields[amount].string, value: note(groups) });
             }
             this.cmStrip.figures = figures;
         } catch {

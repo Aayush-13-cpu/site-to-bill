@@ -9,14 +9,19 @@
         <xpath expr="//div[hasclass('o_control_panel_breadcrumbs')]" position="after">
             <p t-if="cmPage" class="cm_about" t-out="cmPage.about"/>
             <section t-if="cmStrip?.figures.length" class="cm_strip cm_cp_strip" aria-label="Figures">
-                <t t-set="cmKey" t-value="cmActive?.cmKey or 'all'"/>
-                <button t-foreach="cmStrip.figures" t-as="f" t-key="f.key" type="button" class="cm_figure cm_link"
-                        t-att-class="{ active: f.key === cmKey }" t-att-aria-pressed="f.key === cmKey ? 'true' : 'false'"
-                        t-on-click="() => this.cmFilter(f)">
-                    <span class="cm_label" t-out="f.label"/>
-                    <span class="cm_value" t-out="f.value"/>
-                    <span t-if="f.note" class="cm_note" t-att-title="f.noteLabel" t-out="f.note"/>
-                </button>
+                <t t-set="cmKey" t-value="cmActive?.cmKey"/>
+                <t t-foreach="cmStrip.figures" t-as="f" t-key="f.key">
+                    <div t-if="f.key === 'amount'" class="cm_figure">
+                        <span class="cm_label" t-out="f.label"/>
+                        <span class="cm_value" t-out="f.value"/>
+                    </div>
+                    <button t-else="" type="button" class="cm_figure cm_link" t-att-class="{ active: f.key === cmKey }"
+                            t-att-aria-pressed="f.key === cmKey ? 'true' : 'false'" t-on-click="() => this.cmFilter(f)">
+                        <span class="cm_label" t-out="f.label"/>
+                        <span class="cm_value" t-out="f.value"/>
+                        <span t-if="f.note" class="cm_note" t-att-title="f.noteLabel" t-out="f.note"/>
+                    </button>
+                </t>
             </section>
         </xpath>
     </t>
