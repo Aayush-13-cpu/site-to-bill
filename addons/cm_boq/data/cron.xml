@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Long scans are read in the background, page by page. Started by the upload; the interval only catches a missed start. -->
+    <record id="cron_read_boq" model="ir.cron">
+        <field name="name">BOQ upload: read remaining pages</field>
+        <field name="model_id" ref="model_cm_boq_import"/>
+        <field name="state">code</field>
+        <field name="code">model._cm_cron_read()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+</odoo>

@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+**New: start a project from its BOQ file**
+
+- **Construction > Upload BOQ** reads a PDF, scan, photo, Excel or CSV. Review and correct the items, then save. Units, cost codes and the
+  first site are created if they are missing. Files are read on your own server; nothing is sent to an outside service.
+- The first `docker compose up -d` creates the database and installs every module, with Nepal and NPR set.
+- **Company Details** under Configuration.
+- **Upgrade:** the server now uses its own image. Run `docker compose build` before the usual upgrade command.
+
 **Changed**
 
 - **Crusher** is its own app for crusher managers (the role was Crusher Supervisor), with one page per crusher. A manager sees only the

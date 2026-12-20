@@ -13,6 +13,18 @@ it works without a signal. Everything you save stays on the phone until it is se
 
 Do not clear the browser's data while something is waiting. Use **नेपाली / English** under More to change the language.
 
+## Admin: start a project
+
+1. **Once:** Construction > Configuration > **Company Details**, then **Finance Setup**.
+2. **Each project:** Construction > **Upload BOQ** > New. Choose or create the project, add the BOQ as PDF, Excel, CSV or photo, and click
+   **Read BOQ**. All pages go in one file. A long scan continues in the background.
+3. **Review.** Change, add, delete or reorder items. Red lines need a look: the number was not clear, or quantity x rate is not the printed
+   amount. Correct the line, or tick **Checked** if it is right. The page also says which item numbers are missing and whether the total matches.
+4. **Save to BOQ.** Units, a cost code for each item and the first site are created if they do not exist. Uploading again never changes items
+   that are already there. You can still edit them under Construction > BOQ.
+
+A PDF or photo needs a table with ruled lines. Numbers are always checked; compare the descriptions yourself.
+
 ## Site engineer
 
 1. Open **Daily report** and follow the steps: Work, Labour, Machines, Photos.

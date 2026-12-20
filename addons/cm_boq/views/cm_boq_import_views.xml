@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_boq_import_view_form" model="ir.ui.view">
+        <field name="name">cm.boq.import.form</field>
+        <field name="model">cm.boq.import</field>
+        <field name="arch" type="xml">
+            <form string="Upload BOQ">
+                <header>
+                    <button name="action_read" type="object" string="Read BOQ" class="btn-primary" invisible="state not in ('draft', 'failed')"/>
+                    <button name="action_load" type="object" string="Save to BOQ" class="btn-primary" invisible="state != 'review'"
+                            confirm="Save these items to the project's BOQ?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,review,done"/>
+                </header>
+                <sheet>
+                    <div class="alert alert-info" role="status" invisible="state != 'reading'">
+                        Reading page <field name="pages_read" class="oe_inline"/> of <field name="page_count" class="oe_inline"/>.
+                        This continues in the background: reload the page in a minute.
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'failed'"><field name="error"/></div>
+                    <div class="alert alert-info" role="status" invisible="state != 'review'">
+                        Review the items before you save. You can change any value, add or delete lines and drag them into order. Nothing is in the BOQ yet.
+                    </div>
+                    <div class="alert alert-success" role="status" invisible="state != 'review' or message or problem_count">
+                        Every quantity x rate matches, and the items add up to the total in the file.
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'review' or not message"><field name="message"/></div>
+                    <div class="alert alert-warning" role="alert" invisible="state != 'review' or not problem_count">
+                        <field name="problem_count" class="oe_inline"/> line(s) need a check, shown in red below. Correct them, or tick Checked.
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="state not in ('draft', 'failed')"/>
+                            <field name="file" filename="file_name" readonly="state not in ('draft', 'failed')"
+                                   options="{'accepted_file_extensions': '.pdf,.xlsx,.xls,.csv,.jpg,.jpeg,.png'}"/>
+                            <field name="file_name" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="total" invisible="state in ('draft', 'failed')"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" invisible="state in ('draft', 'failed')" readonly="state != 'review'">
+                        <list editable="bottom" decoration-danger="problem" limit="200">
+                            <field name="sequence" widget="handle"/>
+                            <field name="code" width="70px"/>
+                            <field name="section" optional="hide" width="120px"/>
+                            <field name="name"/>
+                            <field name="unit" width="70px"/>
+                            <field name="quantity" width="100px"/>
+                            <field name="rate" width="120px"/>
+                            <field name="amount" sum="Total" width="140px"/>
+                            <field name="printed_amount" optional="show" width="140px"/>
+                            <field name="page" optional="hide" width="60px"/>
+                            <field name="problem" width="230px"/>
+                            <field name="checked" width="80px"/>
+                            <field name="currency_id" column_invisible="1"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="cm_boq_import_view_list" model="ir.ui.view">
+        <field name="name">cm.boq.import.list</field>
+        <field name="model">cm.boq.import</field>
+        <field name="arch" type="xml">
+            <list string="BOQ Uploads">
+                <field name="create_date"/>
+                <field name="project_id"/>
+                <field name="file_name"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'review'" decoration-danger="state == 'failed'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_boq_import_action" model="ir.actions.act_window">
+        <field name="name">Upload BOQ</field>
+        <field name="res_model">cm.boq.import</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Upload the contract BOQ</p>
+            <p>Choose or create the project and add the PDF, Excel, CSV or photo. Items, units, cost codes and the first site are created for you.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_cm_boq_import" name="Upload BOQ" parent="cm_base.menu_cm_root" action="cm_boq_import_action"
+              sequence="14" groups="cm_base.group_qs"/>
+
+    <record id="project_project_view_form_cm_boq_upload" model="ir.ui.view">
+        <field name="name">project.project.form.cm.boq.upload</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="%(cm_boq.cm_boq_import_action)d" type="action" string="Upload BOQ" groups="cm_base.group_qs" invisible="not id"
+                        context="{'default_project_id': id}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

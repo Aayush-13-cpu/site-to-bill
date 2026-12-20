@@ -15,7 +15,8 @@ services:
     restart: unless-stopped
 
   odoo:
-    image: odoo:19.0
+    image: site-to-bill-odoo:19.0 # built on first use; after a change: docker compose build
+    build: ./deploy/odoo
     depends_on:
       db:
         condition: service_healthy
@@ -23,7 +24,15 @@ services:
       HOST: db
       USER: odoo
       PASSWORD: ${DB_PASSWORD}
-    command: ["--", "-d", "${DB_NAME:-cm_dev}", "--db-filter=^${DB_NAME:-cm_dev}$$", "--dev=xml,reload"]
+      DB_NAME: ${DB_NAME:-cm_dev}
+    # First creates the database and installs the modules that are missing (seconds when there is nothing to do), then starts.
+    # Separate, because Odoo cannot install some views with --dev=xml.
+    command:
+      - sh
+      - -c
+      - |
+        /entrypoint.sh -- -d "$$DB_NAME" -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance,cm_quality,cm_documents --stop-after-init &&
+        exec /entrypoint.sh -- -d "$$DB_NAME" --db-filter="^$$DB_NAME$$" --dev=xml,reload
     ports:
       - "127.0.0.1:8069:8069" # localhost only
     volumes:
