@@ -1,6 +1,3 @@
-import '@fontsource/fira-sans/latin-400.css'
-import '@fontsource/fira-sans/latin-600.css'
-import '@fontsource/fira-sans/latin-700.css'
 import './styles.css'
 import './screens.css'
 import { createRoot } from 'react-dom/client'
