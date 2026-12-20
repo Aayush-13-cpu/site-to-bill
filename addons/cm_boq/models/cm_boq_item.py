@@ -15,10 +15,20 @@ UNIT_ALIASES = {
     **dict.fromkeys(["bag", "bags"], "cm_base.uom_bag"),
     **dict.fromkeys(["no", "nos", "each", "pcs", "set", "sets"], "uom.product_uom_unit"),
     **dict.fromkeys(["ls", "lumpsum", "job"], "cm_base.uom_lump_sum"),
-    **dict.fromkeys(["l", "ltr", "litre", "liter"], "uom.product_uom_litre"),
+    **dict.fromkeys(["l", "lit", "lits", "ltr", "ltrs", "litre", "liter"], "uom.product_uom_litre"),
     **dict.fromkeys(["hr", "hrs", "hour", "hours"], "uom.product_uom_hour"),
-    **dict.fromkeys(["day", "days"], "uom.product_uom_day"),
+    **dict.fromkeys(["day", "days", "md", "manday", "mandays"], "uom.product_uom_day"),
 }
+
+
+def find_uom(env, text):
+    """The Odoo unit for a unit as written in a BOQ; empty when it is not known."""
+    key = "".join((text or "").lower().split()).replace(".", "")
+    xmlid = UNIT_ALIASES.get(key)
+    if xmlid:
+        return env.ref(xmlid, raise_if_not_found=False) or env["uom.uom"]
+    clean = (text or "").strip()
+    return env["uom.uom"].search([("name", "=ilike", clean.replace("%", r"\%").replace("_", r"\_"))], limit=1) if clean else env["uom.uom"]
 
 
 class CmBoqItem(models.Model):
@@ -79,9 +89,7 @@ class CmBoqItem(models.Model):
     @api.depends("unit")
     def _compute_uom_id(self):
         for item in self:
-            key = "".join((item.unit or "").lower().split()).replace(".", "")
-            xmlid = UNIT_ALIASES.get(key)
-            item.uom_id = self.env.ref(xmlid, raise_if_not_found=False) if xmlid else False
+            item.uom_id = find_uom(self.env, item.unit)
 
     @api.depends("quantity", "rate")
     def _compute_amount(self):

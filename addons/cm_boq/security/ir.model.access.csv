@@ -7,3 +7,5 @@ access_cm_cost_code_qs,cm.cost.code qs,model_cm_cost_code,cm_base.group_qs,1,1,1
 access_cm_cost_code_pm,cm.cost.code project manager,model_cm_cost_code,cm_base.group_pm,1,1,1,1
 access_cm_recipe_line_munshi,cm.recipe.line munshi,model_cm_recipe_line,cm_base.group_munshi,1,0,0,0
 access_cm_recipe_line_qs,cm.recipe.line qs,model_cm_recipe_line,cm_base.group_qs,1,1,1,1
+access_cm_boq_import_qs,cm.boq.import qs,model_cm_boq_import,cm_base.group_qs,1,1,1,1
+access_cm_boq_import_line_qs,cm.boq.import.line qs,model_cm_boq_import_line,cm_base.group_qs,1,1,1,1

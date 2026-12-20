@@ -6,7 +6,7 @@ Promise: *Record once. Know daily. Bill faster.* Source concept: `Construction_S
 ## Status
 - New device? Set up with `README.md` first.
 - **Version 2.0.0-beta.2** (`CHANGELOG.md`, `docs/prd-v2/INTEGRATION_REPORT.md`). Requirement status: `docs/prd-v2/TRACEABILITY.md`.
-  - Base: `cm_base` (roles, locations, Nepali units, brand, approval-lock mixins), `cm_boq` (BOQ, cost codes, recipes, Excel import),
+  - Base: `cm_base` (roles, locations, Nepali units, brand, approval-lock mixins), `cm_boq` (BOQ, cost codes, recipes, BOQ upload from PDF/photo/Excel/CSV: `boq_reader.py`),
     `cm_audit` (hash-chained trail, checks, findings), `cm_dashboard` (Overview, Needs attention).
   - Site: `cm_dpr` (daily log, approval/lock, delays, EOT pack), `cm_planning`, `cm_labour` (attendance, wages, payroll),
     `cm_site_app` (sync API + offline phone app at `/site`, source `site-app/`, contract `docs/api/sync.md`).
@@ -65,11 +65,9 @@ Full skill routing (ECC + ui-ux-pro-max), by phase: `docs/SKILLS.md`.
 ```bash
 # Optional: Odoo source in odoo/ (git-ignored; README says how to get it). Update it:
 git -C odoo -c http.version=HTTP/1.1 pull --depth 1
-# Dev env (Docker: odoo:19.0 + postgres:16; secrets in .env, see .env.example)
-docker compose up -d                       # Odoo at http://127.0.0.1:8069
+# Dev env (Docker: deploy/odoo/Dockerfile = odoo:19.0 + Tesseract, Poppler, OpenCV; postgres:16; secrets in .env, see .env.example)
+docker compose up -d                       # Odoo at http://127.0.0.1:8069; first start creates the DB and installs all modules
 docker compose logs -f odoo
-# Create/init the dev DB once (no demo data; Odoo 19 default)
-docker compose run --rm odoo -- -d cm_dev -i base --stop-after-init
 # Install everything / upgrade everything (always -u cm_base: the others share its abstract models)
 docker compose run --rm odoo -- -d cm_dev -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance,cm_quality,cm_documents --stop-after-init
 docker compose run --rm odoo -- -d cm_dev -u cm_base --stop-after-init

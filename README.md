@@ -36,29 +36,8 @@ sed "s/change-me/$(openssl rand -hex 24)/" .env.example > .env
 sed "s/change-me/$(openssl rand -hex 24)/" config/odoo.conf.example > config/odoo.conf
 ```
 
-**2. Create the database and install the modules.** This takes a few minutes.
-
-```bash
-docker compose run --rm odoo -- -d cm_dev -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance,cm_quality,cm_documents --stop-after-init
-```
-
-**3. Set your admin password, the currency and the country.** Replace `choose-a-password` first.
-
-```bash
-docker compose run --rm -T odoo -- shell -d cm_dev --no-http <<'EOF'
-npr = env.ref("base.NPR")
-npr.active = True
-env.ref("base.main_company").write({"currency_id": npr.id, "country_id": env.ref("base.np").id})
-env.ref("base.user_admin").write({
-    "password": "choose-a-password",
-    "tz": "Asia/Kathmandu",
-    "group_ids": [(4, env.ref("cm_audit.group_auditor").id)],
-})
-env.cr.commit()
-EOF
-```
-
-**4. Start the app.**
+**2. Start the app.** The first start builds the image, creates the database and installs everything, with the company in Nepal and NPR.
+It takes a few minutes; follow it with `docker compose logs -f odoo`.
 
 ```bash
 docker compose up -d
@@ -66,10 +45,13 @@ docker compose up -d
 
 | Open | Address |
 |---|---|
-| Office (log in as `admin`) | http://127.0.0.1:8069 |
+| Office (log in as `admin`, password `admin`, and change it at once) | http://127.0.0.1:8069 |
 | Phone app | http://127.0.0.1:8069/site |
 
-The database starts empty. Create a project, add a site location and BOQ items, then record a daily log.
+**3. Set up the company once** in Construction > Configuration > Company Details.
+
+**4. For each project, upload its BOQ** in Construction > Upload BOQ: choose or create the project and add the PDF, Excel, CSV or photo.
+Review the items, correct what is marked, and click **Save to BOQ**. Units, cost codes and the first site are created for you.
 
 **5. Enter your business settings** in Configuration > Finance Setup. Tax rates, wage rates and approval limits are never guessed. A
 feature that needs one stops and names it.

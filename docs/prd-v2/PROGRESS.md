@@ -330,3 +330,11 @@ Joint exit gate (with B): Request → PO → partial receipt → issue → match
   exit gate (full requirement matrix, backup/restore/export, permission/offline regression, acceptance evidence
   — shared with B; B's own `INTEGRATION_REPORT.md` already covers most of this for the state before M11/M12/the
   two fixes landed, so a fresh joint pass is the only piece left, not new code).
+
+## 2026-12-20 — Owner request: BOQ upload, crusher app, equipment tab
+
+- `cm_boq/boq_reader.py` + `cm.boq.import`: ruled lines found with OpenCV, text from the PDF itself or Tesseract, Excel and CSV through the
+  same checks (quantity x rate = amount, printed total, missing item numbers). A person always reviews before saving.
+- Each item gets its own cost code with the same number (Q10 still open: regroup under Construction > Cost Codes when the structure is agreed).
+- Not read: tables without ruled lines in a PDF or photo, and scanned Nepali text (only the English model is installed).
+- Crusher is its own app for crusher managers; `group_pm` no longer implies `group_crusher`. Equipment tab with ownership and rental rate.

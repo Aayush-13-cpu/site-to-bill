@@ -39,8 +39,14 @@ prod() { docker compose -f docker-compose.yml -f docker-compose.prod.yml "$@"; }
 prod run --rm odoo -- -d site_to_bill -i cm_tender,cm_store,cm_store_procurement,cm_plant_finance,cm_quality,cm_documents --stop-after-init
 ```
 
-**5. Set the admin password, currency and country.** Use the script in the README's setup step 3, with `prod` instead of
-`docker compose` and `site_to_bill` instead of `cm_dev`.
+**5. Set the admin password** before the server is online. Replace `choose-a-password`. (Country Nepal and NPR are already set.)
+
+```bash
+prod run --rm -T odoo -- shell -d site_to_bill --no-http <<'EOS'
+env.ref("base.user_admin").write({"password": "choose-a-password", "group_ids": [(4, env.ref("cm_audit.group_auditor").id)]})
+env.cr.commit()
+EOS
+```
 
 **6. Start it.**
 
@@ -97,6 +103,7 @@ Practise this every few months. A backup that was never restored is only a hope.
 # 1. back up (see above)
 prod stop odoo
 git pull --ff-only
+prod build
 prod run --rm odoo -- -d site_to_bill -u cm_base --stop-after-init
 prod up -d
 ```
