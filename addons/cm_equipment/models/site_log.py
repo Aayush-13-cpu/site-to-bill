@@ -61,18 +61,18 @@ class CmEquipmentCostEntry(models.Model):
         """Create cost entries from approved DPR equipment lines and post them to the shared cost ledger."""
         for line in lines:
             eq = line.equipment_id
-            if not eq.hourly_cost:
+            rental = eq._cm_active_rental() if eq.ownership_type == "hired" else False
+            # An hourly rental rate is the charge when no hourly cost is set; day/month/trip rates are not converted.
+            rate = eq.hourly_cost or (rental.rate if rental and rental.basis == "hour" else 0.0)
+            if not rate:
                 continue
-            rental = self.env["cm.equipment.rental"].search(
-                [("equipment_id", "=", eq.id), ("state", "=", "active")], limit=1
-            )
-            if rental and eq.ownership_type == "hired":
+            if rental:
                 billed = rental.billed_hours(line.hours_worked or 0)
                 fuel_cost = 0.0  # wet hire: fuel in rate; dry hire: rate requires config (Q6)
             else:
                 billed = line.hours_worked or 0
                 fuel_cost = 0.0  # ponytail: fuel cost rate requires business config (Q6)
-            amount = billed * eq.hourly_cost + fuel_cost
+            amount = billed * rate + fuel_cost
             if not amount:
                 continue
             previous = self.env["cm.equipment.cost.entry"].search([("log_line_id", "=", line.id)], order="version desc", limit=1)
@@ -84,7 +84,7 @@ class CmEquipmentCostEntry(models.Model):
                 "date": line.log_id.date,
                 "equipment_id": eq.id,
                 "billed_hours": billed,
-                "hourly_cost": eq.hourly_cost,
+                "hourly_cost": rate,
                 "fuel_cost": fuel_cost,
                 "amount": amount,
                 "state": "posted",

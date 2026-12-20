@@ -215,3 +215,26 @@ class TestCrusher(TransactionCase):
         }])["results"]
         self.assertEqual(result["status"], "applied")
         self.assertAlmostEqual(stock.qty_on_hand, 5)
+
+    def test_crusher_page(self):
+        """One page per crusher: total stock, and dispatch pre-filled from a grade row."""
+        self._make_batch([("20mm", 40), ("dust", 5)]).action_confirm()
+        self.assertAlmostEqual(self.crusher_loc.crusher_stock_tonnes, 45)
+        row = self.crusher_loc.grade_stock_ids.filtered(lambda s: s.grade == "20mm")
+        self.assertEqual(row.action_cm_new_dispatch()["context"],
+                         {"default_location_id": self.crusher_loc.id, "default_grade": "20mm"})
+        view = self.env.ref("cm_crusher.view_cm_crusher_form")
+        self.assertIn("grade_stock_ids", self.env["cm.location"].get_view(view.id, "form")["arch"])
+
+    def test_each_manager_has_own_crusher_and_pm_has_no_crusher_app(self):
+        mine = new_test_user(self.env, "cr_mine", groups="cm_base.group_crusher")
+        other = new_test_user(self.env, "cr_other", groups="cm_base.group_crusher")
+        pm = new_test_user(self.env, "cr_pm", groups="cm_base.group_pm")
+        self.crusher_loc.user_ids = mine
+        batch = self._make_batch([("20mm", 10)])
+        Batch = self.env["cm.crusher.batch"]
+        self.assertEqual(Batch.with_user(mine).search([("id", "=", batch.id)]), batch)
+        self.assertFalse(Batch.with_user(other).search([("id", "=", batch.id)]))
+        menu = self.env.ref("cm_crusher.menu_crusher_root").id
+        self.assertIn(menu, self.env["ir.ui.menu"].with_user(mine)._visible_menu_ids())
+        self.assertNotIn(menu, self.env["ir.ui.menu"].with_user(pm)._visible_menu_ids())

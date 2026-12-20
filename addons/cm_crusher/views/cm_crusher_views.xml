@@ -175,13 +175,121 @@
         </field>
     </record>
 
-    <!-- Menus -->
-    <menuitem id="menu_crusher_root" name="Crusher" sequence="90" parent="stock.menu_stock_root"
-              action="action_cm_crusher_batch"/>
-    <menuitem id="menu_crusher_batches" name="Production Batches" sequence="1"
-              parent="menu_crusher_root" action="action_cm_crusher_batch"/>
-    <menuitem id="menu_crusher_dispatches" name="Dispatches" sequence="2"
-              parent="menu_crusher_root" action="action_cm_crusher_dispatch"/>
-    <menuitem id="menu_crusher_stock" name="Grade Stock" sequence="3"
-              parent="menu_crusher_root" action="action_cm_crusher_grade_stock"/>
+    <!-- One page per crusher: stock, production, dispatches, permit -->
+    <record id="view_cm_crusher_list" model="ir.ui.view">
+        <field name="name">cm.location.list.crusher</field>
+        <field name="model">cm.location</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name" string="Crusher"/>
+                <field name="project_id"/>
+                <field name="crusher_stock_tonnes"/>
+                <field name="permit_expiry"/>
+                <field name="permit_expiry_alert" string="Permit due" widget="boolean"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_cm_crusher_form" model="ir.ui.view">
+        <field name="name">cm.location.form.crusher.page</field>
+        <field name="model">cm.location</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Crusher">
+                <header>
+                    <button name="action_cm_new_batch" type="object" string="Record production" class="btn-primary" invisible="not id"/>
+                    <button name="action_cm_new_dispatch" type="object" string="Dispatch truck" invisible="not id"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name" placeholder="Crusher name"/></h1></div>
+                    <field name="site_type" invisible="1"/>
+                    <field name="company_currency_id" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="project_id"/>
+                            <field name="user_ids" widget="many2many_tags"/>
+                            <field name="crusher_stock_tonnes"/>
+                        </group>
+                        <group>
+                            <field name="permit_number"/>
+                            <field name="permit_expiry"/>
+                            <field name="days_until_permit_expiry" invisible="not permit_expiry"/>
+                            <field name="royalty_rate" widget="monetary"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Stock by grade" name="stock">
+                            <field name="grade_stock_ids" readonly="1">
+                                <list>
+                                    <field name="grade"/>
+                                    <field name="product_id"/>
+                                    <field name="qty_on_hand" sum="Total"/>
+                                    <button name="action_cm_new_dispatch" type="object" string="Dispatch" class="btn-link"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Production" name="production">
+                            <field name="batch_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="date_bs"/>
+                                    <field name="name"/>
+                                    <field name="raw_tonnes"/>
+                                    <field name="total_produced_tonnes"/>
+                                    <field name="run_hours"/>
+                                    <field name="breakdown_hours"/>
+                                    <field name="cost_per_tonne" widget="monetary"/>
+                                    <field name="state"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Dispatches" name="dispatches">
+                            <field name="dispatch_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="date_bs"/>
+                                    <field name="name"/>
+                                    <field name="vehicle"/>
+                                    <field name="grade"/>
+                                    <field name="tonnes"/>
+                                    <field name="destination_location_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_cm_crusher" model="ir.actions.act_window">
+        <field name="name">Crushers</field>
+        <field name="res_model">cm.location</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('site_type', '=', 'crusher'), '|', ('user_ids', '=', False), ('user_ids', 'in', uid)]</field>
+        <field name="context">{'default_site_type': 'crusher'}</field>
+    </record>
+    <record id="action_cm_crusher_list_view" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_cm_crusher"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_cm_crusher_list"/>
+        <field name="sequence">1</field>
+    </record>
+    <record id="action_cm_crusher_form_view" model="ir.actions.act_window.view">
+        <field name="act_window_id" ref="action_cm_crusher"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_cm_crusher_form"/>
+        <field name="sequence">2</field>
+    </record>
+
+    <!-- The crusher is its own app, for crusher managers; it is not part of the project manager's menus. -->
+    <menuitem id="menu_crusher_root" name="Crusher" sequence="2" groups="cm_base.group_crusher"
+              web_icon="cm_base,static/description/icon.png"/>
+    <menuitem id="menu_crusher_list" name="My Crushers" sequence="1" parent="menu_crusher_root" action="action_cm_crusher"/>
+    <menuitem id="menu_crusher_batches" name="Production" sequence="2" parent="menu_crusher_root" action="action_cm_crusher_batch"/>
+    <menuitem id="menu_crusher_dispatches" name="Dispatches" sequence="3" parent="menu_crusher_root" action="action_cm_crusher_dispatch"/>
+    <menuitem id="menu_crusher_stock" name="Grade Stock" sequence="4" parent="menu_crusher_root" action="action_cm_crusher_grade_stock"/>
 </odoo>
