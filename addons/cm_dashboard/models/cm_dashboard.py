@@ -21,7 +21,8 @@ class CmDashboard(models.AbstractModel):
         Log, Finding = self.env["cm.site.log"], self.env["cm.audit.finding"]
         items = self.env["cm.boq.item"].search([])
         recent = Log.search([("date", ">=", week[0])])
-        projects = (items.project_id | recent.project_id).sorted("name")
+        # Every project has a card, also a new one that still waits for its BOQ.
+        projects = self.env["project.project"].search([], order="name")
         by_day = {(log.project_id.id, log.date): log for log in recent}
         # A day only counts as "missing" once the site has started logging (same rule as the audit).
         first_log = {p.id: d for p, d in Log._read_group([("project_id", "in", projects.ids)], ["project_id"], ["date:min"])}
@@ -83,7 +84,7 @@ class CmDashboard(models.AbstractModel):
                                   "res_model": "cm.revision", "res_id": rev.id})
         if today.weekday() != SATURDAY:
             for card in cards:
-                if not card["today_state"]:
+                if not card["today_state"] and card["items"]:
                     attention.append({"kind": "missing", "risk": "low", "title": f"No daily log yet today: {card['name']}",
                                       "meta": "Today", "res_model": "project.project", "res_id": card["id"]})
 

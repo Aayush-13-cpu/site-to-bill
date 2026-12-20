@@ -16,12 +16,32 @@
                             (<t t-out="d.start or '?'"/> → <t t-out="d.end or '?'"/>)</span>
                     </p>
                 </div>
-                <button t-if="d.can_log" class="btn btn-primary" t-on-click="newLog">
+                <button t-if="d.can_log and !d.needs_boq" class="btn btn-primary" t-on-click="newLog">
                     <i class="fa fa-plus me-1" aria-hidden="true"/><t t-out="d.today_log_id ? 'Open today\'s log' : 'New daily log'"/>
                 </button>
             </header>
 
-            <section class="cm_strip" aria-label="Key figures">
+            <section class="cm_card o_cm_flow" aria-label="Project flow">
+                <div class="cm_card_head">
+                    <h2>Project flow</h2>
+                    <span t-if="nextStep" class="small text-muted">Next: <t t-out="nextStep.label"/></span>
+                </div>
+                <ol class="o_cm_flow_steps">
+                    <li t-foreach="d.flow" t-as="step" t-key="step.key">
+                        <button t-attf-class="o_cm_flow_step {{ step.count ? 'done' : '' }} {{ nextStep === step ? 'next' : '' }}"
+                                t-att-disabled="locked(step) ? 'disabled' : undefined" t-on-click="() => this.openStep(step)">
+                            <i t-attf-class="fa {{ step.count ? 'fa-check-circle' : nextStep === step ? 'fa-arrow-circle-right' : 'fa-circle-o' }}" aria-hidden="true"/>
+                            <span t-out="step.label"/>
+                            <small t-out="step.count or (locked(step) ? 'After the BOQ' : 'Not started')"/>
+                        </button>
+                    </li>
+                </ol>
+                <p t-if="d.needs_boq" class="px-3 pb-3 mb-0">Planning, daily logs, measurements and bills all work from the project's BOQ.
+                    <button class="btn btn-primary ms-2" t-on-click="uploadBoq"><i class="fa fa-upload me-1" aria-hidden="true"/>Upload BOQ</button>
+                </p>
+            </section>
+
+            <section t-if="!d.needs_boq" class="cm_strip" aria-label="Key figures">
                 <div t-if="f.budget" class="cm_figure">
                     <span class="cm_label">Budget used</span>
                     <span class="cm_value"><t t-out="f.budget.pct"/>%</span>
@@ -52,7 +72,7 @@
                 </button>
             </section>
 
-            <div class="row g-3">
+            <div t-if="!d.needs_boq" class="row g-3">
                 <div class="col-lg-7">
                     <section class="cm_card" aria-label="Upcoming schedule">
                         <div class="cm_card_head">

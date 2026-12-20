@@ -14,11 +14,30 @@
                         t-att-aria-label="state.collapsed ? 'Show menu' : 'Hide menu'">
                     <i t-att-class="state.collapsed ? 'fa fa-angle-double-right' : 'fa fa-angle-double-left'"/>
                 </button>
-                <input t-if="!state.collapsed" class="cm_side_search" type="search" placeholder="Search menu"
+                <input t-if="!state.collapsed and stage === 'ready'" class="cm_side_search" type="search" placeholder="Search menu"
                        aria-label="Search menu" t-model="state.query"/>
             </div>
             <nav t-if="!state.collapsed" class="cm_side_nav">
-                <t t-if="state.query.trim()">
+                <!-- set-up, one step at a time: company, then the first project -->
+                <t t-if="stage !== 'ready'">
+                    <div class="cm_side_head">Set up</div>
+                    <a t-if="companyMenu" href="#" class="cm_side_item" t-att-class="{ active: isActive(companyMenu) }"
+                       t-on-click.prevent="() => this.openMenu(companyMenu)">
+                        <i t-att-class="stage === 'company' ? 'fa fa-circle-o me-2' : 'fa fa-check-circle me-2'"/>1. Company details
+                    </a>
+                    <div t-elif="stage === 'company'" class="cm_side_hint px-3 py-2">The administrator sets up the company first.</div>
+                    <t t-if="stage === 'project'">
+                        <a t-if="state.setup.can_create" href="#" class="cm_side_item" t-on-click.prevent="newProject">
+                            <i class="fa fa-circle-o me-2"/>2. Create the first project
+                        </a>
+                        <div t-else="" class="cm_side_hint px-3 py-2">No project yet. The project manager creates it.</div>
+                    </t>
+                    <t t-if="settings.length">
+                        <div class="cm_side_head">Users</div>
+                        <t t-foreach="settings" t-as="m" t-key="m.id" t-call="cm_theme.SidebarItem"/>
+                    </t>
+                </t>
+                <t t-elif="state.query.trim()">
                     <a t-foreach="matches" t-as="m" t-key="m.id" href="#" class="cm_side_item"
                        t-on-click.prevent="() => this.openMenu(m)">
                         <span t-esc="m.name"/><small t-if="appName(m)" class="cm_side_hint" t-esc="appName(m)"/>
@@ -26,31 +45,55 @@
                     <div t-if="!matches.length" class="cm_side_hint px-3 py-2">No menu matches.</div>
                 </t>
                 <t t-elif="state.project">
-                    <a href="#" class="cm_side_item cm_side_back" t-on-click.prevent="leaveProject">
-                        <i class="fa fa-angle-left me-2"/>Back to app
+                    <a href="#" class="cm_side_item cm_side_back" t-on-click.prevent="backToCompany">
+                        <i class="fa fa-angle-left me-2"/>Company
                     </a>
                     <div class="cm_side_project" t-esc="state.project.name"/>
                     <a href="#" class="cm_side_item" t-att-class="{ active: state.active === 'overview' }"
-                       t-on-click.prevent="openOverview">Overview</a>
-                    <a t-foreach="screens" t-as="s" t-key="s.label" href="#" class="cm_side_item"
-                       t-att-class="{ active: state.active === 'p' + s.menu.id }"
-                       t-on-click.prevent="() => this.openScreen(s)" t-esc="s.label"/>
+                       t-on-click.prevent="openOverview">Dashboard</a>
+                    <t t-foreach="groups" t-as="g" t-key="g.name">
+                        <button class="cm_side_item cm_side_group" t-att-aria-expanded="state.section === g.name ? 'true' : 'false'"
+                                t-on-click="() => this.openSection(g.name)">
+                            <span t-esc="g.name"/>
+                            <i t-att-class="state.section === g.name ? 'fa fa-angle-down' : 'fa fa-angle-right'"/>
+                        </button>
+                        <div t-if="state.section === g.name" class="cm_side_children">
+                            <a t-if="g.details" href="#" class="cm_side_item" t-att-class="{ active: state.active === 'details' }"
+                               t-on-click.prevent="openDetails">Project details</a>
+                            <a t-foreach="g.screens" t-as="s" t-key="s.label" href="#" class="cm_side_item"
+                               t-att-class="{ active: state.active === 'p' + s.menu.id }"
+                               t-on-click.prevent="() => this.openScreen(s)" t-esc="s.label"/>
+                        </div>
+                    </t>
+                    <div t-if="needsBoq" class="cm_side_hint px-3 py-2">Upload the BOQ to open planning, site, money and records.</div>
                 </t>
                 <t t-else="">
                     <t t-if="root">
-                        <div class="cm_side_head" t-esc="root.name"/>
-                        <t t-foreach="root.childrenTree" t-as="m" t-key="m.id" t-call="cm_theme.SidebarItem"/>
+                        <t t-foreach="companySections" t-as="sec" t-key="sec.name || 'home'">
+                            <t t-if="!sec.name">
+                                <t t-foreach="sec.menus" t-as="m" t-key="m.id" t-call="cm_theme.SidebarItem"/>
+                            </t>
+                        </t>
                     </t>
-                    <t t-if="state.projects.length">
-                        <div class="cm_side_head">Projects</div>
-                        <a t-foreach="state.projects" t-as="p" t-key="p.id" href="#" class="cm_side_item"
-                           t-on-click.prevent="() => this.enterProject(p)">
-                            <i class="fa fa-building-o me-2"/><t t-esc="p.name"/>
-                        </a>
+                    <div class="cm_side_head">Projects</div>
+                    <a t-foreach="state.setup.projects" t-as="p" t-key="p.id" href="#" class="cm_side_item"
+                       t-on-click.prevent="() => this.enterProject(p)">
+                        <i class="fa fa-building-o me-2"/><t t-esc="p.name"/>
+                    </a>
+                    <a t-if="state.setup.can_create" href="#" class="cm_side_item" t-on-click.prevent="newProject">
+                        <i class="fa fa-plus me-2"/>New project
+                    </a>
+                    <t t-if="root">
+                        <t t-foreach="companySections" t-as="sec" t-key="sec.name || 'home'">
+                            <t t-if="sec.name">
+                                <div class="cm_side_head" t-esc="sec.name"/>
+                                <t t-foreach="sec.menus" t-as="m" t-key="m.id" t-call="cm_theme.SidebarItem"/>
+                            </t>
+                        </t>
                     </t>
                     <t t-if="otherApps.length">
                         <div class="cm_side_head">Other apps</div>
-                        <t t-foreach="otherApps" t-as="m" t-key="m.id" t-call="cm_theme.SidebarItem"/>
+                        <t t-foreach="outsideProject(otherApps)" t-as="m" t-key="m.id" t-call="cm_theme.SidebarItem"/>
                     </t>
                 </t>
             </nav>

@@ -47,6 +47,32 @@ export class CmProjectHome extends CmScreen {
     async load() {
         this.state.data = await this.orm.call("cm.dashboard", "get_project_home", [this.projectId]);
         this.env.config.setDisplayName?.(this.state.data.name); // the breadcrumb, also after a reload
+        this.env.bus.trigger("CM:PROJECT", { id: this.state.data.id, name: this.state.data.name });
+    }
+
+    get nextStep() {
+        return this.state.data.flow.find((s) => !s.count);
+    }
+
+    /** Work that needs the BOQ waits for it. */
+    locked(step) {
+        return this.state.data.needs_boq && !["locations", "contract", "boq"].includes(step.key);
+    }
+
+    /** A step with records opens them; an empty one opens what starts it. */
+    openStep(step) {
+        const d = this.state.data;
+        if (step.count) {
+            this.openList(`${step.label} · ${d.name}`, step.model, [["project_id", "=", d.id]], { default_project_id: d.id });
+        } else if (step.key === "boq") {
+            this.uploadBoq();
+        } else if (step.can_create) {
+            this.open(step.model, false, { default_project_id: d.id });
+        }
+    }
+
+    uploadBoq() {
+        this.open("cm.boq.import", false, { default_project_id: this.state.data.id });
     }
 
     get schedule() {
