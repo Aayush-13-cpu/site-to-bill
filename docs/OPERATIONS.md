@@ -59,6 +59,30 @@ Open `https://app.example.com`. Caddy gets the certificate by itself. The phone 
 **7. Fill in the business settings** under Configuration > Finance Setup. The software never guesses a tax, wage or approval limit. A
 feature that needs one stops and names it.
 
+## Automatic deployment from GitHub
+
+When CI passes on `main`, the Release workflow moves the `production` branch to that commit. The server checks that branch every
+two minutes, backs up the database, upgrades and restarts (`scripts/deploy.sh`). GitHub holds no key for the server.
+
+Set up once, as root, on a server with Docker, Compose, Git, `unzip` and `openssl`:
+
+```bash
+git clone https://github.com/Aayush-13-cpu/site-to-bill.git /srv/site-to-bill && cd /srv/site-to-bill
+sed "s/change-me/$(openssl rand -hex 24)/" .env.example > .env
+sed "s/change-me/$(openssl rand -hex 24)/" config/odoo.conf.example > config/odoo.conf
+sed -i 's/^DB_NAME=.*/DB_NAME=site_to_bill/' .env
+printf 'SITE_DOMAIN=app.example.com\n' >> .env
+scripts/deploy.sh                       # first install; the admin password is written to ./admin-password
+cp deploy/systemd/site-to-bill-deploy.* /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now site-to-bill-deploy.timer
+```
+
+**Without a domain** (plain `http://SERVER-IP/odoo`), also add `CADDYFILE=Caddyfile.http` to `.env` before the first install.
+Passwords then travel unencrypted and phones cannot work offline, so use it only until there is a domain.
+
+Watch it with `journalctl -u site-to-bill-deploy -n 100`. A release that failed leaves the previous version running and is not
+retried; delete `.failed` to try again. A failed database upgrade may need [Restore](#restore).
+
 ## Backup
 
 One file holds the database and all photos and attachments.

@@ -26,3 +26,9 @@ site-app/dist/
 /docs/book/
 # Backups hold private data
 /backups/
+
+# server-only files written by scripts/deploy.sh
+.deployed
+.failed
+.deploy.lock
+admin-password

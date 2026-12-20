@@ -1,0 +1,18 @@
+name: Release
+# When CI passes on main, move the `production` branch there. The server pulls that branch itself
+# (scripts/deploy.sh), so GitHub holds no key or password for the server.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ github.event.workflow_run.head_sha }}", fetch-depth: 0}
+      - run: git push origin HEAD:refs/heads/production
