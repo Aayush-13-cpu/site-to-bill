@@ -53,7 +53,7 @@ class CmRequisition(models.Model):
     @api.depends("boq_item_id", "line_ids.quantity", "line_ids.product_id")
     def _compute_budget(self):
         for req in self:
-            left = req.boq_item_id._cm_budget_left()
+            left = req.boq_item_id._cm_budget_left() if req.boq_item_id else None  # a new form has no work item yet
             req.budget_known = left is not None
             req.budget_left = left or 0.0
             req.estimated_cost = sum(line.estimated_cost for line in req.line_ids)

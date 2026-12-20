@@ -1,6 +1,7 @@
 // Left sidebar for the office app (replaces the top menu bar from 992px up). Two modes, like the reference layout:
 // company mode (our menus and the other apps) and project mode (one project's screens, already filtered).
 import { Component, onWillStart, useState } from "@odoo/owl";
+import { makeContext } from "@web/core/context";
 import { Domain } from "@web/core/domain";
 import { rpc, rpcBus } from "@web/core/network/rpc";
 import { registry } from "@web/core/registry";
@@ -345,6 +346,11 @@ export class CmSidebar extends Component {
         }
         action.domain = Domain.and([action.domain || [], [[s.field, "=", id]]]).toString();
         action.display_name = `${action.display_name || action.name} · ${this.state.project.name}`;
+        // Grouping by project says nothing inside one project, and the collapsed group made "New" forget the project.
+        const context = makeContext([action.context || {}, ctx]);
+        delete context.search_default_g_project;
+        delete context.search_default_group_project;
+        action.context = context;
         await this.action.doAction(action, { clearBreadcrumbs: true, additionalContext: ctx });
         this.menus.setCurrentMenu(s.menu);
         this.state.screen = s.menu.id;
