@@ -109,12 +109,14 @@ patch(ControlPanel.prototype, {
     async cmLoad() {
         const { model, state, amount } = this.cmPage;
         try {
-            if (!fieldsCache.has(model)) {
-                fieldsCache.set(model, this.cmOrm.call(model, "fields_get", [[state, amount].filter(Boolean)], {
+            // cache the answer, never the promise: this orm's promises stay pending once the panel is destroyed
+            let fields = fieldsCache.get(model);
+            if (!fields) {
+                fields = await this.cmOrm.call(model, "fields_get", [[state, amount].filter(Boolean)], {
                     attributes: ["string", "selection"],
-                }));
+                });
+                fieldsCache.set(model, fields);
             }
-            const fields = await fieldsCache.get(model);
             const groups = await this.cmOrm.formattedReadGroup(
                 model,
                 this.env.searchModel.globalDomain,
