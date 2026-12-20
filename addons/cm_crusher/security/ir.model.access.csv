@@ -7,3 +7,5 @@ access_cm_crusher_grade_stock,cm.crusher.grade.stock,model_cm_crusher_grade_stoc
 access_cm_crusher_grade_stock_pm,cm.crusher.grade.stock pm,model_cm_crusher_grade_stock,cm_base.group_pm,1,1,1,0
 access_cm_crusher_dispatch_supervisor,cm.crusher.dispatch supervisor,model_cm_crusher_dispatch,cm_base.group_crusher,1,1,1,0
 access_cm_crusher_dispatch_user,cm.crusher.dispatch user,model_cm_crusher_dispatch,base.group_user,1,0,0,0
+access_cm_location_crusher_manager,cm.location crusher manager,cm_base.model_cm_location,cm_base.group_crusher,1,1,1,0
+access_cm_crusher_grade_stock_manager,cm.crusher.grade.stock manager,model_cm_crusher_grade_stock,cm_base.group_crusher,1,1,1,0

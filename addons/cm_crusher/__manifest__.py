@@ -1,7 +1,7 @@
 {
     "name": "Construction Crusher",
     "summary": "Crusher production batches, dispatch, grade stock, cost per tonne (PRD v2 M07)",
-    "version": "19.0.1.3.0",
+    "version": "19.0.1.4.0",
     "category": "Inventory/Inventory",
     "author": "Site-to-Bill",
     "license": "LGPL-3",

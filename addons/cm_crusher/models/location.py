@@ -1,4 +1,5 @@
 from odoo import _, api, fields, models
+from odoo.exceptions import AccessError
 
 
 class CmLocation(models.Model):
@@ -12,6 +13,35 @@ class CmLocation(models.Model):
         while top.parent_id:
             top = top.parent_id
         return self.env["stock.warehouse"].sudo().search([("cm_location_id", "=", top.id)], limit=1) if top else self.env["stock.warehouse"]
+
+    # The crusher manager's write right on locations is for their own crushers only. It is checked here because
+    # record rules of the roles they also hold (munshi) would allow any visible location.
+    def _cm_crusher_manager_only(self):
+        user = self.env.user
+        return not self.env.su and user.has_group("cm_base.group_crusher") and not user.has_group("cm_base.group_site_engineer")
+
+    def _cm_check_own_crusher(self):
+        if any(loc.site_type != "crusher" or (loc.user_ids and self.env.user not in loc.user_ids) for loc in self):
+            raise AccessError(_("A crusher manager can change their own crusher only."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self._cm_crusher_manager_only():
+            return super().create(vals_list)
+        vals_list = [{**vals, "user_ids": [(6, 0, self.env.uid and [self.env.uid])]} for vals in vals_list]
+        records = super().create(vals_list)
+        records._cm_check_own_crusher()
+        return records
+
+    def write(self, vals):
+        if not self._cm_crusher_manager_only():
+            return super().write(vals)
+        if {"user_ids", "parent_id"} & set(vals):
+            raise AccessError(_("The office decides who manages a crusher."))
+        self._cm_check_own_crusher()
+        result = super().write(vals)
+        self._cm_check_own_crusher()
+        return result
 
     grade_stock_ids = fields.One2many("cm.crusher.grade.stock", "location_id", "Stock by grade")
     batch_ids = fields.One2many("cm.crusher.batch", "location_id", "Production")

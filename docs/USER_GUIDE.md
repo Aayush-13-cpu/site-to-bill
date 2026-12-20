@@ -56,7 +56,8 @@ logs, measurement entries and submitted bills. A certified bill stays final: cor
 The office gives you the role **Crusher Manager** and assigns you to your crusher (Site Locations > the crusher > Assigned users). You see
 only your own crusher, in the **Crusher** app. A project manager does not have this app.
 
-1. **Crusher > My Crushers:** open your crusher to see stock by grade, production, dispatches and the permit.
+1. **Crusher > My Crushers:** open your crusher to see stock by grade, production, dispatches and the permit. You can edit its name, permit,
+   royalty and the material of each grade, add grades, and add a new crusher. Only the office changes who manages it.
 2. **Record production:** enter the raw material, the grades produced and the running hours, then confirm.
 3. **Dispatch** on a grade, or **Dispatch truck:** enter the truck and the tonnes. The site store receives the same load.
 

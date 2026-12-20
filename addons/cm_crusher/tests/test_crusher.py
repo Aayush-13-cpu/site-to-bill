@@ -1,6 +1,6 @@
 from odoo.tests.common import TransactionCase
 from odoo.tests import new_test_user
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 
 class TestCrusher(TransactionCase):
@@ -238,3 +238,24 @@ class TestCrusher(TransactionCase):
         menu = self.env.ref("cm_crusher.menu_crusher_root").id
         self.assertIn(menu, self.env["ir.ui.menu"].with_user(mine)._visible_menu_ids())
         self.assertNotIn(menu, self.env["ir.ui.menu"].with_user(pm)._visible_menu_ids())
+
+    def test_manager_manages_own_crusher_only(self):
+        mine = new_test_user(self.env, "cr_boss", groups="cm_base.group_crusher")
+        other = new_test_user(self.env, "cr_else", groups="cm_base.group_crusher")
+        self.crusher_loc.user_ids = mine
+        crusher = self.crusher_loc.with_user(mine)
+        crusher.write({"permit_number": "EXT-009", "royalty_rate": 75})
+        crusher.write({"grade_stock_ids": [(0, 0, {"grade": "40mm"})]})
+        new = self.env["cm.location"].with_user(mine).create(
+            {"name": "Second Crusher", "project_id": self.project.id, "site_type": "crusher"})
+        self.assertEqual(new.sudo().user_ids, mine)
+        site = self.env["cm.location"].create({"name": "A Site", "project_id": self.project.id})
+        for forbidden in (lambda: self.crusher_loc.with_user(other).write({"royalty_rate": 1}),
+                          lambda: crusher.write({"user_ids": [(4, other.id)]}),
+                          lambda: crusher.write({"site_type": "site"}),
+                          lambda: site.with_user(mine).write({"name": "Mine now"}),
+                          lambda: self.env["cm.location"].with_user(mine).create({"name": "B Site", "project_id": self.project.id})):
+            with self.assertRaises(AccessError), self.cr.savepoint():
+                forbidden()
+        # what the dispatch form needs
+        self.env["cm.boq.item"].with_user(mine).search([], limit=1).mapped("name")
