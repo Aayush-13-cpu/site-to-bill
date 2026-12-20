@@ -29,7 +29,8 @@
                     </div>
                     <group>
                         <group>
-                            <field name="project_id" readonly="state not in ('draft', 'failed')"/>
+                            <field name="project_id" force_save="1" options="{'no_create': True}"
+                                   readonly="state not in ('draft', 'failed') or context.get('default_project_id')"/>
                             <field name="file" filename="file_name" readonly="state not in ('draft', 'failed')"
                                    options="{'accepted_file_extensions': '.pdf,.xlsx,.xls,.csv,.jpg,.jpeg,.png'}"/>
                             <field name="file_name" invisible="1"/>
@@ -80,7 +81,7 @@
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Upload the contract BOQ</p>
-            <p>Choose or create the project and add the PDF, Excel, CSV or photo. Items, units, cost codes and the first site are created for you.</p>
+            <p>Choose the project and add the PDF, Excel, CSV or photo. Items, units, cost codes and the first site are created for you.</p>
         </field>
     </record>
 

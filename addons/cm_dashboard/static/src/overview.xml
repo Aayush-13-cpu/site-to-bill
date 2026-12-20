@@ -5,15 +5,12 @@
             <t t-set="d" t-value="state.data"/>
             <header class="cm_page_head">
                 <div>
-                    <h1>Construction Overview</h1>
-                    <p class="cm_sub"><t t-out="d.kpis.projects"/> projects · <t t-out="d.today_bs"/> BS (<t t-out="d.today"/>)</p>
+                    <h1>Company dashboard</h1>
+                    <p class="cm_sub"><t t-out="d.kpis.projects"/> <t t-out="d.kpis.projects === 1 ? 'project' : 'projects'"/> · <t t-out="d.today_bs"/> BS (<t t-out="d.today"/>)</p>
                 </div>
                 <div class="o_cm_dash_actions">
-                    <button class="btn btn-primary" t-on-click="() => this.newRecord('cm.site.log')">
-                        <i class="fa fa-plus me-1" aria-hidden="true"/>New daily log
-                    </button>
-                    <button class="btn btn-secondary" t-on-click="() => this.newRecord('cm.revision')">
-                        <i class="fa fa-history me-1" aria-hidden="true"/>Ask for a revision
+                    <button class="btn btn-primary" t-on-click="() => this.newRecord('project.project')">
+                        <i class="fa fa-plus me-1" aria-hidden="true"/>New project
                     </button>
                     <button t-if="d.user.is_auditor" class="btn btn-secondary" t-on-click="() => this.newRecord('cm.audit.run')">
                         <i class="fa fa-shield me-1" aria-hidden="true"/>Run audit
@@ -81,7 +78,7 @@
             <div class="o_cm_grid">
                 <section class="o_cm_projects" aria-label="Projects">
                     <h2>Projects</h2>
-                    <p t-if="!d.projects.length" class="o_cm_empty">No construction projects yet. Create a project and import its BOQ.</p>
+                    <p t-if="!d.projects.length" class="o_cm_empty">No projects yet. Create a project, then upload its BOQ.</p>
                     <article t-foreach="d.projects" t-as="p" t-key="p.id" class="cm_card o_cm_card">
                         <div class="o_cm_card_head">
                             <h3><button class="btn btn-link p-0 fw-bold text-start" t-on-click="() => this.openProjectHome(p)"
@@ -90,6 +87,10 @@
                                 <i class="fa fa-exclamation-triangle" aria-hidden="true"/> <t t-out="p.high_findings"/> high risk
                             </span>
                         </div>
+                        <p t-if="!p.items" class="o_cm_progress_text">
+                            No BOQ yet. Open the project to upload it.
+                        </p>
+                        <t t-else="">
                         <div class="o_cm_progress" role="progressbar" t-att-aria-valuenow="p.progress"
                              aria-valuemin="0" aria-valuemax="100" t-att-aria-label="'Progress ' + p.progress + '%'">
                             <div class="o_cm_progress_bar" t-att-style="barWidth(p.progress)"/>
@@ -106,10 +107,10 @@
                                 <i t-attf-class="fa {{ dayState[day.state].icon }}" aria-hidden="true"/>
                             </button>
                         </div>
+                        </t>
                         <div class="o_cm_card_foot">
-                            <button class="btn btn-link" t-on-click="() => this.openProjectHome(p)">Project home</button>
+                            <button class="btn btn-link" t-on-click="() => this.openProjectHome(p)">Project dashboard</button>
                             <button class="btn btn-link" t-on-click="() => this.openProjectLogs(p)">Daily logs</button>
-                            <button class="btn btn-link" t-on-click="() => this.openProjectBoq(p)">BOQ (<t t-out="p.items"/>)</button>
                             <button class="btn btn-link" t-on-click="() => this.openProjectFindings(p)">Findings (<t t-out="p.open_findings"/>)</button>
                         </div>
                     </article>

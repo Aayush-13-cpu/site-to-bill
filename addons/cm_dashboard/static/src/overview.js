@@ -50,6 +50,7 @@ export class ConstructionOverview extends Component {
     }
 
     async load() {
+        this.env.bus.trigger("CM:PROJECT", null);
         this.state.data = await this.orm.call("cm.dashboard", "get_overview", []);
     }
 
@@ -111,10 +112,6 @@ export class ConstructionOverview extends Component {
     }
     openProjectLogs(card) {
         this.openList(`Daily logs · ${card.name}`, "cm.site.log", [["project_id", "=", card.id]], { default_project_id: card.id });
-    }
-    openProjectBoq(card) {
-        this.openList(`BOQ · ${card.name}`, "cm.boq.item", [["project_id", "=", card.id]],
-            { default_project_id: card.id, search_default_group_section: 1 });
     }
     openProjectFindings(card) {
         this.openList(`Findings · ${card.name}`, "cm.audit.finding", [["project_id", "=", card.id], ["state", "!=", "closed"]]);

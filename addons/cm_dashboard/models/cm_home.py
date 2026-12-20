@@ -101,6 +101,18 @@ class CmDashboard(models.AbstractModel):
         return out
 
     @api.model
+    def _cm_flow(self, project_id):
+        """The project's steps in work order, for the steps this user may read. Done = something is recorded."""
+        steps = [("locations", _("Site locations"), "cm.location"), ("contract", _("Contract"), "cm.contract"),
+                 ("boq", _("BOQ"), "cm.boq.item"),
+                 ("schedule", _("Schedule"), "cm.activity"), ("materials", _("Material requests"), "cm.requisition"),
+                 ("logs", _("Daily logs"), "cm.site.log"), ("measure", _("Measurement book"), "cm.measurement"),
+                 ("bills", _("RA bills"), "cm.bill")]
+        return [{"key": key, "label": label, "model": model, "can_create": self.env[model].has_access("create"),
+                 "count": self.env[model].search_count([("project_id", "=", project_id)])}
+                for key, label, model in steps if model in self.env and self.env[model].has_access("read")]
+
+    @api.model
     def get_project_home(self, project_id):
         """One project's home screen, read as the current user. Raises if the user may not read the project."""
         project = self.env["project.project"].browse(int(project_id))
@@ -168,6 +180,7 @@ class CmDashboard(models.AbstractModel):
             "locations": ", ".join(head["cm_location_ids"].mapped("name")) if "cm_location_ids" in head else "",
             "start": str(start) if start else "", "start_bs": format_bs(start), "end": str(end) if end else "", "end_bs": format_bs(end),
             "today": str(today), "week_start": str(week_start), "today_log_id": today_logs[:1].id or False,
-            "can_log": Log.has_access("create"), "boq_value": boq_value,
+            "can_log": Log.has_access("create"), "flow": self._cm_flow(pid), "boq_value": boq_value,
+            "needs_boq": not items and env["cm.boq.import"].has_access("create"),
             "figures": figures, "schedule": schedule, "attention": attention, "currency": self._cm_currency(),
         }
