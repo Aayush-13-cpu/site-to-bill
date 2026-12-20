@@ -1,0 +1,101 @@
+// Office theme. Colours from design-system/site-to-bill/MASTER.md (contrast-checked), layout from docs/ui-reference.
+:root {
+    --cm-bg: #F6F5F2;
+    --cm-card: #FFFFFF;
+    --cm-muted-bg: #F1EEEA;
+    --cm-ink: #1C2023;
+    --cm-muted: #5F6367;
+    --cm-border: #E3E0D9;
+    --cm-accent: #B34B00;
+    --cm-green: #1E6B3A;  --cm-green-bg: #E2F2E8;
+    --cm-amber: #7A5600;  --cm-amber-bg: #FFF0C9;
+    --cm-red: #B3261E;    --cm-red-bg: #FBE5E3;
+    --cm-blue: #1F4E8C;   --cm-blue-bg: #E4ECF8;
+    --cm-radius: 10px;
+}
+
+// ---- Standard Odoo screens ----
+.o_web_client { background: var(--cm-bg); color: var(--cm-ink); }
+.o_control_panel { background: var(--cm-bg) !important; border-bottom-color: var(--cm-border) !important; }
+.o_content { background: var(--cm-bg); }
+
+.o_list_view .o_list_renderer {
+    margin: 16px; width: auto; background: var(--cm-card);
+    border: 1px solid var(--cm-border); border-radius: var(--cm-radius);
+    .o_list_table { margin: 0; }
+    thead th {
+        background: var(--cm-muted-bg); color: var(--cm-muted);
+        font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+    }
+    tbody td { padding-top: 10px; padding-bottom: 10px; }
+    .o_list_number { font-variant-numeric: tabular-nums; }
+}
+.o_form_view .o_form_sheet { border: 1px solid var(--cm-border) !important; border-radius: var(--cm-radius) !important; }
+.o_kanban_renderer .o_kanban_record:not(.o_kanban_ghost) { border-color: var(--cm-border); border-radius: var(--cm-radius); }
+.o_web_client .btn { border-radius: 8px; }
+.o_web_client .badge { border-radius: 6px; font-weight: 600; }
+.o_web_client .badge.text-bg-success { background: var(--cm-green-bg) !important; color: var(--cm-green) !important; }
+.o_web_client .badge.text-bg-warning { background: var(--cm-amber-bg) !important; color: var(--cm-amber) !important; }
+.o_web_client .badge.text-bg-danger { background: var(--cm-red-bg) !important; color: var(--cm-red) !important; }
+.o_web_client .badge.text-bg-info { background: var(--cm-blue-bg) !important; color: var(--cm-blue) !important; }
+
+// ---- Page parts for our own screens (client actions) ----
+// Recipe: .cm_page > .cm_page_head, .cm_filters, .cm_strip, .cm_card (with .cm_table or .cm_empty)
+.cm_page { height: 100%; overflow: auto; padding: 24px 32px 48px; background: var(--cm-bg); color: var(--cm-ink); font-variant-numeric: tabular-nums; }
+.cm_page_head {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px;
+    h1 { margin: 0; font-size: 1.45rem; font-weight: 600; letter-spacing: -0.02em; }
+    .cm_sub { margin: 4px 0 0; color: var(--cm-muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+}
+.cm_filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+// joined figure strip; the first figure is the important one
+.cm_strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1px; margin-bottom: 16px;
+    background: var(--cm-border); border: 1px solid var(--cm-border); border-radius: var(--cm-radius); overflow: hidden;
+}
+.cm_figure {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px;
+    background: var(--cm-card); border: 0; text-align: left; color: inherit;
+    &:first-child { background: var(--cm-muted-bg); }
+    &.cm_link:hover { background: var(--cm-muted-bg); cursor: pointer; }
+    .cm_label { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cm-muted); }
+    .cm_value { font-size: 1.5rem; font-weight: 600; line-height: 1.15; }
+    .cm_note { font-size: 0.8rem; color: var(--cm-muted); }
+}
+
+.cm_card { background: var(--cm-card); border: 1px solid var(--cm-border); border-radius: var(--cm-radius); overflow: hidden; margin-bottom: 16px; }
+.cm_card_head {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--cm-border);
+    h2 { margin: 0; font-size: 0.95rem; font-weight: 600; }
+}
+.cm_table {
+    width: 100%;
+    th { background: var(--cm-muted-bg); color: var(--cm-muted); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 9px 16px; }
+    td { padding: 11px 16px; border-top: 1px solid var(--cm-border); vertical-align: middle; }
+    tbody tr.cm_link:hover { background: var(--cm-bg); cursor: pointer; }
+    .cm_num { text-align: right; white-space: nowrap; }
+}
+// one line of "Needs attention": coloured edge, title, reason, action
+.cm_row {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px;
+    background: transparent; border: 0; border-top: 1px solid var(--cm-border); border-left: 3px solid var(--cm-blue); text-align: left; color: inherit;
+    &.cm_high { border-left-color: var(--cm-red); }
+    &.cm_medium { border-left-color: var(--cm-amber); }
+    &:hover { background: var(--cm-bg); }
+    strong { display: block; }
+    small { color: var(--cm-muted); }
+    .cm_action { color: var(--cm-accent); font-weight: 600; white-space: nowrap; }
+}
+.cm_badge {
+    display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; white-space: nowrap;
+    background: var(--cm-muted-bg); color: var(--cm-muted);
+    &.cm_green { background: var(--cm-green-bg); color: var(--cm-green); }
+    &.cm_amber { background: var(--cm-amber-bg); color: var(--cm-amber); }
+    &.cm_red { background: var(--cm-red-bg); color: var(--cm-red); }
+    &.cm_blue { background: var(--cm-blue-bg); color: var(--cm-blue); }
+}
+.cm_empty { padding: 32px 16px; text-align: center; color: var(--cm-muted); strong { display: block; color: var(--cm-ink); } }
+.cm_page button:focus-visible, .cm_page [tabindex]:focus-visible { outline: 3px solid var(--cm-accent); outline-offset: -3px; }
+
+@media (max-width: 768px) { .cm_page { padding: 16px; } }

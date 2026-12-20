@@ -1,15 +1,12 @@
-// Tokens from design-system/site-to-bill/MASTER.md (contrast-checked).
+// Neutrals come from cm_theme; accents match design-system/site-to-bill/MASTER.md.
 .o_cm_dash {
-    --cm-navy: #0b1f33;
-    --cm-amber: #f59e0b;
-    --cm-amber-text: #b45309;
-    --cm-teal: #0f766e;
-    --cm-danger: #b91c1c;
-    --cm-success: #15803d;
-    --cm-info: #0369a1;
-    --cm-muted: #475569;
-    --cm-border: #d7dee6;
-    --cm-bg: #f6f8fa;
+    --cm-navy: #1C2023;
+    --cm-amber: #7A5600;
+    --cm-amber-text: #7A5600;
+    --cm-teal: #B34B00;
+    --cm-danger: #B3261E;
+    --cm-success: #1E6B3A;
+    --cm-info: #1F4E8C;
     background: var(--cm-bg);
     padding: 16px 24px 32px;
     font-variant-numeric: tabular-nums;
@@ -45,7 +42,7 @@
     padding: 2px 10px; min-height: 26px; font-size: 0.75rem; font-weight: 700; white-space: nowrap;
     &.danger { background: #fee2e2; color: var(--cm-danger); }
     &.warn { background: #fef3c7; color: var(--cm-amber-text); }
-    &.info { background: #ccfbf1; color: var(--cm-teal); }
+    &.info { background: var(--cm-blue-bg, #E4ECF8); color: var(--cm-info); }
 }
 
 .o_cm_grid {
