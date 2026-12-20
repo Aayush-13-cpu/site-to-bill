@@ -21,10 +21,8 @@ def _project(record):
     """The project a record belongs to, or an empty recordset."""
     if record._name == "project.project":
         return record
-    for name in ("project_id", "cm_project_id", "destination_project_id"):
-        if name in record._fields:
-            return record[name]
-    return record.env["project.project"]
+    found = (record[name] for name in ("project_id", "cm_project_id", "destination_project_id") if name in record._fields)
+    return next((p for p in found if p), record.env["project.project"])
 
 
 class CmDashboard(models.AbstractModel):
@@ -63,7 +61,7 @@ class CmDashboard(models.AbstractModel):
                 rows.append({
                     "key": f"{model}-{rec.id}", "type": kind, "name": rec.display_name, "why": why,
                     "by": who.name if who else "", "project": project.display_name or "", "project_id": project.id or False,
-                    "days": (now - since).days if since else 0, "amount": rec[amount] if amount else None,
+                    "days": (now - since).days if since else 0, "amount": (rec[amount] or None) if amount else None,
                     "res_model": model, "res_id": rec.id,
                 })
         rows.sort(key=lambda r: -r["days"])

@@ -46,6 +46,7 @@ export class CmProjectHome extends CmScreen {
 
     async load() {
         this.state.data = await this.orm.call("cm.dashboard", "get_project_home", [this.projectId]);
+        this.env.config.setDisplayName?.(this.state.data.name); // the breadcrumb, also after a reload
     }
 
     get schedule() {

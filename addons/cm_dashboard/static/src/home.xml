@@ -70,7 +70,7 @@
                             <strong>Nothing to show.</strong>
                             <t t-if="!d.schedule.length">Add activities to the schedule to see what comes next.</t>
                         </div>
-                        <table t-else="" class="cm_table">
+                        <div t-else="" class="table-responsive"><table class="cm_table">
                             <thead><tr><th>Activity</th><th>Start</th><th>Finish</th><th class="cm_num">Done</th><th class="cm_num">Planned</th><th>Status</th></tr></thead>
                             <tbody>
                                 <tr t-foreach="schedule" t-as="r" t-key="r.id" class="cm_link" tabindex="0"
@@ -83,7 +83,7 @@
                                     <td><span t-attf-class="cm_badge {{ r.delayed ? 'cm_amber' : 'cm_green' }}" t-out="r.delayed ? 'Behind plan' : 'On track'"/></td>
                                 </tr>
                             </tbody>
-                        </table>
+                        </table></div>
                     </section>
                 </div>
                 <div class="col-lg-5">
@@ -133,7 +133,7 @@
                     <i class="fa fa-inbox fa-2x mb-2" aria-hidden="true"/>
                     <strong>Nothing waits for you.</strong>New requests for your approval appear here.
                 </div>
-                <table t-else="" class="cm_table">
+                <div t-else="" class="table-responsive"><table class="cm_table">
                     <thead><tr><th>Name</th><th>Why</th><th>Project</th><th class="cm_num">Waiting</th><th class="cm_num">Amount</th></tr></thead>
                     <tbody>
                         <tr t-foreach="rows" t-as="r" t-key="r.key" class="cm_link" tabindex="0"
@@ -145,7 +145,7 @@
                             <td class="cm_num" t-out="money(r.amount)"/>
                         </tr>
                     </tbody>
-                </table>
+                </table></div>
             </section>
         </div>
     </t>
