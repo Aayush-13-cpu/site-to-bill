@@ -1,7 +1,7 @@
 from datetime import timedelta
 
 from odoo.exceptions import AccessError, UserError, ValidationError
-from odoo.tests import tagged
+from odoo.tests import Form, tagged
 
 from .common import ProcurementCase
 
@@ -90,6 +90,10 @@ class TestProcurement(ProcurementCase):
         self.env.company.cm_price_jump_pct = 10
         self.env.invalidate_all()
         self.assertTrue(quote.cm_price_warning)
+
+    def test_new_request_form_opens_before_a_work_item_is_chosen(self):
+        form = Form(self.env["cm.requisition"].with_context(default_project_id=self.project.id))
+        self.assertFalse(form.budget_known)
 
     def test_budget_left_counts_orders_once(self):
         self.assertEqual(self.item._cm_budget_left(), 1200000)

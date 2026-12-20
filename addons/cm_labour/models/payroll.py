@@ -51,7 +51,8 @@ class CmPayroll(models.Model):
     @api.depends("date_from", "date_to", "project_id")
     def _compute_name(self):
         for rec in self:
-            rec.name = " · ".join(filter(None, [_("Wages"), rec.project_id.name, f"{rec.date_from} – {rec.date_to}"]))
+            rec.name = " · ".join(filter(None, [_("Wages"), rec.project_id.name,
+                                          rec.date_from and rec.date_to and f"{rec.date_from} – {rec.date_to}"]))
 
     @api.depends("line_ids.gross", "line_ids.net")
     def _compute_totals(self):

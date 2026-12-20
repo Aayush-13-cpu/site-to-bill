@@ -14,4 +14,5 @@ docker compose run --rm -T odoo -- -d "$db" -i "$mods" --stop-after-init --log-l
 password=$(docker compose run --rm -T odoo -- shell -d "$db" --no-http --log-level=warn < scripts/seed_demo.py | tail -n1 | tr -d '\r\n')
 docker compose run -d --rm --name "$web" -p 127.0.0.1:8070:8069 odoo -- -d "$db" --db-filter="^$db\$" >/dev/null
 for _ in $(seq 1 60); do curl -sf -o /dev/null http://127.0.0.1:8070/web/login && break; sleep 2; done
-node scripts/e2e-phone.mjs http://127.0.0.1:8070 "$db" "$password" "$out"
+# the phone under test is in Nepal: on a UTC clock its "today" is a day behind from 18:15 to 24:00 UTC
+TZ=Asia/Kathmandu node scripts/e2e-phone.mjs http://127.0.0.1:8070 "$db" "$password" "$out"

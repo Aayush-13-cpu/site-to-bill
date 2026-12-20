@@ -75,7 +75,7 @@
         <field name="state">code</field>
         <field name="code">action = {'type': 'ir.actions.act_window', 'name': 'Finance Setup', 'res_model': 'res.company', 'res_id': env.company.id, 'view_mode': 'form', 'views': [(env.ref('cm_ledger.cm_setup_view_form').id, 'form')]}</field>
     </record>
-    <menuitem id="menu_cm_setup" name="Finance Setup" parent="cm_base.menu_cm_config" action="cm_setup_action" sequence="1" groups="cm_base.group_pm"/>
+    <menuitem id="menu_cm_setup" name="Finance Setup" parent="cm_base.menu_cm_config" action="cm_setup_action" sequence="1" groups="base.group_system,-cm_base.group_pm"/>
 
     <record id="cm_cost_code_view_list_overhead" model="ir.ui.view">
         <field name="name">cm.cost.code.list.overhead</field>

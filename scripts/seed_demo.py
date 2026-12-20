@@ -11,7 +11,7 @@ from odoo import fields
 if env["project.project"].search_count([("name", "=", "Bridge B-7, Site B")]):
     raise SystemExit("Demo data is already there.")
 password = secrets.token_urlsafe(12)
-ref, today = env.ref, fields.Date.context_today(env.user)
+ref, today = env.ref, fields.Date.context_today(env.user.with_context(tz="Asia/Kathmandu"))  # the same day as the phones
 npr = ref("base.NPR")
 npr.active = True
 if not env["account.move"].search_count([]):
