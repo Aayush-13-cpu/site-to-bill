@@ -84,7 +84,8 @@
                     <p t-if="!d.projects.length" class="o_cm_empty">No construction projects yet. Create a project and import its BOQ.</p>
                     <article t-foreach="d.projects" t-as="p" t-key="p.id" class="o_cm_card">
                         <div class="o_cm_card_head">
-                            <h3 t-out="p.name"/>
+                            <h3><button class="btn btn-link p-0 fw-bold text-start" t-on-click="() => this.openProjectHome(p)"
+                                        t-att-title="'Open ' + p.name" t-out="p.name"/></h3>
                             <span t-if="p.high_findings" class="o_cm_chip danger">
                                 <i class="fa fa-exclamation-triangle" aria-hidden="true"/> <t t-out="p.high_findings"/> high risk
                             </span>
@@ -106,6 +107,7 @@
                             </button>
                         </div>
                         <div class="o_cm_card_foot">
+                            <button class="btn btn-link" t-on-click="() => this.openProjectHome(p)">Project home</button>
                             <button class="btn btn-link" t-on-click="() => this.openProjectLogs(p)">Daily logs</button>
                             <button class="btn btn-link" t-on-click="() => this.openProjectBoq(p)">BOQ (<t t-out="p.items"/>)</button>
                             <button class="btn btn-link" t-on-click="() => this.openProjectFindings(p)">Findings (<t t-out="p.open_findings"/>)</button>

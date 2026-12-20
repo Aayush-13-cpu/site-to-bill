@@ -105,6 +105,10 @@ export class ConstructionOverview extends Component {
     }
 
     // Project cards
+    openProjectHome(card) {
+        this.action.doAction({ type: "ir.actions.client", tag: "cm_dashboard.project_home", name: card.name,
+            params: { project_id: card.id }, context: { active_id: card.id } });
+    }
     openProjectLogs(card) {
         this.openList(`Daily logs · ${card.name}`, "cm.site.log", [["project_id", "=", card.id]], { default_project_id: card.id });
     }
