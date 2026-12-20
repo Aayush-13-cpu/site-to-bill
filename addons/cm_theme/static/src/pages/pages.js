@@ -10,6 +10,7 @@ import { patch } from "@web/core/utils/patch";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { ControlPanel } from "@web/search/control_panel/control_panel";
 import { ListController } from "@web/views/list/list_controller";
+import { monetaryField } from "@web/views/fields/monetary/monetary_field";
 
 // model: [what the page is for, state field or "", money field or ""]. Only real fields; no strip without either.
 export const PAGES = {
@@ -176,3 +177,6 @@ patch(ListController.prototype, {
             : undefined;
     },
 });
+
+// Odoo fixes money columns at 105px; "2,031,200.00 ₨" in our font needs more.
+monetaryField.listViewWidth = 125;
