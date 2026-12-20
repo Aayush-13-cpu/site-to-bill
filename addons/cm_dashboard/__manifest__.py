@@ -5,7 +5,7 @@
     "category": "Services/Project",
     "author": "Site-to-Bill",
     "license": "LGPL-3",
-    "depends": ["cm_billing"],
+    "depends": ["cm_theme", "cm_billing"],
     "data": ["security/ir.model.access.csv", "security/cm_dashboard_security.xml", "views/cm_dashboard_views.xml"],
     "assets": {
         "web.assets_backend": ["cm_dashboard/static/src/**/*"],
