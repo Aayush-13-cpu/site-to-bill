@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cm_dashboard.ProjectHome">
+        <div class="o_action cm_page">
+            <t t-set="d" t-value="state.data"/>
+            <t t-set="f" t-value="d.figures"/>
+            <header class="cm_page_head">
+                <div>
+                    <h1 t-out="d.name"/>
+                    <p class="cm_sub">
+                        <span t-if="d.stage" class="cm_badge cm_blue" t-out="d.stage"/>
+                        <span t-if="d.client"><i class="fa fa-user-o me-1" aria-hidden="true"/><t t-out="d.client"/></span>
+                        <span t-if="d.locations"><i class="fa fa-map-marker me-1" aria-hidden="true"/><t t-out="d.locations"/></span>
+                        <span t-if="d.start or d.end"><i class="fa fa-calendar me-1" aria-hidden="true"/>
+                            <t t-out="d.start_bs or '?'"/> → <t t-out="d.end_bs or '?'"/> BS
+                            (<t t-out="d.start or '?'"/> → <t t-out="d.end or '?'"/>)</span>
+                    </p>
+                </div>
+                <button t-if="d.can_log" class="btn btn-primary" t-on-click="newLog">
+                    <i class="fa fa-plus me-1" aria-hidden="true"/><t t-out="d.today_log_id ? 'Open today\'s log' : 'New daily log'"/>
+                </button>
+            </header>
+
+            <section class="cm_strip" aria-label="Key figures">
+                <div t-if="f.budget" class="cm_figure">
+                    <span class="cm_label">Budget used</span>
+                    <span class="cm_value"><t t-out="f.budget.pct"/>%</span>
+                    <span class="cm_note"><t t-out="money(f.budget.cost)"/> of <t t-out="money(f.budget.budget)"/>
+                        <t t-if="f.budget.unset"> · <t t-out="f.budget.unset"/> items without a budget</t></span>
+                </div>
+                <button class="cm_figure cm_link" t-on-click="openBoq">
+                    <span class="cm_label">Progress</span>
+                    <span class="cm_value"><t t-out="f.reported ?? '–'"/>%</span>
+                    <span class="cm_note">reported<t t-if="'measured' in f"> · <t t-out="f.measured ?? '–'"/>% measured</t><t t-if="'certified' in f"> · <t t-out="f.certified ?? '–'"/>% certified</t></span>
+                </button>
+                <button class="cm_figure cm_link" t-on-click="() => this.openLogs([['date', '=', d.today]], 'Today')">
+                    <span class="cm_label">Workers today</span>
+                    <span class="cm_value" t-out="f.workers_today"/>
+                </button>
+                <button class="cm_figure cm_link" t-on-click="() => this.openLogs([['date', '>=', d.week_start], ['delay_hours', '>', 0]], 'Delays')">
+                    <span class="cm_label">Delay hours</span>
+                    <span class="cm_value"><t t-out="f.delay_week"/> h</span>
+                    <span class="cm_note">last 7 days</span>
+                </button>
+                <button t-if="'findings' in f" class="cm_figure cm_link" t-on-click="openFindings">
+                    <span class="cm_label">Open findings</span>
+                    <span class="cm_value" t-out="f.findings"/>
+                </button>
+                <button t-if="'unpaid' in f" class="cm_figure cm_link" t-on-click="openBills">
+                    <span class="cm_label">Unpaid bills</span>
+                    <span class="cm_value" t-out="money(f.unpaid)"/>
+                </button>
+            </section>
+
+            <div class="row g-3">
+                <div class="col-lg-7">
+                    <section class="cm_card" aria-label="Upcoming schedule">
+                        <div class="cm_card_head">
+                            <h2>Upcoming work</h2>
+                            <div class="btn-group btn-group-sm" role="group" aria-label="Show">
+                                <t t-foreach="[['all', 'All'], ['delayed', 'Delayed'], ['on_track', 'On track']]" t-as="opt" t-key="opt[0]">
+                                    <button t-attf-class="btn {{ state.filter === opt[0] ? 'btn-secondary active' : 'btn-light' }}"
+                                            t-att-aria-pressed="state.filter === opt[0]" t-on-click="() => state.filter = opt[0]">
+                                        <t t-out="opt[1]"/> <span class="text-muted" t-out="count(opt[0])"/>
+                                    </button>
+                                </t>
+                            </div>
+                        </div>
+                        <div t-if="!schedule.length" class="cm_empty">
+                            <strong>Nothing to show.</strong>
+                            <t t-if="!d.schedule.length">Add activities to the schedule to see what comes next.</t>
+                        </div>
+                        <table t-else="" class="cm_table">
+                            <thead><tr><th>Activity</th><th>Start</th><th>Finish</th><th class="cm_num">Done</th><th class="cm_num">Planned</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="schedule" t-as="r" t-key="r.id" class="cm_link" tabindex="0"
+                                    t-on-click="() => this.openActivity(r)" t-on-keydown="(ev) => ev.key === 'Enter' &amp;&amp; this.openActivity(r)">
+                                    <td><t t-out="r.name"/> <span t-if="r.critical" class="cm_badge">Critical</span></td>
+                                    <td><t t-out="r.start_bs"/><br/><small class="text-muted" t-out="r.start"/></td>
+                                    <td><t t-out="r.end_bs"/><br/><small class="text-muted" t-out="r.end"/></td>
+                                    <td class="cm_num"><t t-out="r.done"/>%</td>
+                                    <td class="cm_num"><t t-out="r.planned"/>%</td>
+                                    <td><span t-attf-class="cm_badge {{ r.delayed ? 'cm_amber' : 'cm_green' }}" t-out="r.delayed ? 'Behind plan' : 'On track'"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </section>
+                </div>
+                <div class="col-lg-5">
+                    <section class="cm_card" aria-label="Needs attention">
+                        <div class="cm_card_head"><h2>Needs attention</h2><span class="cm_badge" t-out="d.attention.length"/></div>
+                        <div t-if="!d.attention.length" class="cm_empty"><strong>All clear.</strong>Nothing on this project needs you now.</div>
+                        <button t-foreach="d.attention" t-as="a" t-key="a.kind + '-' + a.res_model + '-' + a.res_id"
+                                t-attf-class="cm_row {{ risk[a.risk] }}" t-on-click="() => this.fix(a)">
+                            <span><strong t-out="a.title"/><small t-out="a.meta"/></span>
+                            <span class="cm_action"><t t-out="a.action or 'Open'"/> <i class="fa fa-angle-right" aria-hidden="true"/></span>
+                        </button>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="cm_dashboard.Inbox">
+        <div class="o_action cm_page">
+            <t t-set="d" t-value="state.data"/>
+            <header class="cm_page_head">
+                <div>
+                    <h1>Inbox</h1>
+                    <p class="cm_sub">Everything waiting for your decision, oldest first.</p>
+                </div>
+                <button class="btn btn-light" t-on-click="() => this.load()" aria-label="Refresh" title="Refresh">
+                    <i class="fa fa-refresh" aria-hidden="true"/>
+                </button>
+            </header>
+            <div class="cm_filters">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Type">
+                    <button t-attf-class="btn {{ !state.type ? 'btn-secondary active' : 'btn-light' }}" t-on-click="() => state.type = ''">
+                        All <span class="text-muted" t-out="d.rows.length"/>
+                    </button>
+                    <button t-foreach="types" t-as="t" t-key="t" t-attf-class="btn {{ state.type === t ? 'btn-secondary active' : 'btn-light' }}"
+                            t-on-click="() => state.type = t">
+                        <t t-out="t"/> <span class="text-muted" t-out="count(t)"/>
+                    </button>
+                </div>
+                <select t-if="projects.length" class="form-select form-select-sm w-auto" aria-label="Project" t-model="state.project">
+                    <option value="">All projects</option>
+                    <option t-foreach="projects" t-as="p" t-key="p[0]" t-att-value="p[0]" t-out="p[1]"/>
+                </select>
+            </div>
+            <section class="cm_card">
+                <div t-if="!rows.length" class="cm_empty">
+                    <i class="fa fa-inbox fa-2x mb-2" aria-hidden="true"/>
+                    <strong>Nothing waits for you.</strong>New requests for your approval appear here.
+                </div>
+                <table t-else="" class="cm_table">
+                    <thead><tr><th>Name</th><th>Why</th><th>Project</th><th class="cm_num">Waiting</th><th class="cm_num">Amount</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="rows" t-as="r" t-key="r.key" class="cm_link" tabindex="0"
+                            t-on-click="() => this.open(r.res_model, r.res_id)" t-on-keydown="(ev) => ev.key === 'Enter' &amp;&amp; this.open(r.res_model, r.res_id)">
+                            <td><strong t-out="r.name"/><br/><span class="cm_badge cm_blue" t-out="r.type"/></td>
+                            <td><t t-out="r.why"/><br t-if="r.by"/><small t-if="r.by" class="text-muted">from <t t-out="r.by"/></small></td>
+                            <td t-out="r.project or '–'"/>
+                            <td class="cm_num"><t t-out="r.days"/> <t t-out="r.days === 1 ? 'day' : 'days'"/></td>
+                            <td class="cm_num" t-out="money(r.amount)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+        </div>
+    </t>
+</templates>

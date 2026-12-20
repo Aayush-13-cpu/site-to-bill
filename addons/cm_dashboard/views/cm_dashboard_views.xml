@@ -9,6 +9,12 @@
     <menuitem id="menu_cm_overview" name="Overview" parent="cm_base.menu_cm_root"
               action="cm_dashboard_action" sequence="1"/>
 
+    <record id="cm_inbox_action" model="ir.actions.client">
+        <field name="name">Inbox</field>
+        <field name="tag">cm_dashboard.inbox</field>
+    </record>
+    <menuitem id="menu_cm_inbox" name="Inbox" parent="cm_base.menu_cm_root" action="cm_inbox_action" sequence="2"/>
+
     <record id="cm_revision_view_list" model="ir.ui.view">
         <field name="name">cm.revision.list</field>
         <field name="model">cm.revision</field>
