@@ -42,6 +42,8 @@
 // ---- Page parts for our own screens (client actions) ----
 // Recipe: .cm_page > .cm_page_head, .cm_filters, .cm_strip, .cm_card (with .cm_table or .cm_empty)
 .cm_page { height: 100%; overflow: auto; padding: 24px 32px 48px; background: var(--cm-bg); color: var(--cm-ink); font-variant-numeric: tabular-nums; }
+// a page is one scrolling column: when it is a flex column, its parts keep their height instead of being squashed
+.cm_page > * { flex-shrink: 0; }
 .cm_page_head {
     display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 20px;
     h1 { margin: 0; font-size: 1.45rem; font-weight: 600; letter-spacing: -0.02em; }
