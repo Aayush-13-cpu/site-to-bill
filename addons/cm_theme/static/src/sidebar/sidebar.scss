@@ -1,0 +1,57 @@
+// Left sidebar (sidebar.xml). Shown from 992px; below that Odoo's own mobile navbar is used.
+$cm-side-w: 240px;
+$cm-side-mini: 48px;
+
+.cm_side { display: none; }
+
+@media (min-width: 992px) {
+    body.cm_side_on {
+        padding-left: $cm-side-w;
+        &.cm_side_collapsed { padding-left: $cm-side-mini; }
+        // the top bar keeps only the systray (user, messages, company); the sidebar replaces app and section menus
+        .o_main_navbar {
+            .o_navbar_apps_menu, .o_menu_brand, .o_menu_sections { display: none !important; }
+            background: var(--cm-card, #fff);
+            border-bottom: 1px solid var(--cm-border, #e3e0d9);
+            --NavBar-entry-color: var(--cm-ink, #1c2023);
+        }
+    }
+    .cm_side {
+        display: flex; flex-direction: column;
+        position: fixed; inset: 0 auto 0 0; z-index: 20; width: $cm-side-w;
+        background: var(--cm-card, #fff); border-right: 1px solid var(--cm-border, #e3e0d9);
+        color: var(--cm-ink, #1c2023); font-size: 0.9rem;
+        &.cm_side_mini { width: $cm-side-mini; }
+    }
+}
+
+.cm_side_top { display: flex; gap: 6px; align-items: center; padding: 8px; border-bottom: 1px solid var(--cm-border, #e3e0d9); }
+.cm_side_btn {
+    flex: none; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--cm-muted, #5f6367);
+    &:hover { background: var(--cm-muted-bg, #f1eeea); }
+}
+.cm_side_search {
+    flex: 1; min-width: 0; height: 32px; padding: 0 10px; border: 1px solid var(--cm-border, #e3e0d9); border-radius: 8px;
+    background: var(--cm-bg, #f6f5f2); color: inherit;
+}
+.cm_side_nav { flex: 1; overflow-y: auto; padding: 6px 8px 24px; }
+.cm_side_head {
+    margin: 14px 8px 4px; color: var(--cm-muted, #5f6367);
+    font-size: 0.7rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+}
+.cm_side_item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+    min-height: 34px; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent;
+    color: inherit; text-align: left; text-decoration: none; line-height: 1.25;
+    &:hover { background: var(--cm-muted-bg, #f1eeea); color: inherit; }
+    &.active { background: var(--cm-muted-bg, #f1eeea); color: var(--cm-accent, #b34b00); font-weight: 600; }
+    > i:first-child { color: var(--cm-muted, #5f6367); }
+}
+a.cm_side_item { justify-content: flex-start; }
+.cm_side_group > i { color: var(--cm-muted, #5f6367); }
+.cm_side_children { margin-left: 10px; padding-left: 6px; border-left: 1px solid var(--cm-border, #e3e0d9); }
+.cm_side_hint { margin-left: auto; color: var(--cm-muted, #5f6367); font-size: 0.75rem; }
+.cm_side_back { color: var(--cm-muted, #5f6367); }
+.cm_side_project {
+    margin: 8px 10px 10px; padding-bottom: 10px; border-bottom: 1px solid var(--cm-border, #e3e0d9); font-weight: 700;
+}
