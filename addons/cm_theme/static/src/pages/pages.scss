@@ -1,6 +1,8 @@
 // pages.xml: control panel of our screens laid out like .cm_page (theme.scss):
 // row 1 title + New at the right, row 2 what the page is for, row 3 figure strip, row 4 search, pager, views.
 .o_control_panel.cm_cp {
+    border-bottom: 0 !important;
+    .o_last_breadcrumb_item { font-size: 1.45rem !important; font-weight: 600; letter-spacing: -0.02em; }
     .cm_about { order: 0; flex: 0 0 100%; margin: -6px 0 0; color: var(--cm-muted); }
     .cm_cp_strip { order: 0; flex: 0 0 100%; margin: 4px 0 0; }
     .cm_figure {
@@ -15,7 +17,7 @@
     .o_control_panel.cm_cp {
         padding-top: 20px !important;
         .o_control_panel_main { flex-wrap: wrap !important; row-gap: 12px !important; }
-        .o_control_panel_breadcrumbs { flex: 0 0 100%; }
+        .o_control_panel_breadcrumbs { flex: 0 0 100%; height: auto !important; }
         // the one primary action goes to the right of the title
         .o_control_panel_breadcrumbs > .me-auto { order: 1; }
         .o_control_panel_main_buttons { order: 2; }
@@ -26,5 +28,7 @@
 
 @media (max-width: 767.98px) {
     .o_control_panel.cm_cp .cm_about { margin: 0; font-size: 0.85rem; }
-    .o_control_panel.cm_cp .cm_cp_strip { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+    // one row that scrolls sideways, so the table stays in view
+    .o_control_panel.cm_cp .cm_cp_strip { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(120px, 1fr); overflow-x: auto; }
+    .o_control_panel.cm_cp .cm_figure { padding: 10px 12px; }
 }

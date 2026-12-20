@@ -22,6 +22,7 @@ export const PAGES = {
     "cm.cost.code": ["Cost codes that sort every rupee spent on a project.", "", ""],
     "cm.location": ["Places where work happens: sites, blocks, floors and crushers.", "", ""],
     "cm.activity": ["The work programme: activities, their dates and links.", "", ""],
+    "cm.material.plan": ["Materials each activity needs, and when.", "", ""],
     "cm.requisition": ["Materials the site asks for, before anything is bought.", "state", ""],
     "cm.measurement": ["Measured quantities, checked before they go into a bill.", "state", ""],
     "cm.bill": ["Running bills (RA / IPC) sent to the client.", "state", "net_payable"],
@@ -122,7 +123,8 @@ patch(ControlPanel.prototype, {
             );
             const sum = (rows, key) => rows.reduce((t, r) => t + (r[key] || 0), 0);
             const note = (rows) => (amount ? money(sum(rows, `${amount}:sum`)) : "");
-            const figures = [{ key: "all", label: _t("Total"), value: sum(groups, "__count"), note: note(groups) }];
+            const total = sum(groups, "__count");
+            const figures = [{ key: "all", label: _t("Total"), value: total, note: total ? note(groups) : "" }];
             if (state) {
                 const options = fields[state].selection;
                 for (const [value, label] of options) {
