@@ -80,6 +80,10 @@ systemctl daemon-reload && systemctl enable --now site-to-bill-deploy.timer
 **Without a domain** (plain `http://SERVER-IP/odoo`), also add `CADDYFILE=Caddyfile.http` to `.env` before the first install.
 Passwords then travel unencrypted and phones cannot work offline, so use it only until there is a domain.
 
+**When another web server already owns ports 80 and 443**, set `CADDYFILE=Caddyfile.http`, `HTTP_PORT=127.0.0.1:8069` and
+`HTTPS_PORT=127.0.0.1:8070` in `.env`, and let that web server pass a port of its own to `127.0.0.1:8069` (with WebSocket
+upgrade, `Host $http_host` and `X-Forwarded-Proto`).
+
 Watch it with `journalctl -u site-to-bill-deploy -n 100`. A release that failed leaves the previous version running and is not
 retried; delete `.failed` to try again. A failed database upgrade may need [Restore](#restore).
 
