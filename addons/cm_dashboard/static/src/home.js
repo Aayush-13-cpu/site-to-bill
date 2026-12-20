@@ -12,7 +12,7 @@ class CmScreen extends Component {
     setup() {
         this.orm = useService("orm");
         this.action = useService("action");
-        this.state = useState({ data: null, filter: "all", type: "", project: "" });
+        this.state = useState({ data: null, filter: "all", type: "", project: "", projects: [] });
         onWillStart(() => this.load());
     }
 
@@ -124,5 +124,61 @@ export class CmInbox extends CmScreen {
     }
 }
 
+const CLOSEOUT = {
+    ready: ["cm_green", "Ready"], review: ["cm_amber", "Needs review"], empty: ["", "No records"],
+    missing: ["", "Not installed"], denied: ["", "No access"],
+};
+
+/** Read-only closeout checklist of one project: each line opens the records behind it. */
+export class CmCloseout extends CmScreen {
+    static template = "cm_dashboard.Closeout";
+
+    setup() {
+        this.badge = CLOSEOUT;
+        super.setup();
+    }
+
+    get projectId() {
+        const { context = {}, params = {} } = this.props.action;
+        return params.project_id || context.default_project_id || context.active_id;
+    }
+
+    async load() {
+        if (!this.projectId) {
+            this.state.projects = await this.orm.searchRead("project.project", [], ["name"], { order: "name", limit: 80 });
+            return;
+        }
+        this.state.data = await this.orm.call("cm.dashboard", "get_closeout", [this.projectId]);
+        this.env.config.setDisplayName?.(`Closeout · ${this.state.data.name}`);
+    }
+
+    pick(ev) {
+        const id = parseInt(ev.target.value);
+        if (id) {
+            this.action.doAction({ type: "ir.actions.client", tag: "cm_dashboard.closeout", params: { project_id: id } });
+        }
+    }
+
+    count(status) {
+        return this.state.data.rows.filter((r) => r.status === status).length;
+    }
+
+    get rows() {
+        const f = this.state.filter;
+        return f === "all" ? this.state.data.rows : this.state.data.rows.filter((r) => r.status === f);
+    }
+
+    canOpen(row) {
+        return ["ready", "review"].includes(row.status);
+    }
+
+    openRow(row) {
+        if (this.canOpen(row)) {
+            this.openList(`${row.label} · ${this.state.data.name}`, row.model, row.domain);
+        }
+    }
+}
+
 registry.category("actions").add("cm_dashboard.project_home", CmProjectHome);
 registry.category("actions").add("cm_dashboard.inbox", CmInbox);
+registry.category("actions").add("cm_dashboard.closeout", CmCloseout);

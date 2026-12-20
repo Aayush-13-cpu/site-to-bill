@@ -1,0 +1,14 @@
+// BOQ tree. Colours only from the --cm-* variables (light and dark themes).
+.cm_boq_tree {
+    .cm_page_head .cm_save { min-height: 1.6rem; }
+    .cm_table {
+        .cm_group td { background: var(--cm-blue-bg); color: var(--cm-blue); border-top: 1px solid var(--cm-border); }
+        .cm_toggle { background: transparent; border: 0; color: inherit; padding: 0; text-align: left; min-height: 32px; }
+        .cm_code { white-space: nowrap; font-weight: 600; }
+        .cm_desc { white-space: pre-line; min-width: 280px; max-width: 520px; }
+        .cm_date { min-width: 150px; }
+        .cm_date input { background: var(--cm-card); color: var(--cm-ink); border-color: var(--cm-border); }
+        .cm_moved { color: var(--cm-amber); }
+        .cm_total td { background: var(--cm-muted-bg); font-weight: 700; border-top: 2px solid var(--cm-border); }
+    }
+}
