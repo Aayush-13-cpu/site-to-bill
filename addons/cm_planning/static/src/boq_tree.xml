@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cm_planning.BoqTree">
+        <div class="o_action cm_page cm_boq_tree">
+            <t t-if="!state.data">
+                <header class="cm_page_head"><div><h1>BOQ tree</h1><p class="cm_sub">Pick a project to see its bill of quantities.</p></div></header>
+                <section class="cm_card"><div class="cm_empty">
+                    <strong>No project picked.</strong>
+                    <select class="form-select w-auto d-inline-block mt-2" aria-label="Project" t-on-change="pick">
+                        <option value="">Choose a project…</option>
+                        <option t-foreach="state.projects" t-as="p" t-key="p.id" t-att-value="p.id" t-out="p.name"/>
+                    </select>
+                </div></section>
+            </t>
+            <t t-else="">
+            <t t-set="d" t-value="state.data"/>
+            <header class="cm_page_head">
+                <div>
+                    <h1>Bill of quantities</h1>
+                    <p class="cm_sub"><span t-out="d.name"/>
+                        <span t-if="d.project_start" class="cm_badge">Project starts <t t-out="d.project_start"/></span></p>
+                </div>
+                <div class="cm_save" role="status" aria-live="polite">
+                    <span t-if="state.saving" class="cm_badge cm_blue"><i class="fa fa-circle-o-notch fa-spin me-1" aria-hidden="true"/>Saving…</span>
+                    <span t-elif="state.error" class="cm_badge cm_red" t-att-title="state.error"><i class="fa fa-exclamation-triangle me-1" aria-hidden="true"/>Not saved</span>
+                    <span t-elif="state.saved" class="cm_badge cm_green"><i class="fa fa-check me-1" aria-hidden="true"/>Saved <t t-out="state.saved"/></span>
+                    <span t-elif="!d.can_plan" class="cm_badge"><i class="fa fa-lock me-1" aria-hidden="true"/>Read only</span>
+                </div>
+            </header>
+
+            <section class="cm_strip" aria-label="Key figures">
+                <div class="cm_figure"><span class="cm_label">BOQ value</span><span class="cm_value" t-out="money(d.total)"/></div>
+                <div class="cm_figure"><span class="cm_label">Items</span><span class="cm_value" t-out="itemCount"/>
+                    <span class="cm_note"><t t-out="d.sections.length"/> sections</span></div>
+                <button class="cm_figure cm_link" t-on-click="openSchedule">
+                    <span class="cm_label">Planned</span><span class="cm_value"><t t-out="planned"/> / <t t-out="itemCount"/></span>
+                    <span class="cm_note">items with dates · open schedule</span></button>
+            </section>
+
+            <div class="cm_filters">
+                <input type="search" class="form-control form-control-sm w-auto" placeholder="Search code or description"
+                       aria-label="Search items" t-model="state.query"/>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Sections">
+                    <button class="btn btn-light" t-on-click="() => this.setAll(true)"><i class="fa fa-plus-square-o me-1" aria-hidden="true"/>Expand all</button>
+                    <button class="btn btn-light" t-on-click="() => this.setAll(false)"><i class="fa fa-minus-square-o me-1" aria-hidden="true"/>Collapse all</button>
+                </div>
+            </div>
+            <div t-if="state.error" class="alert alert-warning py-2" role="alert" t-out="state.error"/>
+
+            <section class="cm_card">
+                <div t-if="!d.sections.length" class="cm_empty"><strong>No BOQ items yet.</strong>Upload the BOQ or add items to see them here.</div>
+                <div t-elif="!sections.length" class="cm_empty"><strong>Nothing matches.</strong>Try another code or word.</div>
+                <div t-else="" class="table-responsive"><table class="cm_table">
+                    <thead><tr><th>Code</th><th>Description</th><th>Unit</th><th class="cm_num">Quantity</th><th class="cm_num">Rate</th>
+                        <th class="cm_num">Amount</th><th>Planned start</th><th>Planned finish</th></tr></thead>
+                    <t t-foreach="sections" t-as="s" t-key="s.name">
+                        <tbody>
+                            <tr class="cm_group">
+                                <td colspan="5">
+                                    <button class="cm_toggle" t-att-aria-expanded="isOpen(s) ? 'true' : 'false'" t-on-click="() => this.toggle(s)">
+                                        <i t-attf-class="fa fa-fw {{ isOpen(s) ? 'fa-caret-down' : 'fa-caret-right' }}" aria-hidden="true"/>
+                                        <strong t-out="s.name or 'No section'"/>
+                                        <span class="cm_badge ms-2"><t t-out="s.items.length"/> items</span>
+                                    </button>
+                                </td>
+                                <td class="cm_num"><strong t-out="money(s.amount)"/></td>
+                                <td colspan="2"/>
+                            </tr>
+                            <t t-if="isOpen(s)">
+                                <tr t-foreach="s.items" t-as="i" t-key="i.id" class="cm_item">
+                                    <td class="cm_code" t-out="i.code"/>
+                                    <td class="cm_desc" t-out="i.name"/>
+                                    <td t-out="i.unit"/>
+                                    <td class="cm_num" t-out="num(i.quantity, 3)"/>
+                                    <td class="cm_num" t-out="num(i.rate)"/>
+                                    <td class="cm_num" t-out="num(i.amount)"/>
+                                    <t t-foreach="['start', 'end']" t-as="f" t-key="f">
+                                        <td class="cm_date">
+                                            <input t-if="i.editable" type="date" class="form-control form-control-sm" t-att-value="i[f]"
+                                                   t-att-disabled="f === 'end' and !i.start" t-att-aria-label="(f === 'start' ? 'Planned start of ' : 'Planned finish of ') + i.code"
+                                                   t-attf-class="{{ state.rowError[i.id] ? 'is-invalid' : '' }}"
+                                                   t-on-change="(ev) => this.save(i, f, ev)"/>
+                                            <span t-elif="i[f]" t-out="i[f]"/>
+                                            <span t-else="" class="text-muted">–</span>
+                                            <small t-if="i[f + '_bs']" class="d-block text-muted"><t t-out="i[f + '_bs']"/> BS</small>
+                                            <small t-if="f === 'start' and i.not_before and i.start !== i.not_before" class="d-block cm_moved">moved by the schedule</small>
+                                            <small t-if="f === 'start' and i.activities > 1" class="d-block text-muted"><t t-out="i.activities"/> activities</small>
+                                        </td>
+                                    </t>
+                                </tr>
+                            </t>
+                        </tbody>
+                    </t>
+                    <tfoot><tr class="cm_total"><td colspan="5">Total</td><td class="cm_num" t-out="money(d.total)"/><td colspan="2"/></tr></tfoot>
+                </table></div>
+            </section>
+            </t>
+        </div>
+    </t>
+</templates>
