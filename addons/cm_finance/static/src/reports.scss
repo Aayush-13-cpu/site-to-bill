@@ -1,9 +1,9 @@
 .o_cm_reports {
-    background: #f3f1ec;
-    .o_cm_sheet { background: #fff; border: 1px solid #dad8d1; border-radius: 16px; padding: 16px 20px; }
+    background: var(--cm-bg);
+    .o_cm_sheet { background: var(--cm-card); border: 1px solid var(--cm-border); border-radius: 16px; padding: 16px 20px; }
     h1 { font-size: 1.3rem; font-weight: 700; }
-    .o_cm_note { background: #fbebd9; color: #6b2e00; border-radius: 12px; padding: 8px 12px; margin: 12px 0; }
+    .o_cm_note { background: var(--cm-amber-bg); color: var(--cm-amber); border-radius: 12px; padding: 8px 12px; margin: 12px 0; }
     table { font-variant-numeric: tabular-nums; margin-top: 12px; }
     th, td { white-space: nowrap; }
-    .o_cm_neg { color: #b3261e; }
+    .o_cm_neg { color: var(--cm-red); }
 }

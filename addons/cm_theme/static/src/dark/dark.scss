@@ -1,0 +1,15 @@
+// Dark tokens (docs/ui-reference, section 2). Buttons stay #B34B00 with white text; the accent used for text is lighter.
+:root {
+    color-scheme: dark;
+    --cm-bg: #171512;
+    --cm-card: #1D1B18;
+    --cm-muted-bg: #262320;
+    --cm-ink: #F3EFE9;
+    --cm-muted: #AAA49B;
+    --cm-border: #383430;
+    --cm-accent: #E88A4A;
+    --cm-green: #72C188;  --cm-green-bg: #1C3023;
+    --cm-amber: #DCA94C;  --cm-amber-bg: #362A12;
+    --cm-red: #E37E70;    --cm-red-bg: #3A201D;
+    --cm-blue: #82ABD6;   --cm-blue-bg: #1C2A39;
+}

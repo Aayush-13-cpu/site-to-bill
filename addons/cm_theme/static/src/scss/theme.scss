@@ -118,5 +118,21 @@
 .o_view_sample_data .o_list_table tbody, .o_view_sample_data .o_list_table tfoot, .o_view_sample_data .o_kanban_record { visibility: hidden; }
 .o_kanban_renderer { background: var(--cm-bg) !important; }
 
+// ---- Record forms: title, figures and sections read like our own pages ----
+.o_form_view .o_form_sheet .oe_title h1 { font-size: 1.45rem; font-weight: 600; }
+.o_form_view .o_form_statusbar { background: transparent; border-bottom: 0 !important; }
+.o_form_view .o_horizontal_separator, .o_form_view .o_inner_group > .o_horizontal_separator {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cm-muted); border-bottom: 1px solid var(--cm-border);
+}
+.o_form_view .o_form_label { color: var(--cm-muted); font-weight: 500; }
+.o_form_view .oe_button_box .oe_stat_button { border: 1px solid var(--cm-border); background: var(--cm-card); }
+// notebook tabs as one segmented control
+.o_form_view .o_notebook_headers .nav-tabs {
+    display: inline-flex; gap: 2px; padding: 3px; margin: 0 var(--formView-sheet-padding-x, 16px); border: 0; border-radius: var(--cm-radius); background: var(--cm-muted-bg);
+    .nav-link { border: 0 !important; border-radius: 8px; padding: 6px 14px; color: var(--cm-muted); background: transparent; }
+    .nav-link.active { background: var(--cm-card); color: var(--cm-ink); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12); }
+}
+.o_form_view .o_notebook .o_list_renderer thead th { background: var(--cm-muted-bg); font-size: 0.7rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--cm-muted); }
+
 // Mukta draws the rupee sign U+20A8 like the Indian one, so fonts.scss leaves that character to the system font.
 .cm_table td .text-muted, .cm_table td small { white-space: nowrap; }
