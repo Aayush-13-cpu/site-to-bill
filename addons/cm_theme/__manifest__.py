@@ -1,0 +1,11 @@
+{
+    "name": "Construction Theme",
+    "summary": "One look for every office screen: colours, cards, tables, page header, figure strip",
+    "version": "19.0.1.0.0",
+    "category": "Services/Project",
+    "author": "Site-to-Bill",
+    "license": "LGPL-3",
+    "depends": ["cm_base"],
+    "assets": {"web.assets_backend": ["cm_theme/static/src/**/*"]},
+    "auto_install": True,
+}
