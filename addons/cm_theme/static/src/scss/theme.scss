@@ -117,3 +117,6 @@
 .o_view_nocontent .o_nocontent_help > p:first-child { font-size: 1rem; font-weight: 600; }
 .o_view_sample_data .o_list_table tbody, .o_view_sample_data .o_list_table tfoot, .o_view_sample_data .o_kanban_record { visibility: hidden; }
 .o_kanban_renderer { background: var(--cm-bg) !important; }
+
+// Mukta draws the rupee sign U+20A8 like the Indian one, so fonts.scss leaves that character to the system font.
+.cm_table td .text-muted, .cm_table td small { white-space: nowrap; }
