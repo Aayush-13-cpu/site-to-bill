@@ -10,6 +10,7 @@ class TestHomeAndInbox(TransactionCase):
         super().setUpClass()
         cls.munshi = new_test_user(cls.env, "home_munshi", groups="cm_base.group_munshi")
         cls.qs = new_test_user(cls.env, "home_qs", groups="cm_base.group_qs")
+        cls.auditor = new_test_user(cls.env, "home_auditor", groups="cm_base.group_qs,cm_audit.group_auditor")
         cls.pm = new_test_user(cls.env, "home_pm", groups="cm_base.group_pm")
         Project = cls.env["project.project"]
         cls.site = Project.create({"name": "Home Site", "privacy_visibility": "employees"})
@@ -20,7 +21,7 @@ class TestHomeAndInbox(TransactionCase):
                                   "labour_ids": [(0, 0, {"trade": "mason", "headcount": 4})],
                                   "delay_ids": [(0, 0, {"cause": "rain", "hours": 3})]})
         cls.waiting.action_submit()
-        cls.hidden = Log.create({"project_id": cls.private.id, "date": today})
+        cls.hidden = Log.create({"project_id": cls.private.id, "date": today, "labour_ids": [(0, 0, {"trade": "helper", "headcount": 1})]})
         cls.hidden.action_submit()
         cls.env["cm.boq.item"].create({"project_id": cls.site.id, "code": "1", "name": "Slab", "unit": "cum", "quantity": 10, "rate": 100})
         cls.finding = cls.env["cm.audit.finding"].create({"name": "Home high finding", "risk": "high", "project_id": cls.site.id})
@@ -47,7 +48,9 @@ class TestHomeAndInbox(TransactionCase):
         self.assertEqual(data["figures"]["reported"], 0.0)
         opened = {(a["res_model"], a["res_id"]) for a in data["attention"]}
         self.assertIn(("cm.site.log", self.waiting.id), opened)
-        self.assertIn(("cm.audit.finding", self.finding.id), opened)
+        self.assertNotIn(("cm.audit.finding", self.finding.id), opened, "findings are for auditors")
+        audit = self.env["cm.dashboard"].with_user(self.auditor).get_project_home(self.site.id)
+        self.assertIn(("cm.audit.finding", self.finding.id), {(a["res_model"], a["res_id"]) for a in audit["attention"]})
         self.assertNotIn(("cm.site.log", self.hidden.id), opened, "other projects stay out")
 
     def test_project_home_access(self):

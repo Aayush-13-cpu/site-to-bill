@@ -79,7 +79,8 @@ class CmDashboard(models.AbstractModel):
     def _cm_attention(self, domain):
         """Base "Needs attention" lines for records matching `domain` (a project filter)."""
         today, out = fields.Date.context_today(self), []
-        findings = self.env["cm.audit.finding"].search([("state", "!=", "closed"), *domain])
+        Finding = self.env["cm.audit.finding"]
+        findings = Finding.search([("state", "!=", "closed"), *domain]) if Finding.has_access("read") else Finding
         for f in sorted(findings, key=lambda f: (not f.is_overdue, {"high": 0, "medium": 1, "low": 2}[f.risk])):
             if f.risk == "high" or f.is_overdue:
                 out.append({"kind": "finding", "risk": f.risk, "title": f.name, "meta": _("Overdue") if f.is_overdue else _("Open finding"),
@@ -159,12 +160,15 @@ class CmDashboard(models.AbstractModel):
         order = {"high": 0, "medium": 1, "low": 2}
         attention.sort(key=lambda a: order[a["risk"]])
 
+        # Some project fields are for project users only; site roles get what they may read.
+        head = {name: project[name] for name in ("stage_id", "partner_id", "date_start", "date", "cm_location_ids")
+                if project._has_field_access(project._fields[name], "read")}
+        start, end = head.get("date_start"), head.get("date")
         return {
-            "id": pid, "name": project.display_name, "stage": project.stage_id.name or "",
-            "client": project.partner_id.display_name or "",
-            "locations": ", ".join(project.cm_location_ids.mapped("name")),
-            "start": str(project.date_start) if project.date_start else "", "start_bs": format_bs(project.date_start) if project.date_start else "",
-            "end": str(project.date) if project.date else "", "end_bs": format_bs(project.date) if project.date else "",
+            "id": pid, "name": project.display_name, "stage": head["stage_id"].name if head.get("stage_id") else "",
+            "client": head["partner_id"].display_name if head.get("partner_id") else "",
+            "locations": ", ".join(head["cm_location_ids"].mapped("name")) if "cm_location_ids" in head else "",
+            "start": str(start) if start else "", "start_bs": format_bs(start), "end": str(end) if end else "", "end_bs": format_bs(end),
             "today": str(today), "week_start": str(week_start), "today_log_id": today_logs[:1].id or False,
             "can_log": Log.has_access("create"), "boq_value": boq_value,
             "figures": figures, "schedule": schedule, "attention": attention, "currency": self._cm_currency(),
