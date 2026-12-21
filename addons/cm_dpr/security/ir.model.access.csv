@@ -7,3 +7,5 @@ access_cm_site_log_material_munshi,cm.site.log.material munshi,model_cm_site_log
 access_cm_site_log_equipment_munshi,cm.site.log.equipment munshi,model_cm_site_log_equipment,cm_base.group_munshi,1,1,1,1
 access_cm_site_log_delay_munshi,cm.site.log.delay munshi,model_cm_site_log_delay,cm_base.group_munshi,1,1,1,1
 access_cm_eot_pack_wizard_engineer,cm.eot.pack.wizard engineer,model_cm_eot_pack_wizard,cm_base.group_site_engineer,1,1,1,0
+access_cm_site_assignment_munshi,cm.site.assignment munshi,model_cm_site_assignment,cm_base.group_munshi,1,0,0,0
+access_cm_site_assignment_pm,cm.site.assignment pm,model_cm_site_assignment,cm_base.group_pm,1,1,1,1

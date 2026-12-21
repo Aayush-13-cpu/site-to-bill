@@ -1,7 +1,7 @@
 {
     "name": "Construction Overview",
     "summary": "Home dashboard: today's site logs, approvals, progress by value, and audit exceptions",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Services/Project",
     "author": "Site-to-Bill",
     "license": "LGPL-3",

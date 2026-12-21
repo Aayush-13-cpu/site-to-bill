@@ -4,6 +4,9 @@
     <menuitem id="menu_cm_site_log" name="Daily Site Logs" parent="cm_base.menu_cm_root"
               action="cm_site_log_action" sequence="5"/>
 
+    <menuitem id="menu_cm_site_assignment" name="Engineer assignments" parent="cm_base.menu_cm_root"
+              action="cm_site_assignment_action" sequence="6" groups="cm_base.group_site_engineer"/>
+
     <menuitem id="menu_cm_materials" name="Materials" parent="cm_base.menu_cm_config"
               action="product.product_template_action_all" sequence="20"/>
     <menuitem id="menu_cm_equipment" name="Equipment" parent="cm_base.menu_cm_config"

@@ -6,6 +6,20 @@
     </record>
 
     <!-- Visibility = same company + Odoo's project privacy; PM sees every project in its companies. -->
+    <record id="cm_site_assignment_rule" model="ir.rule">
+        <field name="name">Engineer assignment: visible projects</field>
+        <field name="model_id" ref="model_cm_site_assignment"/>
+        <field name="domain_force">['|', ('project_id.privacy_visibility', 'in', ['employees', 'portal']),
+            ('project_id.message_partner_ids', 'in', [user.partner_id.id])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_munshi'))]"/>
+    </record>
+    <record id="cm_site_assignment_pm_rule" model="ir.rule">
+        <field name="name">Engineer assignment: PM all projects</field>
+        <field name="model_id" ref="model_cm_site_assignment"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+
     <record id="cm_site_log_rule" model="ir.rule">
         <field name="name">Site Log: visible projects</field>
         <field name="model_id" ref="model_cm_site_log"/>

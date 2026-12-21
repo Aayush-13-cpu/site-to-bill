@@ -67,7 +67,9 @@ class CmMeasurement(models.Model):
         if not self.env.su and any(vals.get("state", "draft") != "draft" or vals.get("bill_id") or
                                    vals.get("approved_by_id") for vals in vals_list):
             raise UserError(_("A new measurement always starts as a draft."))
-        return super().create(vals_list)
+        records = super().create(vals_list)
+        self.env["cm.site.assignment"]._cm_check(records)
+        return records
 
     def write(self, vals):
         if not self.env.su:
@@ -79,10 +81,18 @@ class CmMeasurement(models.Model):
             if keys and any(m.state != "draft" or m.bill_id for m in self):
                 raise UserError(_("An approved measurement is locked. Reset it to draft first "
                                   "(not possible once it is in a bill)."))
-        return super().write(vals)
+        area = any(not k.startswith(_ALWAYS_WRITABLE) for k in vals)
+        check = self.env["cm.site.assignment"]._cm_check
+        if area:
+            check(self)
+        result = super().write(vals)
+        if area:
+            check(self)
+        return result
 
     @api.ondelete(at_uninstall=False)
     def _unlink_only_drafts(self):
+        self.env["cm.site.assignment"]._cm_check(self)
         if any(m.state != "draft" for m in self):
             raise UserError(_("Only draft measurements can be deleted."))
 

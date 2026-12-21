@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="cm_site_assignment_view_list" model="ir.ui.view">
+        <field name="name">cm.site.assignment.list</field>
+        <field name="model">cm.site.assignment</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="project_id" options="{'no_create': True}" readonly="context.get('default_project_id')" force_save="1"/>
+                <field name="user_id" options="{'no_create': True}"/>
+                <field name="location_id" options="{'no_create': True}"/>
+                <field name="boq_item_id" options="{'no_create': True}"/>
+                <field name="unit"/>
+                <field name="boq_quantity" optional="show"/>
+                <field name="planned_qty" sum="Planned"/>
+                <field name="done_qty"/>
+                <field name="progress"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="cm_site_assignment_view_search" model="ir.ui.view">
+        <field name="name">cm.site.assignment.search</field>
+        <field name="model">cm.site.assignment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="user_id"/>
+                <field name="location_id"/>
+                <field name="boq_item_id"/>
+                <filter string="My areas" name="mine" domain="[('user_id', '=', uid)]"/>
+                <group>
+                    <filter string="Engineer" name="by_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Site location" name="by_location" context="{'group_by': 'location_id'}"/>
+                    <filter string="BOQ item" name="by_item" context="{'group_by': 'boq_item_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="cm_site_assignment_action" model="ir.actions.act_window">
+        <field name="name">Engineer assignments</field>
+        <field name="res_model">cm.site.assignment</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Assign engineers to site locations</p>
+            <p>An engineer listed here records work only in their own locations and BOQ items.
+               An engineer not listed is not restricted.</p>
+        </field>
+    </record>
+</odoo>

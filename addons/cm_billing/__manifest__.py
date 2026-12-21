@@ -1,7 +1,7 @@
 {
     "name": "Construction Billing",
     "summary": "Measurement Book and Running Account (RA / IPC) bills with retention, advance recovery, TDS and VAT",
-    "version": "19.0.1.2.0",
+    "version": "19.0.1.3.0",
     "category": "Services/Project",
     "author": "Site-to-Bill",
     "license": "LGPL-3",
