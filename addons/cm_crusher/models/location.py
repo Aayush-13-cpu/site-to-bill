@@ -1,5 +1,7 @@
+from datetime import timedelta
+
 from odoo import _, api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 
 
 class CmLocation(models.Model):
@@ -43,6 +45,46 @@ class CmLocation(models.Model):
         self._cm_check_own_crusher()
         return result
 
+    # Nepali crushers mostly measure by volume (tipper loads); a weighbridge yard can stay in tonnes.
+    crusher_unit = fields.Selection([("m3", "m³"), ("t", "tonne")], "Measured in", default="t", required=True)
+
+    def _cm_uom(self):
+        self.ensure_one()
+        return self.env.ref("uom.product_uom_cubic_meter" if self.crusher_unit == "m3" else "uom.product_uom_ton")
+
+    @api.constrains("crusher_unit")
+    def _check_crusher_unit(self):
+        for loc in self:
+            if loc.sudo().batch_ids.filtered(lambda b: b.state == "confirmed"):
+                raise ValidationError(_("%s already has production, so its unit cannot change.", loc.name))
+
+    @api.model
+    def cm_crusher_home(self):
+        """The crusher screen: each of the user's crushers with stock, today, this week and what waits."""
+        today = fields.Date.context_today(self)
+        crushers = self.search([("site_type", "=", "crusher"), "|", ("user_ids", "=", False), ("user_ids", "in", self.env.uid)])
+        out = []
+        for c in crushers:
+            made = c.batch_ids.filtered(lambda b: b.state == "confirmed")
+            sent = c.dispatch_ids.filtered(lambda d: d.state == "dispatched")
+            week = today - timedelta(days=6)
+            unpaid = sent.filtered(lambda d: d.customer_id and not d.paid)
+            out.append({
+                "id": c.id, "name": c.name, "unit": dict(self._fields["crusher_unit"].selection)[c.crusher_unit],
+                "stock": [{"id": s.id, "grade": s.grade, "qty": round(s.qty_on_hand, 2)} for s in c.grade_stock_ids],
+                "total": round(c.crusher_stock_tonnes, 2),
+                "made_today": round(sum(made.filtered(lambda b: b.date == today).mapped("total_produced_tonnes")), 2),
+                "made_week": round(sum(made.filtered(lambda b: b.date >= week).mapped("total_produced_tonnes")), 2),
+                "sent_today": round(sum(sent.filtered(lambda d: d.date == today).mapped("tonnes")), 2),
+                "trips_today": sum(d.trips or 1 for d in sent if d.date == today),
+                "drafts": len(c.batch_ids.filtered(lambda b: b.state == "draft"))
+                          + len(c.dispatch_ids.filtered(lambda d: d.state == "draft")),
+                "to_collect": sum(unpaid.mapped("total_value")), "to_collect_count": len(unpaid),
+                "permit_days": c.days_until_permit_expiry if c.permit_expiry else None,
+            })
+        return {"crushers": out, "symbol": self.env.company.currency_id.symbol,
+                "can_add": self.has_access("create")}
+
     grade_stock_ids = fields.One2many("cm.crusher.grade.stock", "location_id", "Stock by grade")
     batch_ids = fields.One2many("cm.crusher.batch", "location_id", "Production")
     dispatch_ids = fields.One2many("cm.crusher.dispatch", "location_id", "Dispatches")
@@ -67,7 +109,7 @@ class CmLocation(models.Model):
 
     permit_number = fields.Char("Extraction permit No.")
     permit_expiry = fields.Date("Permit expiry date")
-    royalty_rate = fields.Monetary("Royalty rate (NPR/t)", currency_field="company_currency_id",
+    royalty_rate = fields.Monetary("Royalty rate (NPR per unit)", currency_field="company_currency_id",
                                    help="Per-tonne royalty fee paid on raw material extraction.")
     company_currency_id = fields.Many2one("res.currency", compute="_compute_currency")
 

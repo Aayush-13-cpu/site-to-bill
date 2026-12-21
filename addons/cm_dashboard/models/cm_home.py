@@ -101,6 +101,43 @@ class CmDashboard(models.AbstractModel):
         return out
 
     @api.model
+    def _cm_assignments(self, project_id):
+        """One row per engineer and location: how much of the planned value is done."""
+        if not self.env["cm.site.assignment"].has_access("read"):
+            return []
+        groups = {}
+        for a in self.env["cm.site.assignment"].search([("project_id", "=", project_id)]):
+            row = groups.setdefault((a.user_id, a.location_id), {"items": 0, "all": False, "planned": 0.0, "done": 0.0})
+            row["items"] += bool(a.boq_item_id)
+            row["all"] |= not a.boq_item_id
+            rate = a.boq_item_id.rate
+            row["planned"] += a.planned_qty * rate
+            row["done"] += min(a.done_qty, a.planned_qty) * rate  # over-running one item does not finish another
+        return [{"id": f"{user.id}-{loc.id}", "engineer": user.name, "location": loc.complete_name,
+                 "items": "All items" if row["all"] else row["items"], "planned": row["planned"], "done": row["done"],
+                 "progress": round(row["done"] / row["planned"] * 100, 1) if row["planned"] else None}
+                for (user, loc), row in groups.items()]
+
+    @api.model
+    def _cm_equipment(self, project_id):
+        """The machines working on the project with their rental terms, for who runs equipment (None: no card)."""
+        if "cm.equipment.rental" not in self.env or not self.env.user.has_group("cm_base.group_qs"):
+            return None
+        machines = self.env["maintenance.equipment"].search([("site_id.project_id", "=", project_id)])
+        types = dict(machines._fields["ownership_type"]._description_selection(self.env))
+        bases = dict(self.env["cm.equipment.rental"]._fields["basis"]._description_selection(self.env))
+        out = []
+        for m in machines:
+            rental = m._cm_active_rental() if m.ownership_type == "hired" else None
+            out.append({"id": m.id, "name": m.name, "site": m.site_id.complete_name, "ownership": types[m.ownership_type],
+                        "vendor": rental.vendor_id.name if rental else "", "rate": rental.rate if rental else 0,
+                        "basis": bases[rental.basis] if rental else "",
+                        "until": format_bs(rental.end_date) if rental and rental.end_date else "",
+                        "expiring": bool(rental and rental.expiry_alert),
+                        "no_agreement": m.ownership_type == "hired" and not rental})
+        return out
+
+    @api.model
     def _cm_flow(self, project_id):
         """The project's steps in work order, for the steps this user may read. Done = something is recorded."""
         steps = [("locations", _("Site locations"), "cm.location"), ("contract", _("Contract"), "cm.contract"),
@@ -182,10 +219,7 @@ class CmDashboard(models.AbstractModel):
             "today": str(today), "week_start": str(week_start), "today_log_id": today_logs[:1].id or False,
             "can_log": Log.has_access("create"), "flow": self._cm_flow(pid), "boq_value": boq_value,
             "needs_boq": not items and env["cm.boq.import"].has_access("create"),
-            "assignments": [{"id": a.id, "engineer": a.user_id.name, "location": a.location_id.complete_name,
-                             "item": a.boq_item_id.code or "", "unit": a.unit or "", "planned": a.planned_qty,
-                             "done": a.done_qty, "progress": round(a.progress, 1)}
-                            for a in env["cm.site.assignment"].search(on_project)]
-                           if env["cm.site.assignment"].has_access("read") else [],
+            "assignments": self._cm_assignments(pid),
+            "equipment": self._cm_equipment(pid),
             "figures": figures, "schedule": schedule, "attention": attention, "currency": self._cm_currency(),
         }

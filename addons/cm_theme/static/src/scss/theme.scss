@@ -138,3 +138,8 @@
 
 // Mukta draws the rupee sign U+20A8 like the Indian one, so fonts.scss leaves that character to the system font.
 .cm_table td .text-muted, .cm_table td small { white-space: nowrap; }
+
+// long contract descriptions: two lines in a list, all of it in the form (and on hover)
+.o_list_table td.cm_clamp { white-space: normal; }
+.o_list_table td.cm_clamp > *, .o_list_table td.cm_clamp { overflow: hidden; }
+.o_list_table td.cm_clamp span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }

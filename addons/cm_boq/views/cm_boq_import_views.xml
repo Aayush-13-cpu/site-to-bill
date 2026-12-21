@@ -7,6 +7,8 @@
             <form string="Upload BOQ">
                 <header>
                     <button name="action_read" type="object" string="Read BOQ" class="btn-primary" invisible="state not in ('draft', 'failed')"/>
+                    <button name="action_tick_all" type="object" string="Tick all as checked" invisible="state != 'review' or not problem_count"
+                            confirm="Have you compared the red lines with your file?"/>
                     <button name="action_load" type="object" string="Save to BOQ" class="btn-primary" invisible="state != 'review'"
                             confirm="Save these items to the project's BOQ?"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,review,done"/>

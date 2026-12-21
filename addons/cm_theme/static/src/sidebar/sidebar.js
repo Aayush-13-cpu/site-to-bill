@@ -39,6 +39,10 @@ export const PROJECT_GROUPS = [
         ["Attendance", "cm_labour.menu_cm_attendance", "project_id"],
         ["Material requests", "cm_procurement.menu_cm_requisition", "project_id"],
         ["Purchase orders", "cm_procurement.menu_cm_orders", "cm_project_id"],
+    ]],
+    ["Equipment", [
+        ["Machines", "cm_equipment.menu_cm_machines", "site_id.project_id"],
+        ["Rental agreements", "cm_equipment.menu_cm_rentals", "equipment_id.site_id.project_id"],
         ["Transport trips", "cm_equipment.menu_cm_transport_trips", "project_id"],
     ]],
     ["Money", [
@@ -65,7 +69,7 @@ const SITE_LOCATIONS = ["Site locations", "cm_base.menu_cm_locations", "project_
 const UPLOAD_BOQ = ["Upload BOQ", "cm_boq.menu_cm_boq_import", "project_id"];
 
 // Menus that only make sense inside one project: left out of the company menu. Payroll is run for the company too.
-const SHARED = new Set(["cm_labour.menu_cm_payroll"]);
+const SHARED = new Set(["cm_labour.menu_cm_payroll", "cm_equipment.menu_cm_machines", "cm_equipment.menu_cm_rentals"]);
 const IN_PROJECT = new Set(
     [SITE_LOCATIONS, UPLOAD_BOQ, ...PROJECT_GROUPS.flatMap((g) => g[1])].map((s) => s[1]).filter((id) => !SHARED.has(id))
 );
@@ -122,7 +126,10 @@ export class CmSidebar extends Component {
             if (firstPage) {
                 firstPage = false;
                 const company = this.byXmlid("cm_base.menu_cm_company");
-                if (this.stage === "company" && company) {
+                const [crusherHome] = this.crusherMenus;
+                if (crusherHome && !window.location.pathname.includes("action-")) {
+                    this.openMenu(crusherHome); // a crusher operator starts at the crusher
+                } else if (this.stage === "company" && company) {
                     this.openMenu(company); // a new database starts at the company form
                 }
             }
@@ -219,6 +226,12 @@ export class CmSidebar extends Component {
 
     get settings() {
         return this.otherApps.filter((m) => m.xmlid === "base.menu_administration");
+    }
+
+    /** The whole menu of a crusher operator; empty for everyone else. */
+    get crusherMenus() {
+        const m = this.state.setup.crusher_only && this.byXmlid("cm_crusher.menu_crusher_root");
+        return m ? this.menus.getMenuAsTree(m.id).childrenTree : [];
     }
 
     get companyMenu() {
@@ -343,7 +356,8 @@ export class CmSidebar extends Component {
 
     async openScreen(s) {
         const id = this.state.project.id;
-        const ctx = { default_project_id: id, ["default_" + s.field]: id };
+        // a dotted field ("site_id.project_id") only filters: it is nothing a new record can be given
+        const ctx = s.field.includes(".") ? { default_project_id: id } : { default_project_id: id, ["default_" + s.field]: id };
         let action = await this.action.loadAction(s.menu.actionID, ctx);
         if (action.type === "ir.actions.server") {
             action = await rpc("/web/action/run", { action_id: action.id, context: ctx });

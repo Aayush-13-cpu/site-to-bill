@@ -1,5 +1,5 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_cm_equipment_rental_operator,cm.equipment.rental operator,model_cm_equipment_rental,cm_base.group_operator,1,1,1,0
+access_cm_equipment_rental_pm,cm.equipment.rental pm,model_cm_equipment_rental,cm_base.group_pm,1,1,1,0
 access_cm_equipment_rental_user,cm.equipment.rental user,model_cm_equipment_rental,base.group_user,1,0,0,0
 access_cm_equipment_cost_entry,cm.equipment.cost.entry,model_cm_equipment_cost_entry,base.group_user,1,0,0,0
 access_cm_transport_trip_operator,cm.transport.trip operator,model_cm_transport_trip,cm_base.group_operator,1,1,1,0

@@ -14,6 +14,7 @@ class CmEquipmentRental(models.Model):
     name = fields.Char("Reference", required=True, copy=False, default="/")
     equipment_id = fields.Many2one("maintenance.equipment", "Equipment", required=True, ondelete="restrict",
                                    domain="[('ownership_type', '=', 'hired')]", index=True)
+    site_id = fields.Many2one(related="equipment_id.site_id", readonly=False, string="Working at")
     vendor_id = fields.Many2one("res.partner", "Rental vendor", required=True, ondelete="restrict")
     rental_type = fields.Char("Equipment type", help="E.g. 25-tonne excavator, 10-tonne tipper")
     basis = fields.Selection(HIRE_BASIS, "Billing basis", required=True, default="hour")

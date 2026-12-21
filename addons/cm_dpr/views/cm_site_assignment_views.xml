@@ -1,10 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="cm_site_assignment_split_form" model="ir.ui.view">
+        <field name="name">cm.site.assignment.split.form</field>
+        <field name="model">cm.site.assignment.split</field>
+        <field name="arch" type="xml">
+            <form>
+                <group>
+                    <field name="project_id" options="{'no_create': True}"/>
+                    <field name="user_id" options="{'no_create': True}"/>
+                    <field name="location_id" options="{'no_create': True}"/>
+                    <field name="share"/>
+                </group>
+                <footer>
+                    <button name="action_split" type="object" string="Assign" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="cm_site_assignment_split_action" model="ir.actions.act_window">
+        <field name="name">Assign all BOQ items</field>
+        <field name="res_model">cm.site.assignment.split</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
     <record id="cm_site_assignment_view_list" model="ir.ui.view">
         <field name="name">cm.site.assignment.list</field>
         <field name="model">cm.site.assignment</field>
         <field name="arch" type="xml">
             <list editable="bottom">
+                <header>
+                    <button name="%(cm_site_assignment_split_action)d" type="action" string="Assign all BOQ items" display="always" groups="cm_base.group_pm"/>
+                </header>
                 <field name="project_id" options="{'no_create': True}" readonly="context.get('default_project_id')" force_save="1"/>
                 <field name="user_id" options="{'no_create': True}"/>
                 <field name="location_id" options="{'no_create': True}"/>

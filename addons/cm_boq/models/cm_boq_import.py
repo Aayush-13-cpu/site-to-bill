@@ -165,6 +165,10 @@ class CmBoqImport(models.Model):
             return
         self.state = "review"  # a person always looks before anything reaches the BOQ
 
+    def action_tick_all(self):
+        self.ensure_one()
+        self.line_ids.filtered("problem").checked = True
+
     # Into the BOQ --------------------------------------------------------------
     def action_load(self):
         """Create the BOQ and everything it needs that does not exist yet: units, cost codes, the first site."""

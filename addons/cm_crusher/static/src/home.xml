@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="cm_crusher.Home">
+        <div class="cm_page o_action">
+            <header class="cm_page_head">
+                <div><h1>Crusher</h1></div>
+                <button t-if="state.data.can_add" class="btn btn-light" t-on-click="addCrusher">
+                    <i class="fa fa-plus me-1" aria-hidden="true"/>New crusher
+                </button>
+            </header>
+            <div t-if="!state.data.crushers.length" class="cm_card cm_empty">
+                <strong>No crusher yet.</strong> Add your crusher to start recording production and tipper loads.
+            </div>
+            <t t-foreach="state.data.crushers" t-as="c" t-key="c.id">
+                <section class="cm_card" t-att-aria-label="c.name">
+                    <div class="cm_card_head">
+                        <h2><a href="#" t-on-click.prevent="() => this.open(c)" t-out="c.name"/></h2>
+                        <span t-if="c.permit_days !== null and c.permit_days &lt;= 30" class="cm_badge">
+                            <t t-if="c.permit_days &lt; 0">Permit expired</t><t t-else="">Permit ends in <t t-out="c.permit_days"/> days</t>
+                        </span>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 p-3">
+                        <button class="btn btn-primary btn-lg" t-on-click="() => this.record('cm.crusher.batch', c)">
+                            <i class="fa fa-cogs me-2" aria-hidden="true"/>Record production
+                        </button>
+                        <button class="btn btn-primary btn-lg" t-on-click="() => this.record('cm.crusher.dispatch', c)">
+                            <i class="fa fa-truck me-2" aria-hidden="true"/>Send a tipper
+                        </button>
+                    </div>
+                    <div class="cm_strip">
+                        <button class="cm_figure cm_link" t-on-click="() => this.list('cm.crusher.grade.stock', c, 'Stock')">
+                            <span class="cm_label">In the yard</span><span class="cm_value"><t t-out="c.total"/> <small t-out="c.unit"/></span>
+                        </button>
+                        <button class="cm_figure cm_link" t-on-click="() => this.list('cm.crusher.batch', c, 'Production')">
+                            <span class="cm_label">Made today</span><span class="cm_value"><t t-out="c.made_today"/> <small t-out="c.unit"/></span>
+                            <span class="cm_note"><t t-out="c.made_week"/> in 7 days</span>
+                        </button>
+                        <button class="cm_figure cm_link" t-on-click="() => this.list('cm.crusher.dispatch', c, 'Loads')">
+                            <span class="cm_label">Sent today</span><span class="cm_value"><t t-out="c.sent_today"/> <small t-out="c.unit"/></span>
+                            <span class="cm_note"><t t-out="c.trips_today"/> trips</span>
+                        </button>
+                        <button class="cm_figure cm_link" t-on-click="() => this.list('cm.crusher.dispatch', c, 'To collect', [['customer_id', '!=', false], ['paid', '=', false], ['state', '=', 'dispatched']])">
+                            <span class="cm_label">To collect</span><span class="cm_value" t-out="money(c.to_collect)"/>
+                            <span class="cm_note"><t t-out="c.to_collect_count"/> loads to customers</span>
+                        </button>
+                        <div t-if="c.drafts" class="cm_figure">
+                            <span class="cm_label">Not confirmed</span><span class="cm_value" t-out="c.drafts"/>
+                            <span class="cm_note">still drafts</span>
+                        </div>
+                    </div>
+                    <div t-if="c.stock.length" class="table-responsive"><table class="cm_table">
+                        <thead><tr><th>Size / grade</th><th class="cm_num">In stock</th><th/></tr></thead>
+                        <tbody>
+                            <tr t-foreach="c.stock" t-as="s" t-key="s.id">
+                                <td t-out="s.grade"/><td class="cm_num"><t t-out="s.qty"/> <t t-out="c.unit"/></td>
+                                <td class="text-end"><button class="btn btn-sm btn-light" t-on-click="() => this.record('cm.crusher.dispatch', c, { default_grade: s.grade })">Send</button></td>
+                            </tr>
+                        </tbody>
+                    </table></div>
+                </section>
+            </t>
+        </div>
+    </t>
+</templates>

@@ -63,7 +63,8 @@
                 <sheet>
                     <group>
                         <field name="name"/>
-                        <field name="equipment_id"/>
+                        <field name="equipment_id" context="{'default_ownership_type': 'hired'}"/>
+                        <field name="site_id" options="{'no_create': True}"/>
                         <field name="vendor_id"/>
                         <field name="rental_type"/>
                         <field name="basis"/>
@@ -89,6 +90,7 @@
             <list>
                 <field name="name"/>
                 <field name="equipment_id"/>
+                <field name="site_id"/>
                 <field name="vendor_id"/>
                 <field name="basis"/>
                 <field name="rate" widget="monetary"/>

@@ -14,12 +14,16 @@
                         t-att-aria-label="state.collapsed ? 'Show menu' : 'Hide menu'">
                     <i t-att-class="state.collapsed ? 'fa fa-angle-double-right' : 'fa fa-angle-double-left'"/>
                 </button>
-                <input t-if="!state.collapsed and stage === 'ready'" class="cm_side_search" type="search" placeholder="Search menu"
+                <input t-if="!state.collapsed and stage === 'ready' and !state.setup.crusher_only" class="cm_side_search" type="search" placeholder="Search menu"
                        aria-label="Search menu" t-model="state.query"/>
             </div>
             <nav t-if="!state.collapsed" class="cm_side_nav">
                 <!-- set-up, one step at a time: company, then the first project -->
-                <t t-if="stage !== 'ready'">
+                <t t-if="crusherMenus.length">
+                    <div class="cm_side_head">Crusher</div>
+                    <t t-foreach="crusherMenus" t-as="m" t-key="m.id" t-call="cm_theme.SidebarItem"/>
+                </t>
+                <t t-elif="stage !== 'ready'">
                     <div class="cm_side_head">Set up</div>
                     <a t-if="companyMenu" href="#" class="cm_side_item" t-att-class="{ active: isActive(companyMenu) }"
                        t-on-click.prevent="() => this.openMenu(companyMenu)">

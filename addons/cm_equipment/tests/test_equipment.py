@@ -269,3 +269,14 @@ class TestEquipmentCost(TransactionCase):
         line = self._make_eq_line(self.equip_hired, 10)
         self.site_log._set_state({"state": "approved"})
         self.assertAlmostEqual(self.env["cm.equipment.cost.entry"].search([("log_line_id", "=", line.id)]).amount, 30000)
+
+
+class TestRentalIsTheManagers(TransactionCase):
+
+    def test_only_the_project_manager_writes_rentals(self):
+        operator = new_test_user(self.env, "op_no_rental", groups="cm_base.group_operator")
+        manager = new_test_user(self.env, "pm_rental", groups="cm_base.group_pm")
+        Rental = self.env["cm.equipment.rental"]
+        self.assertFalse(Rental.with_user(operator).has_access("create"))
+        self.assertTrue(Rental.with_user(operator).has_access("read"))
+        self.assertTrue(Rental.with_user(manager).has_access("create"))

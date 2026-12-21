@@ -41,21 +41,42 @@
                 </p>
             </section>
 
+            <section t-if="d.equipment" class="cm_card" aria-label="Equipment on this project">
+                <div class="cm_card_head">
+                    <h2>Equipment on this project</h2>
+                    <button class="btn btn-sm btn-light" t-on-click="() => this.open('cm.equipment.rental', false)">New rental</button>
+                </div>
+                <div t-if="!d.equipment.length" class="cm_empty">No machine is assigned to this project's sites yet.</div>
+                <div t-else="" class="table-responsive"><table class="cm_table">
+                    <thead><tr><th>Machine</th><th>Working at</th><th>Ownership</th><th>Rented from</th><th class="cm_num">Rate</th><th>Agreement ends</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="d.equipment" t-as="m" t-key="m.id" class="cm_link" tabindex="0" t-on-click="() => this.open('maintenance.equipment', m.id)">
+                            <td t-out="m.name"/>
+                            <td t-out="m.site"/>
+                            <td t-out="m.ownership"/>
+                            <td><t t-out="m.vendor"/><span t-if="m.no_agreement" class="cm_badge">No agreement</span></td>
+                            <td class="cm_num"><t t-if="m.rate"><t t-out="money(m.rate)"/> <small t-out="m.basis"/></t></td>
+                            <td><t t-out="m.until"/> <span t-if="m.expiring" class="cm_badge">Ends soon</span></td>
+                        </tr>
+                    </tbody>
+                </table></div>
+            </section>
+
             <section t-if="d.assignments.length" class="cm_card" aria-label="Progress by site and engineer">
                 <div class="cm_card_head">
                     <h2>Progress by site and engineer</h2>
                     <button class="btn btn-sm btn-light" t-on-click="() => this.openList('Engineer assignments · ' + d.name, 'cm.site.assignment', [['project_id', '=', d.id]], { default_project_id: d.id })">Open</button>
                 </div>
                 <div class="table-responsive"><table class="cm_table">
-                    <thead><tr><th>Engineer</th><th>Site location</th><th>BOQ item</th><th class="cm_num">Done</th><th class="cm_num">Planned</th><th class="cm_num">Progress</th></tr></thead>
+                    <thead><tr><th>Engineer</th><th>Site location</th><th class="cm_num">BOQ items</th><th class="cm_num">Value done</th><th class="cm_num">Value assigned</th><th class="cm_num">Progress</th></tr></thead>
                     <tbody>
                         <tr t-foreach="d.assignments" t-as="a" t-key="a.id">
                             <td t-out="a.engineer"/>
                             <td t-out="a.location"/>
-                            <td t-out="a.item or 'All items'"/>
-                            <td class="cm_num"><t t-if="a.item"><t t-out="a.done"/> <t t-out="a.unit"/></t></td>
-                            <td class="cm_num"><t t-if="a.planned"><t t-out="a.planned"/> <t t-out="a.unit"/></t></td>
-                            <td class="cm_num"><t t-if="a.planned"><t t-out="a.progress"/>%</t></td>
+                            <td class="cm_num" t-out="a.items"/>
+                            <td class="cm_num"><t t-if="a.planned" t-out="money(a.done)"/></td>
+                            <td class="cm_num"><t t-if="a.planned" t-out="money(a.planned)"/></td>
+                            <td class="cm_num"><t t-if="a.progress !== null"><t t-out="a.progress"/>%</t></td>
                         </tr>
                     </tbody>
                 </table></div>

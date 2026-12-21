@@ -20,15 +20,22 @@ class CmCrusherDispatch(models.Model):
     date_bs = bs_date_field("date", "date_bs")
     vehicle = fields.Char("Vehicle / Truck No.", required=True)
     destination_location_id = fields.Many2one("cm.location", "Destination site", ondelete="set null")
-    grade = fields.Char("Grade", required=True)
-    tonnes = fields.Float("Tonnes", digits=(16, 3), required=True)
+    grade = fields.Char("Size / grade", required=True)
+    tonnes = fields.Float("Quantity", digits=(16, 3), required=True,
+                          compute="_compute_tonnes", store=True, readonly=False, precompute=True)
+    unit = fields.Selection(related="location_id.crusher_unit")
+    trips = fields.Integer("Tipper trips")
+    per_trip = fields.Float("Per trip", digits=(16, 3), help="How much one tipper carries, in the crusher's unit.")
+    customer_id = fields.Many2one("res.partner", "Outside customer", ondelete="restrict",
+                                  help="For a sale outside the company. Leave empty for your own sites.")
+    paid = fields.Boolean("Money received", copy=False, tracking=True)
     weighbridge_slip = fields.Char("Weighbridge slip No.")
     # Attachment (challan photo) stored as ir.attachment via standard Odoo chatter
     # Internal sales: flagged so consolidated view can exclude from revenue
     is_internal = fields.Boolean("Internal transfer", default=True,
                                  help="Marks destination as an internal site. Used to exclude from consolidated revenue.")
-    transfer_rate = fields.Monetary("Transfer rate (NPR/t)", currency_field="currency_id",
-                                    help="Rate per tonne for internal sales. Must be configured; never invented.")
+    transfer_rate = fields.Monetary("Rate per unit (NPR)", currency_field="currency_id",
+                                    help="Sale price to a customer, or the transfer rate to your own site. Never filled in for you.")
     total_value = fields.Monetary("Value (NPR)", currency_field="currency_id", compute="_compute_value", store=True)
     currency_id = fields.Many2one("res.currency", related="location_id.company_currency_id")
     state = fields.Selection([("draft", "Draft"), ("dispatched", "Dispatched"), ("cancelled", "Cancelled")],
@@ -41,6 +48,25 @@ class CmCrusherDispatch(models.Model):
     destination_project_id = fields.Many2one("project.project", related="destination_location_id.project_id")
     cm_cost_missing = fields.Boolean(
         "No work item", help="No destination work item, so this did not reach the project cost ledger.")
+
+    @api.depends("trips", "per_trip")
+    def _compute_tonnes(self):
+        for rec in self:
+            if rec.trips and rec.per_trip:
+                rec.tonnes = rec.trips * rec.per_trip
+
+    @api.onchange("customer_id")
+    def _onchange_customer(self):
+        self.is_internal = not self.customer_id
+        if self.customer_id:
+            self.destination_location_id = self.boq_item_id = False
+
+    def action_cm_mark_paid(self):
+        for rec in self:
+            rec.check_access("write")
+            if rec.state != "dispatched" or not rec.customer_id:
+                raise UserError(_("Only a load sold to a customer and already sent can be marked as paid."))
+            rec.sudo().paid = True
 
     @api.depends("transfer_rate", "tonnes")
     def _compute_value(self):
@@ -56,7 +82,7 @@ class CmCrusherDispatch(models.Model):
             if not stock or stock.qty_on_hand < d.tonnes:
                 raise UserError(
                     f"Insufficient {d.grade} stock at {d.location_id.name}. "
-                    f"Available: {stock.qty_on_hand if stock else 0:.3f} t, requested: {d.tonnes:.3f} t."
+                    f"Available: {stock.qty_on_hand if stock else 0:.3f}, requested: {d.tonnes:.3f} {d.location_id._cm_uom().name}."
                 )
             stock.qty_on_hand -= d.tonnes
             picking = d._create_stock_picking(stock._cm_product())
@@ -95,7 +121,7 @@ class CmCrusherDispatch(models.Model):
     def _create_stock_picking(self, product):
         """The load leaves the crusher's store. To a site's store it is in transit until that store receives it (cm_store's transfer)."""
         self.ensure_one()
-        ton, Move = self.env.ref("uom.product_uom_ton"), self.env["stock.move"]
+        ton, Move = self.location_id._cm_uom(), self.env["stock.move"]
         store, to_store = self.location_id._cm_store(), self._cm_into_store()
         if store:
             Move._cm_take(store.lot_stock_id, product, ton._compute_quantity(self.tonnes, product.uom_id))
@@ -108,7 +134,7 @@ class CmCrusherDispatch(models.Model):
             "location_dest_id": dest.id,
             "scheduled_date": self.date,
             "origin": self.name,
-            "note": f"Crusher dispatch {self.name} — {self.grade} {self.tonnes} t to {self.destination_location_id.name or 'external'}",
+            "note": f"Crusher dispatch {self.name} — {self.grade} {self.tonnes} {ton.name} to {self.destination_location_id.name or self.customer_id.name or 'external'}",
             "move_ids": [(0, 0, {
                 "product_id": product.id,
                 "product_uom_qty": self.tonnes,

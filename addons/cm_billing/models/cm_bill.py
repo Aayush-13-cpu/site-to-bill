@@ -234,7 +234,7 @@ class CmBill(models.Model):
             over = bill.line_ids.filtered(lambda line: float_compare(line.cumulative_qty, line.boq_qty, precision_digits=3) > 0)
             if over:
                 raise UserError(_("Cumulative quantity exceeds the BOQ for %s. Raise a variation before billing it.",
-                                  ", ".join(f"{line.code} ({line.cumulative_qty:g} > {line.boq_qty:g} {line.unit})"
+                                  ", ".join(f"{line.code} ({line.cumulative_qty:.3f} > {line.boq_qty:.3f} {line.unit})"
                                             for line in over)))
             # Lock the rows: two people submitting at once can never bill the same measurement twice.
             self.env.cr.execute("SELECT id FROM cm_measurement WHERE id IN %s AND bill_id IS NULL FOR UPDATE",
