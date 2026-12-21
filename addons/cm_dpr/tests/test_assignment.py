@@ -58,3 +58,11 @@ class TestSiteAssignment(TransactionCase):
     def test_engineer_cannot_change_assignments(self):
         with self.assertRaises(AccessError):
             self.row.with_user(self.engineer).write({"location_id": self.block_b.id})
+
+    def test_assign_every_item_at_once(self):
+        wizard = self.env["cm.site.assignment.split"].create({
+            "project_id": self.project.id, "user_id": self.engineer.id, "location_id": self.block_a.id, "share": 50})
+        wizard.action_split()
+        rows = self.env["cm.site.assignment"].search([("user_id", "=", self.engineer.id)])
+        self.assertEqual(rows.boq_item_id, self.slab | self.brick)  # the one already there is not doubled
+        self.assertEqual(len(rows), 2)

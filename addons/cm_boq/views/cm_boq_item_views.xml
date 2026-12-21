@@ -9,10 +9,10 @@
                 <field name="project_id" optional="hide"/>
                 <field name="code"/>
                 <field name="section" optional="hide"/>
-                <field name="name"/>
+                <field name="name" class="cm_clamp"/>
                 <field name="unit"/>
                 <field name="uom_id" optional="hide"/>
-                <field name="cost_code_id" optional="show"/>
+                <field name="cost_code_id" optional="hide"/>
                 <field name="quantity" sum="Total"/>
                 <field name="rate"/>
                 <field name="amount" sum="BOQ Total"/>

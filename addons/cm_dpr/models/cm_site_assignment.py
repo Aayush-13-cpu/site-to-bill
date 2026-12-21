@@ -88,3 +88,31 @@ class CmSiteAssignment(models.Model):
                        for a in rows.sudo()):
                 raise AccessError(_("%(item)s at %(location)s is not assigned to you. Ask the project manager.",
                                     item=record.boq_item_id.code, location=record.location_id.complete_name))
+
+
+class CmSiteAssignmentSplit(models.TransientModel):
+    _name = "cm.site.assignment.split"
+    _description = "Assign all BOQ items to an engineer"
+
+    project_id = fields.Many2one("project.project", required=True, default=lambda self: self._cm_only_project())
+    user_id = fields.Many2one("res.users", "Engineer", required=True, domain=[("share", "=", False)])
+    location_id = fields.Many2one("cm.location", "Site location", required=True, domain="[('project_id', '=', project_id)]")
+    share = fields.Float("Share of each BOQ quantity (%)", default=100, required=True, digits=(5, 2))
+
+    @api.model
+    def _cm_only_project(self):
+        """The project when there is no choice to make: only one has a BOQ."""
+        groups = self.env["cm.boq.item"]._read_group([], ["project_id"], limit=2)
+        return groups[0][0].id if len(groups) == 1 else False
+
+    def action_split(self):
+        self.ensure_one()
+        if not 0 < self.share <= 100:
+            raise models.ValidationError(_("The share must be between 0 and 100 %."))
+        Assignment = self.env["cm.site.assignment"]
+        have = Assignment.search([("project_id", "=", self.project_id.id), ("user_id", "=", self.user_id.id),
+                                  ("location_id", "=", self.location_id.id)]).boq_item_id
+        items = self.env["cm.boq.item"].search([("project_id", "=", self.project_id.id)]) - have
+        Assignment.create([{"project_id": self.project_id.id, "user_id": self.user_id.id, "location_id": self.location_id.id,
+                            "boq_item_id": i.id, "planned_qty": i.quantity * self.share / 100} for i in items])
+        return {"type": "ir.actions.act_window_close"}

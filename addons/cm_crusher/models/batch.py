@@ -29,12 +29,14 @@ class CmCrusherBatch(models.Model):
     state = fields.Selection([("draft", "Draft"), ("confirmed", "Confirmed")],
                               default="draft", required=True, tracking=True)
 
+    unit = fields.Selection(related="location_id.crusher_unit")
+
     # Input
-    raw_tonnes = fields.Float("Raw material (t)", digits=(16, 3))
+    raw_tonnes = fields.Float("Raw material", digits=(16, 3))
 
     # Production by grade
     production_line_ids = fields.One2many("cm.crusher.production.line", "batch_id", "Production by grade")
-    total_produced_tonnes = fields.Float("Total produced (t)", digits=(16, 3), compute="_compute_totals", store=True)
+    total_produced_tonnes = fields.Float("Total produced", digits=(16, 3), compute="_compute_totals", store=True)
 
     # Operating data
     run_hours = fields.Float("Run hours", digits=(16, 2))
@@ -49,7 +51,7 @@ class CmCrusherBatch(models.Model):
     royalty_cost = fields.Monetary("Royalty (NPR)", currency_field="currency_id",
                                     compute="_compute_royalty", store=True)
     total_cost = fields.Monetary("Total cost (NPR)", currency_field="currency_id", compute="_compute_totals", store=True)
-    cost_per_tonne = fields.Monetary("Cost/t (NPR)", currency_field="currency_id", compute="_compute_totals", store=True)
+    cost_per_tonne = fields.Monetary("Cost per unit (NPR)", currency_field="currency_id", compute="_compute_totals", store=True)
 
     currency_id = fields.Many2one("res.currency", related="location_id.company_currency_id")
     # Fuel + power cost requires documented rate — left as 0 until policy configured (Q6)
@@ -80,7 +82,7 @@ class CmCrusherBatch(models.Model):
             batch.sudo().state = "confirmed"
 
     def _add_to_grade_stock(self):
-        store, ton = self.location_id._cm_store(), self.env.ref("uom.product_uom_ton")
+        store, ton = self.location_id._cm_store(), self.location_id._cm_uom()
         for line in self.production_line_ids:
             stock = self.env["cm.crusher.grade.stock"].search(
                 [("location_id", "=", self.location_id.id), ("grade", "=", line.grade)], limit=1
@@ -118,8 +120,8 @@ class CmCrusherProductionLine(models.Model):
     _inherit = ["cm.line.lock.mixin"]
 
     batch_id = fields.Many2one("cm.crusher.batch", required=True, ondelete="cascade", index=True)
-    grade = fields.Char("Grade", required=True, help="E.g. 10mm, 20mm, dust, GSB")
-    tonnes = fields.Float("Tonnes", digits=(16, 3), required=True)
+    grade = fields.Char("Size / grade", required=True, help="E.g. 40 mm, 20 mm, 10 mm, stone dust, base (CRM), sub-base")
+    tonnes = fields.Float("Quantity", digits=(16, 3), required=True)
 
     _positive = models.Constraint("CHECK(tonnes > 0)", "Production must be positive.")
 
@@ -138,20 +140,21 @@ class CmCrusherGradeStock(models.Model):
 
     location_id = fields.Many2one("cm.location", "Crusher", required=True, ondelete="restrict", index=True)
     grade = fields.Char("Grade", required=True)
-    qty_on_hand = fields.Float("On hand (t)", digits=(16, 3))
+    qty_on_hand = fields.Float("On hand", digits=(16, 3))
     product_id = fields.Many2one("product.product", "Material", domain=[("is_storable", "=", True)], ondelete="restrict",
-                                 help="The stock material this grade is, kept in tonnes. Empty: one is created for the grade.")
+                                 help="The stock material this size is, kept in the crusher's unit. Empty: one is created.")
+    unit = fields.Selection(related="location_id.crusher_unit")
 
     _uniq = models.Constraint("UNIQUE(location_id, grade)", "Each grade must be unique per crusher.")
     _not_negative = models.Constraint("CHECK(qty_on_hand >= 0)", "Stock cannot go negative.")
 
     @api.constrains("product_id")
     def _check_unit(self):
-        ton = self.env.ref("uom.product_uom_ton")
         for rec in self:
-            if rec.product_id and not ton._has_common_reference(rec.product_id.uom_id):
-                raise ValidationError(_("%(material)s is kept in %(unit)s, but the crusher works in tonnes. Choose a material kept in tonnes.",
-                                        material=rec.product_id.display_name, unit=rec.product_id.uom_id.name))
+            uom = rec.location_id._cm_uom()
+            if rec.product_id and not uom._has_common_reference(rec.product_id.uom_id):
+                raise ValidationError(_("%(material)s is kept in %(unit)s, but the crusher works in %(mine)s. Choose a material kept in %(mine)s.",
+                                        material=rec.product_id.display_name, unit=rec.product_id.uom_id.name, mine=uom.name))
 
     def write(self, vals):
         if "product_id" in vals and any(rec.product_id and rec.qty_on_hand and rec.product_id.id != vals["product_id"] for rec in self):
@@ -167,7 +170,9 @@ class CmCrusherGradeStock(models.Model):
         """The grade's material. Never matched on a similar name: grade 10mm must not move Rebar 10mm."""
         self.ensure_one()
         if not self.product_id:
-            Product, name = self.env["product.product"], f"Aggregate — {self.grade}"
+            uom = self.location_id._cm_uom()
+            suffix = " (m³)" if self.location_id.crusher_unit == "m3" else ""
+            Product, name = self.env["product.product"], f"Aggregate — {self.grade}{suffix}"
             self.product_id = Product.search([("name", "=", name), ("is_storable", "=", True)], limit=1) or Product.create(
-                {"name": name, "type": "consu", "is_storable": True, "uom_id": self.env.ref("uom.product_uom_ton").id})
+                {"name": name, "type": "consu", "is_storable": True, "uom_id": uom.id})
         return self.product_id

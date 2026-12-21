@@ -25,5 +25,8 @@ class ResCompany(models.Model):
             "admin": env.user.has_group("base.group_system"),
             "can_create": env["project.project"].has_access("create"),
             "projects": projects,
+            "crusher_only": bool(env.ref("cm_base.group_crusher", raise_if_not_found=False))
+                            and env.user.has_group("cm_base.group_crusher")
+                            and not env.user.has_group("cm_base.group_site_engineer"),
             "with_boq": with_boq,
         }

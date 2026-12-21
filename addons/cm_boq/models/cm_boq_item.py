@@ -14,7 +14,7 @@ UNIT_ALIASES = {
     **dict.fromkeys(["qtl", "quintal"], "cm_base.uom_quintal"),
     **dict.fromkeys(["bag", "bags"], "cm_base.uom_bag"),
     **dict.fromkeys(["no", "nos", "each", "pcs", "set", "sets"], "uom.product_uom_unit"),
-    **dict.fromkeys(["ls", "lumpsum", "job"], "cm_base.uom_lump_sum"),
+    **dict.fromkeys(["ls", "lumpsum", "job", "ps", "provisionalsum"], "cm_base.uom_lump_sum"),
     **dict.fromkeys(["l", "lit", "lits", "ltr", "ltrs", "litre", "liter"], "uom.product_uom_litre"),
     **dict.fromkeys(["hr", "hrs", "hour", "hours"], "uom.product_uom_hour"),
     **dict.fromkeys(["day", "days", "md", "manday", "mandays"], "uom.product_uom_day"),

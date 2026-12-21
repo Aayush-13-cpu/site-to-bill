@@ -9,3 +9,4 @@ access_cm_site_log_delay_munshi,cm.site.log.delay munshi,model_cm_site_log_delay
 access_cm_eot_pack_wizard_engineer,cm.eot.pack.wizard engineer,model_cm_eot_pack_wizard,cm_base.group_site_engineer,1,1,1,0
 access_cm_site_assignment_munshi,cm.site.assignment munshi,model_cm_site_assignment,cm_base.group_munshi,1,0,0,0
 access_cm_site_assignment_pm,cm.site.assignment pm,model_cm_site_assignment,cm_base.group_pm,1,1,1,1
+access_cm_site_assignment_split_pm,cm.site.assignment.split pm,model_cm_site_assignment_split,cm_base.group_pm,1,1,1,1

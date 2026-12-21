@@ -19,6 +19,7 @@
                             <field name="date"/>
                             <field name="date_bs"/>
                             <field name="raw_tonnes"/>
+                            <field name="unit" string="Measured in"/>
                         </group>
                         <group string="Operating data">
                             <field name="run_hours"/>
@@ -87,6 +88,8 @@
                 <header>
                     <button name="action_dispatch" type="object" string="Dispatch" class="btn-primary"
                             invisible="state != 'draft'"/>
+                    <button name="action_cm_mark_paid" type="object" string="Money received"
+                            invisible="state != 'dispatched' or not customer_id or paid"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
@@ -96,16 +99,21 @@
                         <field name="date"/>
                         <field name="date_bs"/>
                         <field name="vehicle"/>
-                        <field name="destination_location_id"/>
+                        <field name="customer_id"/>
+                        <field name="destination_location_id" invisible="customer_id"/>
                         <field name="grade"/>
+                        <field name="unit" string="Measured in"/>
+                        <field name="trips"/>
+                        <field name="per_trip"/>
                         <field name="tonnes"/>
-                        <field name="weighbridge_slip"/>
-                        <field name="is_internal"/>
-                        <field name="boq_item_id"/>
+                        <field name="weighbridge_slip" string="Challan / slip No."/>
+                        <field name="is_internal" invisible="1"/>
+                        <field name="boq_item_id" invisible="customer_id"/>
+                        <field name="paid" readonly="1" invisible="not customer_id"/>
                         <field name="transfer_rate" widget="monetary"/>
                         <field name="total_value" widget="monetary"/>
-                        <field name="cm_cost_missing" readonly="1"/>
-                        <field name="stock_picking_id" readonly="1"/>
+                        <field name="cm_cost_missing" readonly="1" invisible="not cm_cost_missing"/>
+                        <field name="stock_picking_id" readonly="1" invisible="not stock_picking_id"/>
                     </group>
                 </sheet>
                 <chatter/>
@@ -210,6 +218,7 @@
                             <field name="project_id"/>
                             <field name="user_ids" widget="many2many_tags" groups="cm_base.group_pm"/>
                             <field name="user_ids" widget="many2many_tags" readonly="1" groups="!cm_base.group_pm"/>
+                            <field name="crusher_unit"/>
                             <field name="crusher_stock_tonnes"/>
                         </group>
                         <group>
@@ -220,7 +229,7 @@
                         </group>
                     </group>
                     <notebook>
-                        <page string="Stock by grade" name="stock">
+                        <page string="Stock by size" name="stock">
                             <field name="grade_stock_ids">
                                 <list editable="bottom" delete="0">
                                     <field name="grade"/>
@@ -271,7 +280,7 @@
         <field name="res_model">cm.location</field>
         <field name="view_mode">list,form</field>
         <field name="domain">[('site_type', '=', 'crusher'), '|', ('user_ids', '=', False), ('user_ids', 'in', uid)]</field>
-        <field name="context">{'default_site_type': 'crusher'}</field>
+        <field name="context">{'default_site_type': 'crusher', 'default_crusher_unit': 'm3'}</field>
     </record>
     <record id="action_cm_crusher_list_view" model="ir.actions.act_window.view">
         <field name="act_window_id" ref="action_cm_crusher"/>
@@ -289,6 +298,11 @@
     <!-- The crusher is its own app, for crusher managers; it is not part of the project manager's menus. -->
     <menuitem id="menu_crusher_root" name="Crusher" sequence="2" groups="cm_base.group_crusher"
               web_icon="cm_base,static/description/icon.png"/>
+    <record id="action_cm_crusher_home" model="ir.actions.client">
+        <field name="name">Crusher</field>
+        <field name="tag">cm_crusher.home</field>
+    </record>
+    <menuitem id="menu_crusher_home" name="Crusher Dashboard" sequence="0" parent="menu_crusher_root" action="action_cm_crusher_home"/>
     <menuitem id="menu_crusher_list" name="My Crushers" sequence="1" parent="menu_crusher_root" action="action_cm_crusher"/>
     <menuitem id="menu_crusher_batches" name="Production" sequence="2" parent="menu_crusher_root" action="action_cm_crusher_batch"/>
     <menuitem id="menu_crusher_dispatches" name="Dispatches" sequence="3" parent="menu_crusher_root" action="action_cm_crusher_dispatch"/>

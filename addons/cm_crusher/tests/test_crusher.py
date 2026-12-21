@@ -1,6 +1,6 @@
 from odoo.tests.common import TransactionCase
 from odoo.tests import new_test_user
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class TestCrusher(TransactionCase):
@@ -259,3 +259,29 @@ class TestCrusher(TransactionCase):
                 forbidden()
         # what the dispatch form needs
         self.env["cm.boq.item"].with_user(mine).search([], limit=1).mapped("name")
+
+
+class TestNepaliCrusher(TransactionCase):
+    """Stock in m³, sold by the tipper load to an outside customer."""
+
+    def test_cubic_metre_crusher_sells_tipper_loads(self):
+        project = self.env["project.project"].create({"name": "Khola road"})
+        crusher = self.env["cm.location"].create(
+            {"name": "Khola crusher", "site_type": "crusher", "crusher_unit": "m3", "project_id": project.id})
+        batch = self.env["cm.crusher.batch"].create(
+            {"location_id": crusher.id, "production_line_ids": [(0, 0, {"grade": "20 mm", "tonnes": 30})]})
+        batch.action_confirm()
+        buyer = self.env["res.partner"].create({"name": "Buyer"})
+        load = self.env["cm.crusher.dispatch"].create(
+            {"location_id": crusher.id, "vehicle": "Ko 1 Kha 1234", "grade": "20 mm", "trips": 3, "per_trip": 4.5,
+             "customer_id": buyer.id, "is_internal": False, "transfer_rate": 2000})
+        self.assertEqual((load.tonnes, load.total_value), (13.5, 27000))
+        load.action_dispatch()
+        self.assertEqual(crusher.grade_stock_ids.product_id.uom_id, self.env.ref("uom.product_uom_cubic_meter"))
+        home = self.env["cm.location"].cm_crusher_home()["crushers"]
+        mine = next(c for c in home if c["id"] == crusher.id)
+        self.assertEqual((mine["total"], mine["trips_today"], mine["to_collect"]), (16.5, 3, 27000))
+        load.action_cm_mark_paid()
+        self.assertTrue(load.paid)
+        with self.assertRaises(ValidationError):
+            crusher.crusher_unit = "t"
