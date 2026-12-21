@@ -65,6 +65,23 @@ class CmSiteLogWork(models.Model):
 
     _quantity_positive = models.Constraint("CHECK(quantity > 0)", "Work quantity must be greater than zero.")
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        self.env["cm.site.assignment"]._cm_check(lines)
+        return lines
+
+    def write(self, vals):
+        check = self.env["cm.site.assignment"]._cm_check
+        check(self)  # not someone else's line...
+        result = super().write(vals)
+        check(self)  # ...and not moved out of one's own area
+        return result
+
+    def unlink(self):
+        self.env["cm.site.assignment"]._cm_check(self)
+        return super().unlink()
+
     @api.constrains("boq_item_id", "location_id", "log_id")
     def _check_item_and_location(self):
         for line in self:

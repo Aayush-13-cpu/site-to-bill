@@ -182,5 +182,10 @@ class CmDashboard(models.AbstractModel):
             "today": str(today), "week_start": str(week_start), "today_log_id": today_logs[:1].id or False,
             "can_log": Log.has_access("create"), "flow": self._cm_flow(pid), "boq_value": boq_value,
             "needs_boq": not items and env["cm.boq.import"].has_access("create"),
+            "assignments": [{"id": a.id, "engineer": a.user_id.name, "location": a.location_id.complete_name,
+                             "item": a.boq_item_id.code or "", "unit": a.unit or "", "planned": a.planned_qty,
+                             "done": a.done_qty, "progress": round(a.progress, 1)}
+                            for a in env["cm.site.assignment"].search(on_project)]
+                           if env["cm.site.assignment"].has_access("read") else [],
             "figures": figures, "schedule": schedule, "attention": attention, "currency": self._cm_currency(),
         }

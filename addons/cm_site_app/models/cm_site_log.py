@@ -97,6 +97,14 @@ class CmSiteLog(models.Model):
             [("boq_item_id", "in", [r["id"] for r in items])],
             ["boq_item_id", "product_id", "quantity", "uom_id", "wastage_pct"],
         )
+        # an assigned engineer is offered only their own locations and items
+        for pid, rows in self.env["cm.site.assignment"]._cm_mine().items():
+            rows = rows.sudo()
+            own = set(self.env["cm.location"].search([("id", "child_of", rows.location_id.ids)]).ids)
+            locations = [r for r in locations if r["project_id"][0] != pid or r["id"] in own]
+            if all(row.boq_item_id for row in rows):
+                items = [r for r in items if r["project_id"][0] != pid or r["id"] in rows.boq_item_id.ids]
+                recipes = [r for r in recipes if r["boq_item_id"][0] in {i["id"] for i in items}]
         site_ids = self.env["cm.location"].search([("user_ids", "=", user.id), ("project_id", "in", pids)]).ids
         # shortcut: full download of products/equipment, fine for hundreds of rows; add `since=` deltas when larger.
         products = self.env["product.product"].search_read([], ["display_name", "uom_id"], limit=2000)
@@ -185,7 +193,8 @@ class CmSiteLog(models.Model):
                 if existing and existing.log_id != log:
                     raise UserError(_("A synced line belongs to another site log."))
                 if existing:
-                    existing.write(vals)
+                    if _differs(existing, vals):  # a re-sent line is not an edit
+                        existing.write(vals)
                 else:
                     Line.create({**vals, "log_id": log.id, "client_uuid": line_uuid})
         if deleted:

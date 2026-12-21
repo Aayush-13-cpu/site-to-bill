@@ -33,6 +33,7 @@ export const PROJECT_GROUPS = [
         ["EOT evidence pack", "cm_dpr.menu_cm_eot_pack", "project_id"],
     ]],
     ["Site", [
+        ["Engineer assignments", "cm_dpr.menu_cm_site_assignment", "project_id"],
         ["Today", "cm_labour.menu_cm_today", "project_id"],
         ["Daily logs", "cm_dpr.menu_cm_site_log", "project_id"],
         ["Attendance", "cm_labour.menu_cm_attendance", "project_id"],

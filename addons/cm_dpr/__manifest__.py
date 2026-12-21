@@ -1,7 +1,7 @@
 {
     "name": "Construction Daily Site Log",
     "summary": "Daily site log (DPR): work, labour, materials, equipment, delays, photos, approval and PDF",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Services/Project",
     "author": "Site-to-Bill",
     "license": "LGPL-3",
@@ -13,6 +13,7 @@
         "report/eot_pack_report.xml",
         "views/cm_site_log_views.xml",
         "views/cm_boq_item_views.xml",
+        "views/cm_site_assignment_views.xml",
         "views/cm_dpr_menus.xml",
         "views/cm_delay_views.xml",
     ],

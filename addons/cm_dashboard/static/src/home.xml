@@ -41,6 +41,26 @@
                 </p>
             </section>
 
+            <section t-if="d.assignments.length" class="cm_card" aria-label="Progress by site and engineer">
+                <div class="cm_card_head">
+                    <h2>Progress by site and engineer</h2>
+                    <button class="btn btn-sm btn-light" t-on-click="() => this.openList('Engineer assignments · ' + d.name, 'cm.site.assignment', [['project_id', '=', d.id]], { default_project_id: d.id })">Open</button>
+                </div>
+                <div class="table-responsive"><table class="cm_table">
+                    <thead><tr><th>Engineer</th><th>Site location</th><th>BOQ item</th><th class="cm_num">Done</th><th class="cm_num">Planned</th><th class="cm_num">Progress</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="d.assignments" t-as="a" t-key="a.id">
+                            <td t-out="a.engineer"/>
+                            <td t-out="a.location"/>
+                            <td t-out="a.item or 'All items'"/>
+                            <td class="cm_num"><t t-if="a.item"><t t-out="a.done"/> <t t-out="a.unit"/></t></td>
+                            <td class="cm_num"><t t-if="a.planned"><t t-out="a.planned"/> <t t-out="a.unit"/></t></td>
+                            <td class="cm_num"><t t-if="a.planned"><t t-out="a.progress"/>%</t></td>
+                        </tr>
+                    </tbody>
+                </table></div>
+            </section>
+
             <section t-if="!d.needs_boq" class="cm_strip" aria-label="Key figures">
                 <div t-if="f.budget" class="cm_figure">
                     <span class="cm_label">Budget used</span>
