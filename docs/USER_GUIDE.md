@@ -96,9 +96,9 @@ Tap **Record production or a load** on your phone (needs a signal). The administ
 2. **Record production:** enter the raw material, the grades produced and the running hours, then confirm.
 3. **Dispatch** on a grade, or **Dispatch truck:** enter the truck and the tonnes. The site store receives the same load.
 
-## Equipment (management)
+## Equipment (project manager for their own projects, management for all)
 
-1. **Construction > Equipment > Machines > New:** choose **Owned by company**, **Personally owned** (and by whom) or **Rental**.
+1. **Construction > Equipment > Machines > New** (in the app: **Work > Machines**): choose the **Assigned site** and **Owned by company**, **Personally owned** (and by whom) or **Rental**.
 2. For a rental, open the **Rental** tab and add the vendor, rate, basis and start date. A per-hour rate is charged to the site when
    **Hourly cost** is empty; for day, month or trip rates, set the Hourly cost.
 

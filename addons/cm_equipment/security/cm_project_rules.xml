@@ -16,4 +16,19 @@
         <field name="model_id" ref="model_cm_equipment_rental"/>
         <field name="domain_force">[] if not user.cm_limited else [('equipment_id.site_id.project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('equipment_id', 'not any', [('site_id.project_id', '!=', False)]), ('equipment_id.site_id.project_id.cm_is_mine', '=', True)]</field>
     </record>
+    <!-- Everybody may pick any machine; a project manager adds and changes only those on their own projects. The second rule also
+         stops the follower rule of Odoo, which would let them change a machine that has moved to another project. -->
+    <record id="rule_cm_machine_pm" model="ir.rule">
+        <field name="name">Machine: project managers maintain machines</field>
+        <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="domain_force">[('company_id', 'in', company_ids + [False])]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+        <field name="perm_read" eval="False"/><field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_own_cm_machine" model="ir.rule">
+        <field name="name">Machine: only on own projects</field>
+        <field name="model_id" ref="maintenance.model_maintenance_equipment"/>
+        <field name="domain_force">[] if not user.cm_limited else [('site_id.project_id.cm_is_mine', '=', True)]</field>
+        <field name="perm_read" eval="False"/>
+    </record>
 </odoo>

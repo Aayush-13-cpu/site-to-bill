@@ -17,7 +17,7 @@ Approval thresholds and amounts are **business configuration — not set** (PROG
 | Quantity surveyor | `cm_base.group_qs` | done | Work: BOQ, MB, RA bills, contracts | measurements |
 | Procurement officer | `cm_procurement.group_procurement` | done | Work: requests, quotes, PO, vendors | — |
 | Site accountant / finance | `cm_ledger.group_accountant` | done | Work: expenses, bills, payments, loans, payroll, reports | — |
-| Project manager | `cm_base.group_pm` | done, own projects only | approvals on phone + Work: contracts, orders, bills, reports | DPR, MB, RA, PO*, payment*, subcontract, variation (*thresholds TBD) |
+| Project manager | `cm_base.group_pm` | done, own projects only | approvals on phone + Work: contracts, orders, bills, reports, machines and rentals (own projects) | DPR, MB, RA, PO*, payment*, subcontract, variation (*thresholds TBD) |
 | Management / owner | `cm_base.group_management` (implies PM, crusher and every office role; `base.group_system` implies it, so an administrator needs no role) | done, all projects | same as PM | everything, and only they: payroll, wage rates, estimates, configuration |
 | Auditor | `cm_audit.group_auditor` | done | Work: audit runs, findings, trail | finding closure |
 

@@ -1,5 +1,5 @@
-from odoo.exceptions import ValidationError
-from odoo.tests import new_test_user
+from odoo.exceptions import AccessError, ValidationError
+from odoo.tests import new_test_user, tagged
 from odoo.tests.common import TransactionCase
 
 
@@ -280,3 +280,51 @@ class TestRentalIsTheManagers(TransactionCase):
         self.assertFalse(Rental.with_user(operator).has_access("create"))
         self.assertTrue(Rental.with_user(operator).has_access("read"))
         self.assertTrue(Rental.with_user(manager).has_access("create"))
+
+
+class TestManagerFleet(TransactionCase):
+    def test_pm_keeps_machines_and_rentals_of_own_projects(self):
+        pm = new_test_user(self.env, "eq_pm", groups="cm_base.group_pm")
+        engineer = new_test_user(self.env, "eq_eng", groups="cm_base.group_site_engineer")
+        mine, other = self.env["project.project"].create([{"name": "Mine", "user_id": pm.id}, {"name": "Other"}])
+        site, far = self.env["cm.location"].create([{"name": p.name, "project_id": p.id, "site_type": "site"} for p in (mine, other)])
+        vendor = self.env["res.partner"].create({"name": "RentCo"})
+        Machine, Rental = self.env["maintenance.equipment"].with_user(pm), self.env["cm.equipment.rental"].with_user(pm)
+        terms = {"vendor_id": vendor.id, "rate": 3000, "start_date": "2026-12-01"}
+        machine = Machine.create({"name": "Tipper", "ownership_type": "hired", "site_id": site.id, "rental_ids": [(0, 0, terms)]})
+        machine.write({"hourly_cost": 2500})
+        machine.rental_ids.write({"rate": 3200})
+        Rental.create({"equipment_id": machine.id, **terms})
+        with self.assertRaises(ValidationError):
+            Machine.create({"name": "Nowhere"})
+        foreign = self.env["maintenance.equipment"].create({"name": "Foreign", "ownership_type": "hired", "site_id": far.id})
+        rental = self.env["cm.equipment.rental"].create({"equipment_id": foreign.id, **terms})
+        foreign.message_subscribe(pm.partner_id.ids)  # following a machine gives no right to change it
+        for call in (lambda: Machine.create({"name": "X", "site_id": far.id}), lambda: foreign.with_user(pm).write({"site_id": site.id}),
+                     lambda: Rental.create({"equipment_id": foreign.id, **terms}), lambda: Rental.create({"equipment_id": foreign.id, "site_id": site.id, **terms}),
+                     lambda: rental.with_user(pm).write({"rate": 1}), lambda: machine.with_user(pm).unlink(),
+                     lambda: machine.with_user(engineer).write({"hourly_cost": 1}), lambda: machine.rental_ids.with_user(engineer).write({"rate": 1})):
+            with self.assertRaises(AccessError), self.cr.savepoint():
+                call()
+
+
+@tagged("post_install", "-at_install")
+class TestManagerFleetOnThePhone(TransactionCase):
+    def test_machine_with_its_rental(self):
+        if "cm.desk" not in self.env:
+            self.skipTest("the phone app is not installed")
+        pm = new_test_user(self.env, "eq_pm", groups="cm_base.group_pm")
+        project = self.env["project.project"].create({"name": "Mine", "user_id": pm.id})
+        site = self.env["cm.location"].create({"name": "Site", "project_id": project.id, "site_type": "site"})
+        vendor = self.env["res.partner"].create({"name": "RentCo"})
+        desk = self.env["cm.desk"].with_user(pm)
+        pages = {i["title"]: {**i["ref"], "kind": "form"} for g in desk.menu() if g["title"] == "Equipment" for i in g["items"]}
+        rental = {"rows": [{"id": False, "values": {"vendor_id": vendor.id, "rate": 3000, "basis": "day", "start_date": "2026-12-01"}}], "removed": []}
+        ref = pages["Machines"]
+        ref["id"] = desk.save(ref, {"name": "Tipper", "ownership_type": "hired", "site_id": site.id, "rental_ids": rental})["id"]
+        machine = self.env["maintenance.equipment"].browse(ref["id"])
+        self.assertEqual((machine.site_id, machine.rental_ids.rate, machine.rental_ids.basis), (site, 3000, "day"))
+        page = {**pages["Rental Agreements"], "id": machine.rental_ids.id}
+        self.assertTrue(desk.form(page)["editable"])
+        desk.save(page, {"rate": 3500})
+        self.assertEqual(machine.rental_ids.rate, 3500)
