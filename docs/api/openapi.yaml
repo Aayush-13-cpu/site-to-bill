@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Site-to-Bill phone sync API
-  version: 1.3.0
+  version: 1.4.0
   description: |
     Machine-readable view of docs/api/sync.md (the prose contract wins on conflict).
     Transport is Odoo JSON-RPC 2.0 over POST, same origin, Odoo session cookie:
@@ -68,7 +68,7 @@ components:
       properties:
         op_id: {type: string, minLength: 1, maxLength: 64, description: client UUID; idempotency key}
         payload: {description: 'action-specific; site_log.upsert -> SiteLog'}
-        action: {type: string, enum: [site_log.upsert, stock.receipt, stock.issue, stock.transfer, stock.count, attachment.add, requisition.upsert, approval.decide, expense.upsert], description: 'Payloads: sync.md §4. stock.* need cm_store (1.2.0); requisition.upsert and approval.decide need cm_planning (1.3.0)'}
+        action: {type: string, enum: [site_log.upsert, stock.receipt, stock.issue, stock.transfer, stock.count, attachment.add, requisition.upsert, approval.decide, expense.upsert], description: 'Payloads: sync.md §4. stock.* need cm_store (1.2.0); requisition.upsert and approval.decide need cm_planning (1.4.0)'}
         payload:
           description: action-specific (sync.md §4.1–4.4, §5)
           oneOf: [{$ref: '#/components/schemas/SiteLog'}, {$ref: '#/components/schemas/StockReceipt'}, {$ref: '#/components/schemas/StockIssue'}, {$ref: '#/components/schemas/StockTransfer'}, {$ref: '#/components/schemas/StockCount'}, {$ref: '#/components/schemas/AttachmentAdd'}]
@@ -88,7 +88,7 @@ components:
       type: object
       required: [contract, results]
       properties:
-        contract: {type: string, const: 1.3.0}
+        contract: {type: string, const: 1.4.0}
         results: {type: array, items: {$ref: '#/components/schemas/OpResult'}}
     Masters:
       type: object

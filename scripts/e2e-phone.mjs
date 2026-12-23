@@ -211,5 +211,31 @@ try {
   } catch (e) { check('storekeeper flow finished', false, e.message); await ramesh.shot('failure-storekeeper') } finally { ramesh.close() }
 } catch (e) { check('manager flow finished', false, e.message); await boss.shot('failure-manager') } finally { boss.close() }
 
+// The crusher manager opens on the crusher, and the login screen stays away after one login
+const hira = await browser()
+try {
+  const app = '/cm_site_app/static/app/index.html'
+  await hira.go(app)
+  check('asks for a login once', await hira.has('Log in once'))
+  await hira.js(`fetch('/web/session/authenticate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', params: { db: ${JSON.stringify(db)}, login: 'hira', password: ${JSON.stringify(password)} } }) }).then((r) => r.json())`)
+  await hira.js(`document.dispatchEvent(new Event('visibilitychange'))`)
+  check('coming back after the login opens the app', await hira.has('Crusher manager'), await hira.js('document.body.innerText'))
+  check('no store or supervisor screen for a crusher manager', !(await hira.js(`/No store|Supervisor|site log/i.test(document.body.innerText)`)))
+  const [project] = await hira.rpc('project.project', 'search', [[]], { limit: 1 })
+  await hira.rpc('cm.location', 'create', [[{ name: 'Trishuli crusher', project_id: project, site_type: 'crusher' }]])
+  await hira.go(app)
+  check('shows their crusher', (await hira.has('Trishuli crusher')) && (await hira.has('IN THE YARD')), await hira.js('document.body.innerText'))
+  check('no sideways scroll: crusher', (await hira.overflow()) <= 0)
+  await hira.shot('crusher-home')
+  await hira.online(false); await hira.go(app)
+  check('the crusher home opens offline', (await hira.has('Trishuli crusher')) && (await hira.has('needs a signal')))
+  await hira.online(true)
+  await hira.go('/web/login')
+  check('no login form while logged in', await hira.wait(`location.pathname.startsWith('/odoo')`), await hira.js('location.href'))
+  await hira.go('/odoo/action-cm_crusher.action_cm_crusher_home')
+  check('the button opens the crusher page', await hira.has('Record production'), await hira.js('document.body.innerText'))
+  check('no script errors for the crusher manager', hira.errors.length === 0, hira.errors.join(' | '))
+} catch (e) { check('crusher flow finished', false, e.message); await hira.shot('failure-crusher') } finally { hira.close() }
+
 console.log(`${results.filter(Boolean).length} of ${results.length} checks passed`)
 process.exit(results.every(Boolean) ? 0 : 1)

@@ -18,6 +18,7 @@ import { Requests } from './engineer/Requests'
 import { Expense } from './engineer/Expense'
 import { More } from './engineer/More'
 import { Approvals } from './manager/Approvals'
+import { Crusher } from './crusher/Crusher'
 import { StoreApp } from './StoreApp'
 
 export const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
@@ -150,24 +151,29 @@ export function App() {
   }, [reload, currentKey])
 
   useEffect(() => {
-    const goOnline = () => { setOnline(true); syncNow() }
+    const goOnline = () => { setOnline(true); refresh() }
     const goOffline = () => setOnline(false)
-    const visible = () => { if (document.visibilityState === 'visible') syncNow() }
+    // Before the first login there is no day to send, but coming back from the login page must still load the projects.
+    const refresh = () => { if (keyRef.current === undefined) { if (navigator.onLine) refreshMasters() } else syncNow() }
+    const visible = () => { if (document.visibilityState === 'visible') refresh() }
+    const restored = (e: PageTransitionEvent) => { if (e.persisted) refresh() } // Back button: the page returns as it was left
     const hash = () => setScreen(screenFromHash())
     window.addEventListener('online', goOnline)
     window.addEventListener('offline', goOffline)
     document.addEventListener('visibilitychange', visible)
     window.addEventListener('hashchange', hash)
-    const timer = setInterval(syncNow, 30_000)
+    window.addEventListener('pageshow', restored)
+    const timer = setInterval(refresh, 30_000)
     syncNow()
     return () => {
       window.removeEventListener('online', goOnline)
       window.removeEventListener('offline', goOffline)
       document.removeEventListener('visibilitychange', visible)
       window.removeEventListener('hashchange', hash)
+      window.removeEventListener('pageshow', restored)
       clearInterval(timer)
     }
-  }, [syncNow, currentKey === undefined])
+  }, [syncNow, refreshMasters, currentKey === undefined])
 
   /** Store an edit on the phone for `target`'s day; failures are shown, never swallowed. */
   const persist = (target: Draft, fn: (d: Draft) => void) => {
@@ -232,6 +238,27 @@ export function App() {
     window.scrollTo(0, 0)
   }
 
+  const roles = masters?.user.roles ?? []
+  const office = roles.includes('engineer') || roles.includes('manager')
+  const queued = ops.filter((o) => o.status === 'pending').length
+  const sync: SyncState = !online ? 'offline' : busy && (unsent.dirty || queued) ? 'syncing'
+    : unsent.failed || ops.some((o) => o.status === 'needs_attention') ? 'attention' : unsent.dirty || queued ? 'waiting' : 'synced'
+  const loginBanner = needLogin && (
+    <div className="banner danger" role="alert"><span>Your login expired. Entries are safe on this phone.</span>
+      <a className="btn small" href={LOGIN_URL}><LogIn size={18} aria-hidden /> {t('Log in')}</a></div>
+  )
+
+  // A crusher manager also holds the store role, but their work is the crusher, with or without a project or store.
+  const crusher = !!masters?.crushers && !office
+  if (masters && crusher && !store) {
+    return (
+      <div className="app" lang={getLang()}>{loginBanner}
+        <Crusher masters={masters} day={today()} sync={sync} online={online} syncNow={projectId === undefined ? refreshMasters : syncNow}
+          onStore={masters.stores?.length ? () => setStore(true) : undefined} />
+      </div>
+    )
+  }
+
   if (!masters || projectId === undefined) {
     return (
       <div className="app"><main><div className="card empty">
@@ -245,14 +272,10 @@ export function App() {
   }
 
   // Storekeepers start on their own home (mockup M1). Engineers and managers with the role can switch from More.
-  const roles = masters.user.roles ?? []
-  if (masters.user.can_store && (store ?? !(roles.includes('engineer') || roles.includes('manager')))) {
-    return <StoreApp masters={masters} onMasters={setMasters} openLog={() => { setStore(false); reload() }} />
+  if (masters.user.can_store && (store ?? !office)) {
+    return <StoreApp masters={masters} onMasters={setMasters} otherLabel={crusher ? 'Crusher' : 'Daily site log'} openOther={() => { setStore(false); reload() }} />
   }
 
-  const queued = ops.filter((o) => o.status === 'pending').length
-  const sync: SyncState = !online ? 'offline' : busy && (unsent.dirty || queued) ? 'syncing'
-    : unsent.failed || ops.some((o) => o.status === 'needs_attention') ? 'attention' : unsent.dirty || queued ? 'waiting' : 'synced'
   const officeState = draft?.server_state ?? masters.logs.find((l) => l.project_id === projectId && l.date === date)?.state
   const ctx: Ctx = {
     masters, projectId, date, draft, form, ops, drafts, sync, online, lastSync, request, go, syncNow, reload, officeState,
@@ -267,10 +290,7 @@ export function App() {
 
   return (
     <div className={`app ${tabbed ? 'tabbed' : ''}`} lang={getLang()}>
-      {needLogin && (
-        <div className="banner danger" role="alert"><span>Your login expired. Entries are safe on this phone.</span>
-          <a className="btn small" href={LOGIN_URL}><LogIn size={18} aria-hidden /> {t('Log in')}</a></div>
-      )}
+      {loginBanner}
       {saveError && <div className="banner danger" role="alert">Could not save on this phone (storage full?). Free some space and try again.</div>}
       {screen === 'report' ? <Report {...ctx} /> : screen === 'request' ? <Request {...ctx} key={request?.uuid ?? 'new'} />
         : screen === 'expense' ? <Expense {...ctx} key={projectId} /> : screen === 'requests' ? <Requests {...ctx} /> : screen === 'approvals' ? <Approvals {...ctx} />

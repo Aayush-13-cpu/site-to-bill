@@ -1,7 +1,8 @@
 """Demo data from the PRD mockups (Bridge B-7). For a throwaway database only, never production.
 
 docker compose run --rm -T odoo -- shell -d cm_demo --no-http < scripts/seed_demo.py
-The last line printed is the password of every demo user: asha (engineer), bikash (manager), sunita (finance), gopal (buyer), ramesh (storekeeper).
+The last line printed is the password of every demo user: asha (engineer), bikash (manager), sunita (finance), gopal (buyer), ramesh (storekeeper),
+hira (crusher manager, no crusher yet).
 """
 import secrets
 from datetime import timedelta
@@ -29,6 +30,7 @@ bikash = user("bikash", "Bikash Shrestha", "cm_base.group_pm")
 sunita = user("sunita", "Sunita Karki", "cm_ledger.group_accountant")
 gopal = user("gopal", "Gopal Thapa", "cm_procurement.group_procurement")
 ramesh = user("ramesh", "Ramesh Lama", "cm_base.group_storekeeper")
+user("hira", "Hira Gurung", "cm_base.group_crusher")
 client = env["res.partner"].create({"name": "Department of Roads (demo)"})
 project = env["project.project"].create({"name": "Bridge B-7, Site B", "privacy_visibility": "employees", "partner_id": client.id, "user_id": bikash.id,
                                          "date_start": today - timedelta(days=10), "date": today + timedelta(days=200), "cm_report_due": 18.0})

@@ -61,6 +61,9 @@ export type Masters = {
   overhead_codes?: number[]
   requisitions?: ServerRequest[]
   approvals?: Approval[]
+  // 1.4.0, filled by cm_crusher for crusher managers only
+  crushers?: CrusherInfo[]
+  currency?: string
   // 1.2.0, filled by cm_store for users with the store role (docs/api/sync.md §1)
   stock?: { store_id: number; product_id: number; quantity: number }[]
   open_receipts?: OpenReceipt[]
@@ -68,6 +71,11 @@ export type Masters = {
   plans?: { boq_item_id: number; product_id: number; allowance: number; issued: number }[]
   store_attention?: Attention[]
   store_today?: { store_id: number; received: number; issued: number }[]
+}
+export type CrusherInfo = {
+  id: number; name: string; unit: string; stock: { id: number; grade: string; qty: number }[]
+  total: number; made_today: number; made_week: number; sent_today: number; trips_today: number
+  drafts: number; to_collect: number; to_collect_count: number; permit_days: number | null
 }
 export type OpenReceipt = {
   id: number; store_id: number; reference: string; vendor: string; product_id: number; uom_id: number

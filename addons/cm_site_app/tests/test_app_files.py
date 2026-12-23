@@ -1,6 +1,6 @@
 import json
 
-from odoo.tests import HttpCase, tagged
+from odoo.tests import HttpCase, new_test_user, tagged
 
 APP = "/cm_site_app/static/app/"
 
@@ -22,3 +22,13 @@ class TestAppFiles(HttpCase):
         self.assertTrue(any(n.endswith(".js") for n in names) and any(n.endswith(".css") for n in names))
         for name in names:
             self.assertEqual(self.url_open(APP + name).status_code, 200, name)
+
+    def test_login_form_only_when_logged_out(self):
+        form = self.url_open("/web/login?redirect=/site")
+        self.assertIn('name="password"', form.text)
+        self.assertEqual(form.headers["Cache-Control"], "no-store")
+        new_test_user(self.env, "phone_login", groups="cm_base.group_munshi")
+        self.authenticate("phone_login", "phone_login")
+        self.assertTrue(self.url_open("/web/login?redirect=/site").url.endswith(APP + "index.html"))
+        plain = self.url_open("/web/login", allow_redirects=False)
+        self.assertEqual((plain.status_code, plain.headers["Location"].endswith("/odoo")), (303, True))

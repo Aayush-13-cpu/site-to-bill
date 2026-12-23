@@ -260,6 +260,20 @@ class TestCrusher(TransactionCase):
         # what the dispatch form needs
         self.env["cm.boq.item"].with_user(mine).search([], limit=1).mapped("name")
 
+    def test_phone_opens_on_the_managers_own_crushers(self):
+        """The phone gets the crusher home for crusher managers only, with their own crushers only."""
+        manager = new_test_user(self.env, "phone_crusher", groups="cm_base.group_crusher")
+        keeper = new_test_user(self.env, "phone_keeper", groups="cm_base.group_storekeeper")
+        self.crusher_loc.user_ids = manager
+        self.env["cm.location"].create({"name": "Other crusher", "project_id": self.project.id, "site_type": "crusher", "user_ids": keeper.ids})
+        self._make_batch([("20mm", 40)]).action_confirm()
+        Log = self.env["cm.site.log"]
+        masters = Log.with_user(manager)._cm_sync_masters()
+        self.assertIn(self.crusher_loc.id, [c["id"] for c in masters["crushers"]])
+        self.assertNotIn("Other crusher", [c["name"] for c in masters["crushers"]])
+        self.assertEqual(next(c for c in masters["crushers"] if c["id"] == self.crusher_loc.id)["total"], 40)
+        self.assertNotIn("crushers", Log.with_user(keeper)._cm_sync_masters())
+
 
 class TestNepaliCrusher(TransactionCase):
     """Stock in m³, sold by the tipper load to an outside customer."""

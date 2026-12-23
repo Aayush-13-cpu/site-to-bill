@@ -1,5 +1,6 @@
 from odoo import http
 from odoo.http import request
+from odoo.addons.web.controllers.home import Home
 
 # Contract: docs/api/sync.md. Logic lives in cm.site.log._cm_sync_* and runs as the logged-in user.
 
@@ -38,3 +39,14 @@ class SiteApp(http.Controller):
     @http.route("/cm/api/v1/ops/push", type="jsonrpc", auth="user")
     def push_ops(self, ops):
         return request.env["cm.sync.operation"]._cm_push(ops)
+
+
+class Login(Home):
+    @http.route()
+    def web_login(self, *args, **kw):
+        """Somebody who is logged in never sees the login form again, not even with the Back button."""
+        if request.httprequest.method == "GET" and request.session.uid:
+            return request.redirect(self._login_redirect(request.session.uid, redirect=kw.get("redirect")))
+        response = super().web_login(*args, **kw)
+        response.headers["Cache-Control"] = "no-store"  # or the phone shows its saved copy on Back
+        return response
