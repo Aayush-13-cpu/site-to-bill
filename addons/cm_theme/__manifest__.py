@@ -1,7 +1,7 @@
 {
     "name": "Construction Theme",
     "summary": "One look for every office screen: colours, cards, tables, page header, figure strip",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.2.0",
     "category": "Services/Project",
     "author": "Site-to-Bill",
     "license": "LGPL-3",

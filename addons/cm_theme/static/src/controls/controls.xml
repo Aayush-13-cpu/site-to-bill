@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Save and Discard as real buttons with words. Odoo draws a cloud and a cross; class names and shortcuts stay. -->
+    <t t-inherit="web.FormStatusIndicator" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o_form_status_indicator_buttons')]" position="attributes">
+            <attribute name="class" add="cm_save_bar" separator=" "/>
+        </xpath>
+        <xpath expr="//button[hasclass('o_form_button_save')]" position="replace">
+            <button type="button" class="o_form_button_save btn btn-primary" data-hotkey="s" t-on-click.stop="save" t-ref="save">Save</button>
+        </xpath>
+        <xpath expr="//button[hasclass('o_form_button_cancel')]" position="replace">
+            <button type="button" class="o_form_button_cancel btn btn-secondary" data-hotkey="j" t-on-click.stop="discard">Discard</button>
+        </xpath>
+        <xpath expr="//i[hasclass('fa-warning')]" position="after"> Check the marked fields</xpath>
+    </t>
+
+    <!-- The gear says what it is. Odoo copies the menu for lists, forms and cards, so each copy is changed. -->
+    <t t-inherit="web.CogMenu" t-inherit-mode="extension">
+        <xpath expr="//button[@aria-label='Actions menu']" position="attributes"><attribute name="t-att-class">'btn-secondary cm_actions_btn'</attribute></xpath>
+        <xpath expr="//button[@aria-label='Actions menu']/i" position="after"><span t-if="!env.isSmall" class="ms-1">Actions</span></xpath>
+    </t>
+    <t t-inherit="web.ListCogMenu" t-inherit-mode="extension">
+        <xpath expr="//button[@aria-label='Actions menu']" position="attributes"><attribute name="t-att-class">'btn-secondary cm_actions_btn'</attribute></xpath>
+        <xpath expr="//button[@aria-label='Actions menu']/i" position="after"><span t-if="!env.isSmall" class="ms-1">Actions</span></xpath>
+    </t>
+    <t t-inherit="web.FormCogMenu" t-inherit-mode="extension">
+        <xpath expr="//button[@aria-label='Actions menu']" position="attributes"><attribute name="t-att-class">'btn-secondary cm_actions_btn'</attribute></xpath>
+        <xpath expr="//button[@aria-label='Actions menu']/i" position="after"><span t-if="!env.isSmall" class="ms-1">Actions</span></xpath>
+    </t>
+    <t t-inherit="web.KanbanCogMenu" t-inherit-mode="extension">
+        <xpath expr="//button[@aria-label='Actions menu']" position="attributes"><attribute name="t-att-class">'btn-secondary cm_actions_btn'</attribute></xpath>
+        <xpath expr="//button[@aria-label='Actions menu']/i" position="after"><span t-if="!env.isSmall" class="ms-1">Actions</span></xpath>
+    </t>
+
+</templates>

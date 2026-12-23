@@ -127,3 +127,17 @@ h2 + .desk-row { border-top: 0; }
 .desk-table th, .desk-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
 .desk-table .num { text-align: right; font-variant-numeric: tabular-nums; }
 .desk-table tfoot td { font-weight: 700; }
+
+/* ---- Save bar and settings rows ---- */
+.save-bar { position: sticky; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 5; display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 8px; background: var(--card); border: 1px solid var(--border); border-radius: calc(var(--radius) + 6px); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12); }
+.tabbed .save-bar { bottom: calc(80px + env(safe-area-inset-bottom)); }
+.card.rows { gap: 0; padding-top: 6px; padding-bottom: 6px; }
+.card.rows h2 { padding: 10px 0 4px; }
+.card.rows .desk-row { justify-content: flex-start; min-height: 52px; font-weight: 600; list-style: none; }
+.card.rows .desk-row::-webkit-details-marker { display: none; }
+.card.rows .desk-row > span { flex: 1; }
+.card.rows .desk-row > svg { flex: none; color: var(--muted); }
+.card.rows > .desk-row:first-child, .card.rows h2 + details > .desk-row { border-top: 0; }
+.card.rows details[open] summary > svg { transform: rotate(90deg); }
+.card.rows details ol { padding: 0 0 14px 20px; }
+.btn.leave { background: var(--card); color: var(--red-text); border: 1px solid var(--border); }

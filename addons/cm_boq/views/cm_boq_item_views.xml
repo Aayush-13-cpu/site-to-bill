@@ -95,7 +95,7 @@
         <field name="context">{'search_default_group_project': 1}</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">Bring in the contract BOQ</p>
-            <p>Use the gear icon ⚙ → <b>Import records</b> to upload your BOQ Excel
+            <p>Use <b>Actions → Import records</b> to upload your BOQ Excel
                (columns: Item No., Section, Description, Unit, Quantity, Rate).</p>
         </field>
     </record>
