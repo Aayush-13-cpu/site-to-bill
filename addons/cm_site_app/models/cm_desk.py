@@ -45,7 +45,7 @@ SHORT = {
     "res.partner": ("name vat phone email street city supplier_rank", ""),
     "hr.employee": ("name cm_trade cm_ssf_no cm_pan_no work_phone department_id active", ""),
     "maintenance.equipment": ("name ownership_type owner_id vendor_id rental_rate rental_basis hourly_cost site_id operator_id idle_alert_pct cm_max_fuel_per_hour maintenance_due_hours "
-                              "running_hours_total maintenance_hours_remaining serial_no category_id rental_ids note", ""),
+                              "running_hours_total maintenance_hours_remaining serial_no category_id rental_ids basis rate start_date end_date min_guaranteed_hours wet_hire state note", ""),
 }
 TOTALS = {"purchase.order": ("amount_untaxed", "amount_tax", "amount_total"), "account.move": ("amount_untaxed", "amount_tax", "amount_total", "amount_residual")}
 ASK_REVISION = "cm_ask_revision"

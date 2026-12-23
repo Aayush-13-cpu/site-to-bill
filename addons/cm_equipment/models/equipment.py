@@ -49,6 +49,12 @@ class MaintenanceEquipment(models.Model):
         if any(eq.ownership_type == "personal" and not eq.owner_id for eq in self):
             raise ValidationError(_("Say who owns a personally owned machine."))
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        if not self.env.su and self.env.user.cm_limited and not all(vals.get("site_id") or self.env.context.get("default_site_id") for vals in vals_list):
+            raise ValidationError(_("Choose the assigned site: you add machines to your own projects."))
+        return super().create(vals_list)
+
     def _cm_active_rental(self):
         self.ensure_one()
         return self.env["cm.equipment.rental"].search([("equipment_id", "=", self._origin.id), ("state", "=", "active")], limit=1)
