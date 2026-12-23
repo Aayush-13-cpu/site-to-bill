@@ -1,11 +1,21 @@
 // Offline shell: the app's own files are cached; API calls always go to the network
 // (the app keeps unsent data in IndexedDB, not here). Bump CACHE on each release.
-const CACHE = 'site-app-v4'
+const CACHE = 'site-app-v5'
 
 self.addEventListener('install', (event) => {
   self.skipWaiting()
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(['./index.html', './manifest.webmanifest'])))
+  event.waitUntil(saveApp())
 })
+
+/** Save every file of the app on the first visit, so it opens offline right away. assets.json is Vite's list of built files. */
+async function saveApp() {
+  const res = await fetch('./assets.json', { cache: 'reload' })
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  const files = Object.values(await res.json()).flatMap((f) => [f.file, ...(f.css ?? []), ...(f.assets ?? [])])
+  const cache = await caches.open(CACHE)
+  await cache.addAll([...new Set(files)].map((f) => `./${f}`))
+  await cache.addAll(['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'].map((f) => new Request(f, { cache: 'reload' })))
+}
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(

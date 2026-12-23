@@ -5,7 +5,7 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   base: '/cm_site_app/static/app/',
   plugins: [react()],
-  build: { outDir: '../addons/cm_site_app/static/app', emptyOutDir: true },
+  build: { outDir: '../addons/cm_site_app/static/app', emptyOutDir: true, manifest: 'assets.json' },
   server: {
     // `npm run dev`: forward API/login calls to the local Odoo.
     proxy: { '/cm': 'http://127.0.0.1:8069', '/web': 'http://127.0.0.1:8069' },

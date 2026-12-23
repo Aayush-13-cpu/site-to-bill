@@ -2,8 +2,9 @@
 
 One page per job. Read only yours.
 
-The phone app is at your company's address followed by `/site`. Open it once with internet, then choose **Add to Home screen**. After that
-it works without a signal. Everything you save stays on the phone until it is sent.
+The phone app is at your company's address followed by `/site`. Open it once with internet and log in, then add it to the Home
+screen. **Android (Chrome):** menu, then **Add to Home screen**. **iPhone (Safari):** Share, then **Add to Home Screen**. Open it once
+from the new icon while you still have internet, and log in again if it asks. After that it works without a signal. Everything you save stays on the phone until it is sent.
 
 | On the phone you see | It means |
 |---|---|
