@@ -47,7 +47,7 @@ class TestProcurement(ProcurementCase):
         self.assertEqual((req.state, req.reject_reason), ("submitted", False))
 
     def test_request_checks_project_and_unit(self):
-        other = self.env["project.project"].create({"name": "Other"})
+        other = self.env["project.project"].create({"name": "Other", "message_partner_ids": [(4, self.engineer.partner_id.id)]})
         with self.assertRaises(ValidationError):
             self._request(project_id=other.id)
         with self.assertRaises(ValidationError):
@@ -148,11 +148,11 @@ class TestProcurement(ProcurementCase):
         self.assertIn("error", Approval.with_user(self.pm).decide(decision))  # decided already: nothing happens twice
 
     def test_vendor_master(self):
-        """M04: the manager keeps the vendor list, buyers use it and cannot change a vendor's details, sites do not see it."""
+        """M04: management keeps the vendor list, buyers use it and cannot change a vendor's details, sites do not see it."""
         menu = self.env.ref("cm_procurement.menu_cm_vendors")
-        visible = {u: menu.id in self.env["ir.ui.menu"].with_user(u)._visible_menu_ids() for u in (self.pm, self.buyer, self.engineer)}
-        self.assertEqual(visible, {self.pm: True, self.buyer: True, self.engineer: False})
-        vendor = self.env[menu.action.res_model].with_user(self.pm).with_context(default_supplier_rank=1).create(
+        visible = {u: menu.id in self.env["ir.ui.menu"].with_user(u)._visible_menu_ids() for u in (self.boss, self.pm, self.buyer, self.engineer)}
+        self.assertEqual(visible, {self.boss: True, self.pm: False, self.buyer: True, self.engineer: False})
+        vendor = self.env[menu.action.res_model].with_user(self.boss).with_context(default_supplier_rank=1).create(
             {"name": "Narayani Steel", "vat": "301234567", "phone": "056-520000"})
         found = self.env["res.partner"].with_user(self.buyer).search([("supplier_rank", ">", 0), ("vat", "=", "301234567")])
         self.assertEqual(found, vendor)

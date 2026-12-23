@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_cm_measurement" model="ir.rule">
+        <field name="name">Measurement: own projects only</field>
+        <field name="model_id" ref="model_cm_measurement"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_bill" model="ir.rule">
+        <field name="name">Bill: own projects only</field>
+        <field name="model_id" ref="model_cm_bill"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_bill_line" model="ir.rule">
+        <field name="name">Bill line: own projects only</field>
+        <field name="model_id" ref="model_cm_bill_line"/>
+        <field name="domain_force">[] if not user.cm_limited else [('bill_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+</odoo>

@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, ValidationError
+from odoo.fields import Domain
 
 
 class CmLocation(models.Model):
@@ -48,6 +49,17 @@ class CmLocation(models.Model):
     # Nepali crushers mostly measure by volume (tipper loads); a weighbridge yard can stay in tonnes.
     crusher_unit = fields.Selection([("m3", "m³"), ("t", "tonne")], "Measured in", default="t", required=True)
 
+    cm_my_crusher = fields.Boolean("My crusher", store=False, search="_search_cm_my_crusher")
+
+    def _search_cm_my_crusher(self, operator, value):
+        """The crushers the user is assigned to (one with nobody assigned is open to all); management has every crusher."""
+        if operator != "in" or True not in value:
+            return NotImplemented
+        crushers = Domain("site_type", "=", "crusher")
+        if self.env.user.has_group("cm_base.group_management"):
+            return crushers
+        return crushers & (Domain("user_ids", "=", False) | Domain("user_ids", "in", self.env.uid))
+
     def _cm_uom(self):
         self.ensure_one()
         return self.env.ref("uom.product_uom_cubic_meter" if self.crusher_unit == "m3" else "uom.product_uom_ton")
@@ -62,7 +74,7 @@ class CmLocation(models.Model):
     def cm_crusher_home(self):
         """The crusher screen: each of the user's crushers with stock, today, this week and what waits."""
         today = fields.Date.context_today(self)
-        crushers = self.search([("site_type", "=", "crusher"), "|", ("user_ids", "=", False), ("user_ids", "in", self.env.uid)])
+        crushers = self.search([("cm_my_crusher", "=", True)])
         out = []
         for c in crushers:
             made = c.batch_ids.filtered(lambda b: b.state == "confirmed")

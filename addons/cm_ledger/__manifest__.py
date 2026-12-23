@@ -9,6 +9,7 @@
     "data": [
         "security/cm_ledger_security.xml",
         "security/ir.model.access.csv",
+        "security/cm_project_rules.xml",
         "views/cm_ledger_views.xml",
     ],
     "post_init_hook": "post_init_hook",

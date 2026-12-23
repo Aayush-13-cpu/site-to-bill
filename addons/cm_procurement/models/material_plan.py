@@ -64,7 +64,7 @@ class CmMaterialPlan(models.Model):
                 row.required_qty = sum(line.uom_id._compute_quantity(line.allowance_qty, product.uom_id)
                                        for line in recipes if line.product_id == product)
                 row.purchased_qty, row.received_qty = orders.get(product.id, (0.0, 0.0))
-                row.issued_qty, row.on_hand = issued.get(product.id, 0.0), stock[product.id]
+                row.issued_qty, row.on_hand = issued.get(product.id, 0.0), stock.get(product.id, 0.0)
                 row.days_known = row.daily_use > 0
                 row.days_left = row.on_hand / row.daily_use if row.days_known else 0.0
                 alerts = []

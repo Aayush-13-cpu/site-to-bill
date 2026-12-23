@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_stock_warehouse" model="ir.rule">
+        <field name="name">Stock warehouse: own projects only</field>
+        <field name="model_id" ref="stock.model_stock_warehouse"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', ('cm_project_id', '=', False), ('cm_project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_stock_quant" model="ir.rule">
+        <field name="name">Stock quant: own projects only</field>
+        <field name="model_id" ref="stock.model_stock_quant"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', ('location_id', 'not any', [('warehouse_id.cm_project_id', '!=', False)]), ('location_id.warehouse_id.cm_project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_stock_picking" model="ir.rule">
+        <field name="name">Stock picking: own projects only</field>
+        <field name="model_id" ref="stock.model_stock_picking"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', '|', ('location_id.warehouse_id.cm_project_id.cm_is_mine', '=', True), ('location_dest_id.warehouse_id.cm_project_id.cm_is_mine', '=', True), '&amp;', ('location_id', 'not any', [('warehouse_id.cm_project_id', '!=', False)]), ('location_dest_id', 'not any', [('warehouse_id.cm_project_id', '!=', False)])]</field>
+    </record>
+    <record id="rule_own_stock_move" model="ir.rule">
+        <field name="name">Stock move: own projects only</field>
+        <field name="model_id" ref="stock.model_stock_move"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', '|', ('location_id.warehouse_id.cm_project_id.cm_is_mine', '=', True), ('location_dest_id.warehouse_id.cm_project_id.cm_is_mine', '=', True), '&amp;', ('location_id', 'not any', [('warehouse_id.cm_project_id', '!=', False)]), ('location_dest_id', 'not any', [('warehouse_id.cm_project_id', '!=', False)])]</field>
+    </record>
+    <record id="rule_own_stock_move_line" model="ir.rule">
+        <field name="name">Stock move line: own projects only</field>
+        <field name="model_id" ref="stock.model_stock_move_line"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', '|', ('location_id.warehouse_id.cm_project_id.cm_is_mine', '=', True), ('location_dest_id.warehouse_id.cm_project_id.cm_is_mine', '=', True), '&amp;', ('location_id', 'not any', [('warehouse_id.cm_project_id', '!=', False)]), ('location_dest_id', 'not any', [('warehouse_id.cm_project_id', '!=', False)])]</field>
+    </record>
+</odoo>

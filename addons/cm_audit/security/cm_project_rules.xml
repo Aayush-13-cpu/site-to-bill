@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_cm_audit_finding" model="ir.rule">
+        <field name="name">Audit finding: own projects only</field>
+        <field name="model_id" ref="model_cm_audit_finding"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', ('responsible_id', '=', user.id), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_finding_pm" model="ir.rule">
+        <field name="name">Audit finding: project manager, own projects</field>
+        <field name="model_id" ref="model_cm_audit_finding"/>
+        <field name="domain_force">[('project_id.cm_is_mine', '=', True)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_pm'))]"/>
+    </record>
+</odoo>

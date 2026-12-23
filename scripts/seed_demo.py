@@ -34,6 +34,7 @@ user("hira", "Hira Gurung", "cm_base.group_crusher")
 client = env["res.partner"].create({"name": "Department of Roads (demo)"})
 project = env["project.project"].create({"name": "Bridge B-7, Site B", "privacy_visibility": "employees", "partner_id": client.id, "user_id": bikash.id,
                                          "date_start": today - timedelta(days=10), "date": today + timedelta(days=200), "cm_report_due": 18.0})
+project.message_subscribe((asha | ramesh).partner_id.ids)  # site roles see only the projects they are assigned to
 pier = env["cm.location"].create({"name": "Pier P2", "project_id": project.id})
 unit = {u: ref(x).id for u, x in (("bag", "cm_base.uom_bag"), ("kg", "uom.product_uom_kgm"), ("m3", "uom.product_uom_cubic_meter"))}
 Product, Boq = env["product.product"], env["cm.boq.item"]

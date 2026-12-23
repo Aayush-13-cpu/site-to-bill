@@ -1,4 +1,4 @@
-# Site App Sync API (v1) — contract 1.4.0
+# Site App Sync API (v1) — contract 1.5.0
 
 Contract between the offline site app (`site-app/`) and Odoo (`addons/cm_site_app`).
 Change this file first, then both sides. All calls are Odoo JSON-RPC (`type="jsonrpc"`), same origin, Odoo session cookie.
@@ -14,7 +14,7 @@ Session expired → JSON-RPC error `code: 100`. The app keeps queuing and asks t
 Params: none. Result:
 ```json
 {
-  "contract": "1.4.0",
+  "contract": "1.5.0",
   "user": {"id": 7, "name": "Hari", "can_submit": true, "site_ids": [5]},
   "projects":  [{"id": 2, "name": "Hospital Block B"}],
   "locations": [{"id": 5, "project_id": 2, "name": "Block B", "site_type": "site"},
@@ -111,7 +111,7 @@ showing local success, then sends pending ops in write order. New entities (rece
 log, crusher production/dispatch, request …) are added as new `action`s here; no new routes.
 
 Params: `{"ops": [{"op_id": "uuid", "action": "site_log.upsert", "payload": {...}}, …]}` (max 100, sent in order).
-Result: `{"contract": "1.4.0", "results": [{"op_id": "…", "status": "…", "result": {...}?, "error": {"code", "message"}?}]}`
+Result: `{"contract": "1.5.0", "results": [{"op_id": "…", "status": "…", "result": {...}?, "error": {"code", "message"}?}]}`
 
 | status | meaning | phone does |
 |---|---|---|
@@ -205,3 +205,21 @@ acknowledges it. Fixture `addons/cm_store/tests/fixtures/ops_attachment_add_v1.j
 | Closed-period rejection (`closed_period`) | planned with B (M10) | error code reserved |
 | Negative-stock prevention on concurrent issues | done | §4.2: quant row lock + on-hand check; `test_store.py`, live 2-session test `docs/prd-v2/evidence/p1-stores-offline-and-concurrency.txt` |
 | Local pending projection separate from server balance | done (store) | `stores.ts: pendingDelta`, "waiting to sync" labels |
+
+## 7. Work pages (since 1.5.0, online only)
+`masters` gains two optional keys: `desk` (`[{title, items: [{title, ref | report}]}]`, the features of this user's role) and `user.desk_first`
+(open the work pages after login). Everything else is `POST /cm/api/v1/desk/<call>` (jsonrpc, model `cm.desk`):
+
+| Call | Parameters | Result |
+|---|---|---|
+| `menu` | – | same as `masters.desk` |
+| `rows` | `ref, term, offset` | `{rows: [{id, title, state, cells}], more, create}`, 40 at a time |
+| `form` | `ref, changes?` | the form as data: sections, fields, lines, buttons, prints. `changes` = unsaved entries, nothing is written |
+| `save` | `ref, changes` | creates or updates, answers like `form` |
+| `press` | `ref, name, line?` | `{ref, closed}` next page, or `{pdf}`. Only a button that is on the page now |
+| `options` | `ref, field, term, changes?, line?` | `[{id, text}]`, limited by the field's own filter |
+| `delete`, `reports`, `report` | | |
+
+The pages are built from the office views the user's role can open, so a new `cm_` form works here once its menu is in `FEATURES`
+(`cm_site_app/models/cm_desk.py`). Every call runs as the user: access rights, record rules and the models' checks decide.
+These writes are not queued and have no `client_uuid`; a lost answer can mean the record was saved, so the user checks the list first.

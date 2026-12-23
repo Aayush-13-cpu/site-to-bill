@@ -22,7 +22,7 @@
 
     <record id="cm_wage_rate_list" model="ir.ui.view"><field name="name">cm.wage.rate.list</field><field name="model">cm.wage.rate</field><field name="arch" type="xml">
         <list editable="bottom" decoration-muted="state == 'draft'"><field name="trade"/><field name="employee_id"/><field name="project_id"/><field name="date_from"/><field name="date_to"/><field name="daily_rate"/><field name="ot_rate"/><field name="currency_id" column_invisible="1"/>
-            <field name="state" widget="badge" decoration-success="state == 'approved'"/><button name="action_approve" type="object" string="Approve" icon="fa-check" invisible="state == 'approved' or not id" groups="cm_base.group_pm"/></list></field></record>
+            <field name="state" widget="badge" decoration-success="state == 'approved'"/><button name="action_approve" type="object" string="Approve" icon="fa-check" invisible="state == 'approved' or not id" groups="cm_base.group_management"/></list></field></record>
     <record id="cm_wage_rate_action" model="ir.actions.act_window"><field name="name">Wage Rates</field><field name="res_model">cm.wage.rate</field><field name="view_mode">list</field>
         <field name="help" type="html"><p>Add what you pay per day, by trade or by worker. A rate counts once the manager approves it.</p></field></record>
 
@@ -34,7 +34,7 @@
 
     <record id="cm_payroll_rule_list" model="ir.ui.view"><field name="name">cm.payroll.rule.list</field><field name="model">cm.payroll.rule</field><field name="arch" type="xml">
         <list editable="bottom" decoration-muted="state == 'draft'"><field name="name"/><field name="side"/><field name="basis"/><field name="percent" invisible="basis != 'percent'"/><field name="fixed" invisible="basis != 'fixed'"/><field name="currency_id" column_invisible="1"/><field name="account_id"/><field name="date_from"/><field name="date_to"/>
-            <field name="state" widget="badge" decoration-success="state == 'approved'"/><button name="action_approve" type="object" string="Approve" icon="fa-check" invisible="state == 'approved' or not id" groups="cm_base.group_pm"/></list></field></record>
+            <field name="state" widget="badge" decoration-success="state == 'approved'"/><button name="action_approve" type="object" string="Approve" icon="fa-check" invisible="state == 'approved' or not id" groups="cm_base.group_management"/></list></field></record>
     <record id="cm_payroll_rule_action" model="ir.actions.act_window"><field name="name">SSF and Tax Rules</field><field name="res_model">cm.payroll.rule</field><field name="view_mode">list</field>
         <field name="help" type="html"><p>No rates are supplied. Enter the current SSF and tax rules from your accountant, then let the manager approve them.</p></field></record>
 
@@ -43,7 +43,7 @@
     <record id="cm_payroll_form" model="ir.ui.view"><field name="name">cm.payroll.form</field><field name="model">cm.payroll</field><field name="arch" type="xml">
         <form><header>
             <button name="action_compute" type="object" string="Calculate" class="btn-primary" invisible="state != 'draft' or not id"/>
-            <button name="action_approve" type="object" string="Approve" invisible="state != 'draft' or not line_ids" groups="cm_base.group_pm"/>
+            <button name="action_approve" type="object" string="Approve" invisible="state != 'draft' or not line_ids" groups="cm_base.group_management"/>
             <button name="action_post" type="object" string="Post to accounts" class="btn-primary" invisible="state != 'approved'"/>
             <button name="action_register_payment" type="object" string="Mark as paid" class="btn-primary" invisible="state != 'posted'" confirm="Record the net wages as paid from the bank or cash account?"/>
             <field name="state" widget="statusbar"/></header>

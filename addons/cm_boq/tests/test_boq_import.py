@@ -53,6 +53,7 @@ class TestBoqImport(TransactionCase):
         super().setUpClass()
         cls.project = cls.env["project.project"].create({"name": "Gulmi Road"})
         cls.qs = new_test_user(cls.env, "boq_reader_qs", groups="cm_base.group_qs")
+        cls.project.message_subscribe(cls.qs.partner_id.ids)
 
     def upload(self, data, project=None):
         rec = self.env["cm.boq.import"].with_user(self.qs).create(
@@ -153,7 +154,7 @@ class TestBoqImport(TransactionCase):
         text = io.StringIO()
         csv.writer(text).writerows([HEAD, *ROWS, TOTAL])
         for name, data in (("Excel", out.getvalue()), ("CSV", text.getvalue().encode("utf-8-sig"))):
-            project = self.env["project.project"].create({"name": name})
+            project = self.env["project.project"].create({"name": name, "message_partner_ids": [(4, self.qs.partner_id.id)]})
             rec = self.upload(data, project)
             self.assertEqual((name, rec.state, rec.message, rec.problem_count), (name, "review", "", 0))
             rec.action_load()

@@ -6,7 +6,7 @@ from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, LockError, UserError, ValidationError
 
 # Contract: docs/api/sync.md §4. Bump with every contract change (semver; minor = backward compatible).
-CONTRACT_VERSION = "1.4.0"
+CONTRACT_VERSION = "1.5.0"
 MAX_OPS = 100
 
 # action -> handler(env, payload) -> JSON result. Handlers run as the logged-in user; a result with

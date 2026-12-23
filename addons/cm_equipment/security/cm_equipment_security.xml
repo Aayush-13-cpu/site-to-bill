@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- The PM adds rental vendors and personal owners while entering a machine. -->
+    <!-- (3, ...) takes the right away from databases installed before the roles were split. -->
     <record id="cm_base.group_pm" model="res.groups">
+        <field name="implied_ids" eval="[(3, ref('base.group_partner_manager'))]"/>
+    </record>
+    <record id="cm_base.group_management" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('base.group_partner_manager'))]"/>
     </record>
 </odoo>

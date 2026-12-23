@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_cm_quality_test" model="ir.rule">
+        <field name="name">Quality test: own projects only</field>
+        <field name="model_id" ref="model_cm_quality_test"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_safety_checklist" model="ir.rule">
+        <field name="name">Safety checklist: own projects only</field>
+        <field name="model_id" ref="model_cm_safety_checklist"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_safety_incident" model="ir.rule">
+        <field name="name">Safety incident: own projects only</field>
+        <field name="model_id" ref="model_cm_safety_incident"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_compliance_permit" model="ir.rule">
+        <field name="name">Compliance permit: own projects only</field>
+        <field name="model_id" ref="model_cm_compliance_permit"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_safety_checklist_line" model="ir.rule">
+        <field name="name">Safety checklist line: own projects only</field>
+        <field name="model_id" ref="model_cm_safety_checklist_line"/>
+        <field name="domain_force">[] if not user.cm_limited else [('checklist_id.project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('checklist_id', 'not any', [('project_id', '!=', False)]), ('checklist_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+</odoo>

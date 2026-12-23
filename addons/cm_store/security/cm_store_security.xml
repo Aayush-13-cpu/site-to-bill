@@ -5,7 +5,11 @@
     <record id="cm_base.group_storekeeper" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('stock.group_stock_user'))]"/>
     </record>
+    <!-- (3, ...) takes the right away from databases installed before the roles were split. -->
     <record id="cm_base.group_pm" model="res.groups">
+        <field name="implied_ids" eval="[(3, ref('stock.group_stock_manager'))]"/>
+    </record>
+    <record id="cm_base.group_management" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('stock.group_stock_manager'))]"/>
     </record>
 </odoo>

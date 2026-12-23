@@ -51,7 +51,7 @@ class MaintenanceEquipment(models.Model):
 
     def _cm_active_rental(self):
         self.ensure_one()
-        return self.env["cm.equipment.rental"].search([("equipment_id", "=", self.id), ("state", "=", "active")], limit=1)
+        return self.env["cm.equipment.rental"].search([("equipment_id", "=", self._origin.id), ("state", "=", "active")], limit=1)
 
     @api.depends("ownership_type", "rental_ids.state", "rental_ids.rate", "rental_ids.basis")
     def _compute_rental(self):

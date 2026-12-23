@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_cm_requisition" model="ir.rule">
+        <field name="name">Requisition: own projects only</field>
+        <field name="model_id" ref="model_cm_requisition"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_requisition_line" model="ir.rule">
+        <field name="name">Requisition line: own projects only</field>
+        <field name="model_id" ref="model_cm_requisition_line"/>
+        <field name="domain_force">[] if not user.cm_limited else [('requisition_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_material_plan" model="ir.rule">
+        <field name="name">Material plan: own projects only</field>
+        <field name="model_id" ref="model_cm_material_plan"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_purchase_order" model="ir.rule">
+        <field name="name">Purchase order: own projects only</field>
+        <field name="model_id" ref="purchase.model_purchase_order"/>
+        <field name="domain_force">[] if not user.cm_limited else [('cm_project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('cm_project_id', '=', False), ('cm_project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_purchase_order_line" model="ir.rule">
+        <field name="name">Purchase order line: own projects only</field>
+        <field name="model_id" ref="purchase.model_purchase_order_line"/>
+        <field name="domain_force">[] if not user.cm_limited else [('order_id.cm_project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('order_id', 'not any', [('cm_project_id', '!=', False)]), ('order_id.cm_project_id.cm_is_mine', '=', True)]</field>
+    </record>
+</odoo>

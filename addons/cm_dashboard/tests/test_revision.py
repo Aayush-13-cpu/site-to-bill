@@ -14,6 +14,8 @@ class TestRevision(TransactionCase):
         cls.munshi = new_test_user(cls.env, "rev_munshi", groups="cm_base.group_munshi")
         cls.pm = new_test_user(cls.env, "rev_pm", groups="cm_base.group_pm")
         project = cls.env["project.project"].create({"name": "Revision Site", "privacy_visibility": "employees"})
+        project.user_id = cls.pm
+        project.message_subscribe((cls.engineer | cls.munshi).partner_id.ids)
         item = cls.env["cm.boq.item"].create({"project_id": project.id, "code": "1", "name": "Slab", "unit": "cum",
                                               "quantity": 10, "rate": 100})
         loc = cls.env["cm.location"].create({"name": "Block A", "project_id": project.id})

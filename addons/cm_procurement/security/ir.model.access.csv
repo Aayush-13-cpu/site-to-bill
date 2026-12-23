@@ -10,3 +10,7 @@ access_material_plan_procurement,cm.material.plan procurement,model_cm_material_
 access_material_plan_qs,cm.material.plan qs,model_cm_material_plan,cm_base.group_qs,1,1,1,1
 access_rfq_wizard,cm.rfq.wizard procurement,model_cm_rfq_wizard,group_procurement,1,1,1,1
 access_reason_wizard,cm.reason.wizard munshi,model_cm_reason_wizard,cm_base.group_munshi,1,1,1,1
+access_purchase_order_pm,purchase.order project manager,purchase.model_purchase_order,cm_base.group_pm,1,1,0,0
+access_purchase_order_line_pm,purchase.order.line project manager,purchase.model_purchase_order_line,cm_base.group_pm,1,1,0,0
+access_account_move_pm,account.move project manager,account.model_account_move,cm_base.group_pm,1,0,0,0
+access_account_move_line_pm,account.move.line project manager,account.model_account_move_line,cm_base.group_pm,1,0,0,0

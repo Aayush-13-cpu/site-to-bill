@@ -2,7 +2,7 @@
 // Requests, More (no mockup; same components, PRD v2 DESIGN.md "Additional screens"). Works fully offline:
 // every confirm writes an op to the IndexedDB outbox first (outbox.ts) and syncs when the network allows.
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
+import { Briefcase,
   ArrowDownToLine, ArrowLeftRight, ArrowUpFromLine, Box, Camera, Check, ChevronLeft, ClipboardCheck, CloudOff,
   House, List, LogIn, LogOut, Menu, Minus, Plus, RefreshCw, TriangleAlert,
 } from 'lucide-react'
@@ -22,8 +22,8 @@ const LOGIN_URL = '/web/login?redirect=/site'
 const LOGOUT_URL = '/web/session/logout?redirect=/site'
 type Screen = 'home' | 'stock' | 'requests' | 'more' | 'receive' | 'issue' | 'transfer' | 'count'
 
-export function StoreApp({ masters, onMasters, otherLabel, openOther }: {
-  masters: Masters; onMasters: (m: Masters) => void; otherLabel: string; openOther: () => void
+export function StoreApp({ masters, onMasters, otherLabel, openOther, onWork }: {
+  masters: Masters; onMasters: (m: Masters) => void; otherLabel: string; openOther: () => void; onWork?: () => void
 }) {
   const uid = masters.user.id
   const [screen, setScreen] = useState<Screen>('home')
@@ -156,6 +156,7 @@ export function StoreApp({ masters, onMasters, otherLabel, openOther }: {
               <p className="muted">Last successful sync: {lastSync ? new Date(lastSync).toLocaleString() : 'not yet'}.
                 {' '}{pending.length} waiting to send, {attention.length} need attention.</p>
               <button className="btn secondary wide" onClick={sync} disabled={!online}><RefreshCw size={20} aria-hidden /> {tr('Sync now')}</button>
+              {onWork && <button className="btn secondary wide" onClick={onWork}><Briefcase size={20} aria-hidden /> {tr('Work')}</button>}
               <button className="btn secondary wide" onClick={openOther}><ClipboardCheck size={20} aria-hidden /> {tr(otherLabel)}</button>
               <a className="btn secondary wide" href={LOGOUT_URL}><LogOut size={20} aria-hidden /> {tr('Log out')} {masters.user.name}</a>
               <p className="muted">Logging out keeps entries that are not sent yet on this phone.</p>

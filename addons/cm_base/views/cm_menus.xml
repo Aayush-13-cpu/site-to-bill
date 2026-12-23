@@ -9,7 +9,7 @@
               action="cm_location_action" sequence="20"/>
 
     <menuitem id="menu_cm_config" name="Configuration" parent="menu_cm_root"
-              sequence="100" groups="group_pm"/>
+              sequence="100" groups="group_management,-group_pm"/>
     <menuitem id="menu_cm_uom" name="Units of Measure" parent="menu_cm_config"
               action="uom.product_uom_form_action" sequence="10"/>
 </odoo>

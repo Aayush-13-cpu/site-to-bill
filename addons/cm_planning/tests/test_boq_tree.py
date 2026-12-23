@@ -16,6 +16,7 @@ class TestBoqTree(TransactionCase):
         Project = cls.env["project.project"]
         cls.project = Project.create({"name": "Tree Site", "privacy_visibility": "employees"})
         cls.private = Project.create({"name": "Tree Private", "privacy_visibility": "followers"})
+        cls.project.message_subscribe((cls.engineer | cls.munshi).partner_id.ids)
         Boq = cls.env["cm.boq.item"]
         cls.dig, cls.fill, cls.pour = (Boq.create({"project_id": cls.project.id, "code": c, "section": s, "name": n, "unit": "cum",
                                                    "quantity": q, "rate": 100}) for c, s, n, q in (

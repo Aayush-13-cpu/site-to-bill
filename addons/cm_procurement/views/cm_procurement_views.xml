@@ -213,8 +213,8 @@
     </record>
     <menuitem id="menu_cm_procurement" name="Procurement" parent="cm_base.menu_cm_root" sequence="20" groups="cm_base.group_site_engineer,group_procurement"/>
     <menuitem id="menu_cm_requisition" name="Material Requests" parent="menu_cm_procurement" action="cm_requisition_action" sequence="10"/>
-    <menuitem id="menu_cm_orders" name="Purchase Orders" parent="menu_cm_procurement" action="cm_order_action" sequence="20" groups="group_procurement"/>
+    <menuitem id="menu_cm_orders" name="Purchase Orders" parent="menu_cm_procurement" action="cm_order_action" sequence="20" groups="group_procurement,cm_base.group_pm"/>
     <menuitem id="menu_cm_material_plan" name="Material Plan" parent="menu_cm_procurement" action="cm_material_plan_open" sequence="30"/>
     <menuitem id="menu_cm_vendors" name="Vendors" parent="menu_cm_procurement" action="account.res_partner_action_supplier" sequence="40" groups="group_procurement"/>
-    <menuitem id="menu_cm_vendor_bills" name="Vendor Bills" parent="cm_ledger.menu_cm_finance" action="cm_vendor_bill_action" sequence="20" groups="cm_ledger.group_accountant"/>
+    <menuitem id="menu_cm_vendor_bills" name="Vendor Bills" parent="cm_ledger.menu_cm_finance" action="cm_vendor_bill_action" sequence="20" groups="cm_ledger.group_accountant,cm_base.group_pm"/>
 </odoo>

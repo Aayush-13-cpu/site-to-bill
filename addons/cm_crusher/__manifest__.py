@@ -9,6 +9,7 @@
     "data": [
         "security/cm_crusher_security.xml",
         "security/ir.model.access.csv",
+        "security/cm_project_rules.xml",
         "data/sequences.xml",
         "views/cm_crusher_views.xml",
     ],

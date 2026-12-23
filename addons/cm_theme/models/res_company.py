@@ -20,7 +20,7 @@ class ResCompany(models.Model):
         if boq is not None and boq.has_access("read"):
             with_boq = [p.id for p, in boq._read_group([], ["project_id"])]
         return {
-            "company_ready": bool(projects) or (company.name not in DEFAULT_NAMES
+            "company_ready": bool(env["project.project"].sudo().search_count([], limit=1)) or (company.name not in DEFAULT_NAMES
                                                 and bool(company.street or company.city or company.phone)),
             "admin": env.user.has_group("base.group_system"),
             "can_create": env["project.project"].has_access("create"),

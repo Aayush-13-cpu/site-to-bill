@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_project_project" model="ir.rule">
+        <field name="name">Project project: own projects only</field>
+        <field name="model_id" ref="project.model_project_project"/>
+        <field name="domain_force">[] if not user.cm_limited else [('cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_project_task" model="ir.rule">
+        <field name="name">Project task: own projects only</field>
+        <field name="model_id" ref="project.model_project_task"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_project_milestone" model="ir.rule">
+        <field name="name">Project milestone: own projects only</field>
+        <field name="model_id" ref="project.model_project_milestone"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_project_update" model="ir.rule">
+        <field name="name">Project update: own projects only</field>
+        <field name="model_id" ref="project.model_project_update"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_report_project_task_user" model="ir.rule">
+        <field name="name">Report project task user: own projects only</field>
+        <field name="model_id" ref="project.model_report_project_task_user"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_location" model="ir.rule">
+        <field name="name">Location: own projects only</field>
+        <field name="model_id" ref="model_cm_location"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+</odoo>

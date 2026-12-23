@@ -40,6 +40,13 @@ class SiteApp(http.Controller):
     def push_ops(self, ops):
         return request.env["cm.sync.operation"]._cm_push(ops)
 
+    @http.route("/cm/api/v1/desk/<string:call>", type="jsonrpc", auth="user")
+    def desk(self, call, **params):
+        """The role's work pages (docs/api/sync.md §7). They need a signal: nothing here is queued on the phone."""
+        if call not in ("menu", "rows", "form", "save", "delete", "press", "options", "reports", "report"):
+            raise request.not_found()
+        return getattr(request.env["cm.desk"], call)(**params)
+
 
 class Login(Home):
     @http.route()

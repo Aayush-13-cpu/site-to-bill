@@ -7,7 +7,11 @@
         <field name="privilege_id" ref="cm_base.privilege_construction"/>
         <field name="implied_ids" eval="[(4, ref('cm_base.group_munshi')), (4, ref('purchase.group_purchase_user'))]"/>
     </record>
+    <!-- (3, ...) takes the right away from databases installed before the roles were split. -->
     <record id="cm_base.group_pm" model="res.groups">
+        <field name="implied_ids" eval="[(3, ref('group_procurement')), (3, ref('purchase.group_purchase_manager'))]"/>
+    </record>
+    <record id="cm_base.group_management" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('group_procurement')), (4, ref('purchase.group_purchase_manager'))]"/>
     </record>
     <record id="rule_requisition_visible" model="ir.rule">

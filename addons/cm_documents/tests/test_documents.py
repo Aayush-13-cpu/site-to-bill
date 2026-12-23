@@ -13,6 +13,7 @@ class TestDocuments(TransactionCase):
         super().setUpClass()
         cls.qs = new_test_user(cls.env, "doc_qs", groups="cm_base.group_qs")
         cls.project = cls.env["project.project"].create({"name": "Test Project Docs", "privacy_visibility": "employees"})
+        cls.project.message_subscribe(cls.qs.partner_id.ids)
         cls.v1_content = base64.b64encode(b"drawing rev A")
 
     def _make_doc(self, **extra):

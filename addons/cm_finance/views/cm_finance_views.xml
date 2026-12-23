@@ -42,4 +42,7 @@
     <menuitem id="menu_cm_loan" name="Loans" parent="cm_ledger.menu_cm_finance" action="cm_loan_action" sequence="50" groups="cm_ledger.group_accountant"/>
     <menuitem id="menu_cm_retention" name="Release Retention" parent="cm_ledger.menu_cm_finance" action="cm_retention_action" sequence="60" groups="cm_ledger.group_accountant"/>
     <menuitem id="menu_cm_entries" name="Journal Entries" parent="cm_ledger.menu_cm_finance" action="cm_lock_moves_action" sequence="70" groups="cm_ledger.group_accountant"/>
+    <!-- Finance posts certified client bills to the accounts, so it needs the page they are on. -->
+    <record id="cm_billing.menu_cm_billing" model="ir.ui.menu"><field name="group_ids" eval="[(4, ref('cm_ledger.group_accountant'))]"/></record>
+    <record id="cm_billing.menu_cm_bill" model="ir.ui.menu"><field name="group_ids" eval="[(4, ref('cm_ledger.group_accountant'))]"/></record>
 </odoo>

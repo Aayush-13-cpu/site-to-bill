@@ -112,8 +112,8 @@ class CmPayroll(models.Model):
                 mine.write({"payroll_line_id": line.id})
 
     def action_approve(self):
-        if not self.env.su and not self.env.user.has_group("cm_base.group_pm"):
-            raise AccessError(_("Only the project manager can approve payroll."))
+        if not self.env.su and not self.env.user.has_group("cm_base.group_management"):
+            raise AccessError(_("Only management can approve payroll."))
         for rec in self:
             if rec.state != "draft" or not rec.line_ids:
                 raise UserError(_("Calculate the payroll first."))

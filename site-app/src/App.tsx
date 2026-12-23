@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ClipboardCheck, FileText, HardHat, House, List, LogIn, Menu } from 'lucide-react'
+import { Briefcase, ClipboardCheck, FileText, HardHat, House, List, LogIn, LogOut, Menu } from 'lucide-react'
 import { RpcError, rpc } from './api'
 import { getLang, setLang, t } from './i18n'
 import { Op, flushOutbox, opsFor } from './outbox'
@@ -20,6 +20,7 @@ import { More } from './engineer/More'
 import { Approvals } from './manager/Approvals'
 import { Crusher } from './crusher/Crusher'
 import { StoreApp } from './StoreApp'
+import { Desk } from './desk/Desk'
 
 export const today = () => new Date().toLocaleDateString('en-CA') // YYYY-MM-DD in local time
 const LOGIN_URL = '/web/login?redirect=/site'
@@ -32,7 +33,7 @@ const NEW_LINE: Record<Section, () => Line> = {
   delay: () => ({ uuid: uuid(), cause: null, hours: null, note: '' }),
 }
 
-export type Screen = 'home' | 'report' | 'request' | 'requests' | 'approvals' | 'expense' | 'more'
+export type Screen = 'home' | 'report' | 'request' | 'requests' | 'approvals' | 'expense' | 'more' | 'work'
 export type Form = {
   change: (fn: (d: Draft) => void) => void
   addLine: (s: Section, values?: Partial<Line>) => void
@@ -47,7 +48,7 @@ export type Ctx = {
   setProject: (id: number) => void; setDate: (iso: string) => void; syncNow: () => Promise<void>; reload: () => Promise<void>
 }
 
-const screenFromHash = () => (window.location.hash.slice(1) || 'home') as Screen
+const screenFromHash = () => (window.location.hash.slice(1).split('/')[0] || 'start') as Screen | 'start'
 
 export function App() {
   const [masters, setMasters] = useState<Masters>()
@@ -62,7 +63,7 @@ export function App() {
   const [unsent, setUnsent] = useState({ dirty: 0, failed: 0 })
   const [busy, setBusy] = useState(false)
   const [lastSync, setLastSync] = useState<string>()
-  const [screen, setScreen] = useState<Screen>(screenFromHash())
+  const [screen, setScreen] = useState<Screen | 'start'>(screenFromHash())
   const [request, setRequest] = useState<RequestDraft>()
   const [, redraw] = useState(0)
   const [store, setStore] = useState<boolean>() // undefined: decided by role
@@ -234,10 +235,13 @@ export function App() {
   const go = (next: Screen, req?: RequestDraft) => {
     setRequest(req)
     if (next === screen) setScreen(next)
-    window.location.hash = next === 'home' ? '' : next // so the phone's Back button works
+    window.location.hash = next // so the phone's Back button works
     window.scrollTo(0, 0)
   }
 
+  const desk = masters?.desk ?? []
+  const deskFirst = !!masters?.user.desk_first && desk.length > 0 // office work: the work pages are this user's home
+  const at: Screen = screen !== 'start' ? screen : deskFirst ? 'work' : 'home'
   const roles = masters?.user.roles ?? []
   const office = roles.includes('engineer') || roles.includes('manager')
   const queued = ops.filter((o) => o.status === 'pending').length
@@ -250,11 +254,24 @@ export function App() {
 
   // A crusher manager also holds the store role, but their work is the crusher, with or without a project or store.
   const crusher = !!masters?.crushers && !office
+  if (masters && desk.length && at === 'work') {
+    const site = office && projectId !== undefined
+    const other: [Screen, string, typeof House][] = !deskFirst || site ? [['home', deskFirst ? 'Site' : 'Home', House]] : []
+    if (site && roles.includes('manager')) other.push(['approvals', 'Approvals', ClipboardCheck])
+    if (site) other.push(['more', 'More', Menu])
+    return (
+      <div className={`app ${other.length ? 'tabbed' : ''}`} lang={getLang()}>{loginBanner}
+        <Desk groups={desk} title={masters.user.name} footer={<a className="btn secondary wide" href="/web/session/logout?redirect=/site"><LogOut size={20} aria-hidden /> {t('Log out')} {masters.user.name}</a>} />
+        {other.length > 0 && <Tabs tabs={[['work', 'Work', Briefcase], ...other]} at="work" go={go} waiting={openApprovals(masters.approvals, ops).length} />}
+      </div>
+    )
+  }
+
   if (masters && crusher && !store) {
     return (
       <div className="app" lang={getLang()}>{loginBanner}
         <Crusher masters={masters} day={today()} sync={sync} online={online} syncNow={projectId === undefined ? refreshMasters : syncNow}
-          onStore={masters.stores?.length ? () => setStore(true) : undefined} />
+          onStore={masters.stores?.length ? () => setStore(true) : undefined} onWork={desk.length ? () => go('work') : undefined} />
       </div>
     )
   }
@@ -273,7 +290,7 @@ export function App() {
 
   // Storekeepers start on their own home (mockup M1). Engineers and managers with the role can switch from More.
   if (masters.user.can_store && (store ?? !office)) {
-    return <StoreApp masters={masters} onMasters={setMasters} otherLabel={crusher ? 'Crusher' : 'Daily site log'} openOther={() => { setStore(false); reload() }} />
+    return <StoreApp masters={masters} onMasters={setMasters} onWork={desk.length ? () => go('work') : undefined} otherLabel={crusher ? 'Crusher' : 'Daily site log'} openOther={() => { setStore(false); reload() }} />
   }
 
   const officeState = draft?.server_state ?? masters.logs.find((l) => l.project_id === projectId && l.date === date)?.state
@@ -285,25 +302,31 @@ export function App() {
   const manager = !!masters.user.roles?.includes('manager')
   const waiting = openApprovals(masters.approvals, ops).length
   const tabs: [Screen, string, typeof House][] = [['home', 'Home', House],
-    manager ? ['approvals', 'Approvals', ClipboardCheck] : ['report', 'Report', FileText], ['requests', 'Requests', List], ['more', 'More', Menu]]
-  const tabbed = tabs.some(([s]) => s === screen) && screen !== 'report'
+    manager ? ['approvals', 'Approvals', ClipboardCheck] : ['report', 'Report', FileText], ['requests', 'Requests', List], ...(desk.length ? [['work', 'Work', Briefcase] as [Screen, string, typeof House]] : []), ['more', 'More', Menu]]
+  const tabbed = tabs.some(([s]) => s === at) && at !== 'report'
 
   return (
     <div className={`app ${tabbed ? 'tabbed' : ''}`} lang={getLang()}>
       {loginBanner}
       {saveError && <div className="banner danger" role="alert">Could not save on this phone (storage full?). Free some space and try again.</div>}
-      {screen === 'report' ? <Report {...ctx} /> : screen === 'request' ? <Request {...ctx} key={request?.uuid ?? 'new'} />
-        : screen === 'expense' ? <Expense {...ctx} key={projectId} /> : screen === 'requests' ? <Requests {...ctx} /> : screen === 'approvals' ? <Approvals {...ctx} />
-          : screen === 'more' ? <More {...ctx} onStore={masters.user.can_store ? () => setStore(true) : undefined} onLanguage={(l) => { setLang(l); putPref('lang', l); redraw((n) => n + 1) }} /> : <Home {...ctx} />}
+      {at === 'report' ? <Report {...ctx} /> : at === 'request' ? <Request {...ctx} key={request?.uuid ?? 'new'} />
+        : at === 'expense' ? <Expense {...ctx} key={projectId} /> : at === 'requests' ? <Requests {...ctx} /> : at === 'approvals' ? <Approvals {...ctx} />
+          : at === 'more' ? <More {...ctx} onStore={masters.user.can_store ? () => setStore(true) : undefined} onLanguage={(l) => { setLang(l); putPref('lang', l); redraw((n) => n + 1) }} /> : <Home {...ctx} />}
       {tabbed && (
-        <nav className="tabs" aria-label="Main">
-          {tabs.map(([s, text, Icon]) => (
-            <button key={s} className={s === screen ? 'on' : ''} aria-current={s === screen ? 'page' : undefined} onClick={() => go(s)}>
-              <Icon size={22} aria-hidden /><span>{t(text)}</span>{s === 'approvals' && waiting > 0 && <b className="dot" aria-label={`${waiting} waiting`}>{waiting}</b>}
-            </button>
-          ))}
-        </nav>
+        <Tabs tabs={tabs} at={at} go={go} waiting={waiting} />
       )}
     </div>
+  )
+}
+
+function Tabs({ tabs, at, go, waiting }: { tabs: [Screen, string, typeof House][]; at: Screen; go: (s: Screen) => void; waiting: number }) {
+  return (
+    <nav className="tabs" aria-label="Main">
+      {tabs.map(([s, text, Icon]) => (
+        <button key={s} className={s === at ? 'on' : ''} aria-current={s === at ? 'page' : undefined} onClick={() => go(s)}>
+          <Icon size={22} aria-hidden /><span>{t(text)}</span>{s === 'approvals' && waiting > 0 && <b className="dot" aria-label={`${waiting} waiting`}>{waiting}</b>}
+        </button>
+      ))}
+    </nav>
   )
 }

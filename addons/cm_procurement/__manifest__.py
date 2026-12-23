@@ -9,6 +9,7 @@
     "data": [
         "security/cm_procurement_security.xml",
         "security/ir.model.access.csv",
+        "security/cm_project_rules.xml",
         "data/cm_procurement_data.xml",
         "views/cm_procurement_views.xml",
     ],

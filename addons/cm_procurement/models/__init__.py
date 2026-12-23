@@ -6,3 +6,4 @@ from . import material_plan
 from . import vendor_bill
 from . import approval
 from . import wizards
+from . import res_users

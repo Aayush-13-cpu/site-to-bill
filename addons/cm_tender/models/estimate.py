@@ -40,8 +40,8 @@ class CmEstimate(models.Model):
             raise UserError(_("An approved estimate cannot be deleted."))
 
     def action_approve(self):
-        if not self.env.su and not self.env.user.has_group("cm_base.group_pm"):
-            raise AccessError(_("Only the project manager can approve an estimate."))
+        if not self.env.su and not self.env.user.has_group("cm_base.group_management"):
+            raise AccessError(_("Only management can approve an estimate."))
         for rec in self:
             if rec.state != "draft" or not rec.line_ids or any(line.cost_rate <= 0 for line in rec.line_ids):
                 raise UserError(_("Every item needs a rate analysis before approval."))
