@@ -145,3 +145,7 @@ class TestSyncRoutes(HttpCase):
         result = self.make_jsonrpc_request("/cm/api/v1/masters")
         self.assertIn("projects", result)
         self.assertEqual(self.url_open("/site", allow_redirects=False).status_code, 303)
+        self.assertIsInstance(self.make_jsonrpc_request("/cm/api/v1/desk/menu"), list)
+        for call in ("_open", "search", "unlink"):
+            with self.assertRaises(JsonRpcException):
+                self.make_jsonrpc_request(f"/cm/api/v1/desk/{call}", {"ref": {"model": "res.users"}})

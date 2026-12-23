@@ -21,7 +21,12 @@ Do not clear the browser's data while something is waiting. Use **नेपा�
 | Administrator (sees and does everything, no role needed), or someone they gave the role **Management / Owner** | The office pages (`/odoo`) and the phone app |
 | Everyone else | Only `/site`, on the page for their role. An office address sends them back there |
 
-Jobs below that start with **Construction >**, **Procurement >** or **Crusher >** are office pages, so the administrator or management does them.
+**Work** in the app lists every page of your role: open a list, search, tap **New**, fill in, **Save**, then use the buttons such as **Approve** or **Post**.
+Finance, purchasing, auditors and quantity surveyors start there; others find it in the bottom bar or on their home page. The administrator has all of
+them. These pages need a signal. The daily report, requests, store and crusher figures also work without one.
+
+Jobs below that start with **Construction >**, **Procurement >** or **Crusher >** name the office menu. In the app, the page has the same name under **Work**.
+Set-up, configuration and the Overview are only in the office.
 
 **Give people their projects.** Until then they see none.
 
@@ -48,8 +53,8 @@ A PDF or photo needs a table with ruled lines. Numbers are always checked; compa
 3. Tap **Send report** before the report time shown on the home screen.
 4. To get material, open **Request material**. The app suggests what today's work needs. Check it, choose the date, and send.
 
-A sent report is locked. If something is wrong, ask the office to send it back. Once it is approved, it needs a revision: in the
-office, open **Construction > Overview > Ask for a revision**, choose the report and say what is wrong.
+A sent report is locked. If something is wrong, ask the office to send it back. Once it is approved, it needs a revision: open the
+report under **Work > Daily Site Logs**, tap **Ask for a revision** and say what is wrong.
 
 ## Storekeeper
 
@@ -66,7 +71,7 @@ made offline are sent later, and the office checks them again at that moment.
 **In the office** (administrator and management), start at **Construction > Overview**. "Needs attention" lists what is late, over budget, expiring or does not match.
 Click a line to open it.
 
-**Revisions.** Approved records are locked. Anyone can ask to change one with **Ask for a revision** on the Overview, giving the reason.
+**Revisions.** Approved records are locked. Anyone can ask to change one with **Ask for a revision**, on the record under **Work** or on the Overview, giving the reason.
 The request appears under "Needs attention". **Approve and reopen** turns the record back into a draft, to correct and approve again;
 **Reject** needs a note. The reason is kept on the record. All requests are under **Construction > Revisions**. This works today for daily
 logs, measurement entries and submitted bills. A certified bill stays final: correct it in the next bill.
@@ -84,7 +89,7 @@ logs, measurement entries and submitted bills. A certified bill stays final: cor
 The office gives you the role **Crusher Manager** and assigns you to your crusher (Site Locations > the crusher > Assigned users). You see
 only your own crusher. Your phone shows its stock, today's production and loads, also without a signal.
 
-The administrator records the rest in the office, in the **Crusher** app:
+Tap **Record production or a load** on your phone (needs a signal). The administrator can do the same, there or in the office **Crusher** app:
 
 1. **Crusher > My Crushers:** open your crusher to see stock by grade, production, dispatches and the permit. You can edit its name, permit,
    royalty and the material of each grade, add grades, and add a new crusher. Only the office changes who manages it.
@@ -111,5 +116,5 @@ The administrator records the rest in the office, in the **Crusher** app:
 3. **Wages:** approved attendance becomes wages. Calculate the payroll, have it approved, then post it.
 4. **Project:** set a machine cost code under Site reporting, so machine hours reach the project's cost.
 5. **Finance > Reports:** cost and profit by project, cash forecast, trial balance, income statement, balance sheet, cash flow and changes
-   in equity. Choose a period. **Export CSV** opens in Excel.
+   in equity. Choose a period. **Export CSV** (office) opens in Excel.
 6. To close a month, set **Closed up to** in Finance Setup. After that, nobody can post into it.

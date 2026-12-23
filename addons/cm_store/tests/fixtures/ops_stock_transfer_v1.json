@@ -8,7 +8,7 @@
      "payload": {"uuid": "5a0e8a2c-1b1d-4f7e-9c3a-0000000003a2", "step": "receive",
                  "dispatch_uuid": "5a0e8a2c-1b1d-4f7e-9c3a-0000000003a1", "quantity": 200, "note": ""}}
   ]},
-  "response": {"contract": "1.4.0", "results": [
+  "response": {"contract": "1.5.0", "results": [
     {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000301", "status": "applied", "result": {"id": 63, "state": "in_transit"}},
     {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000302", "status": "applied", "result": {"id": 64, "state": "done", "needs_attention": false}}
   ]}

@@ -38,7 +38,7 @@ class CmRequisition(models.Model):
     reject_reason = fields.Char(readonly=True, copy=False, tracking=True)
     line_ids = fields.One2many("cm.requisition.line", "requisition_id", "Items")
     order_ids = fields.One2many("purchase.order", "cm_requisition_id", "Quotes and orders")
-    order_count = fields.Integer(compute="_compute_order_count")
+    order_count = fields.Integer(compute="_compute_order_count", compute_sudo=True)  # site roles see how many, not the orders
     estimated_cost = fields.Monetary(compute="_compute_budget", help="At the latest purchase price, where one exists.")
     budget_left = fields.Monetary(compute="_compute_budget")
     budget_known = fields.Boolean(compute="_compute_budget")

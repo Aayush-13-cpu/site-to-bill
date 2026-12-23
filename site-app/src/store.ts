@@ -1,4 +1,5 @@
 // Everything the user enters lives in IndexedDB first; the server is only a copy.
+import type { DeskGroup } from './desk/Desk'
 import { createStore, del, get, keys, set, update } from 'idb-keyval'
 
 const db = createStore('site-app', 'kv')
@@ -36,7 +37,7 @@ export type Draft = {
 // Keys marked "1.1.0" are optional: a phone may still hold masters cached from a 1.0.0 server.
 export type Masters = {
   contract?: string
-  user: { id: number; name: string; can_submit: boolean; roles?: string[]; site_ids?: number[]; can_store?: boolean }
+  user: { id: number; name: string; can_submit: boolean; roles?: string[]; site_ids?: number[]; can_store?: boolean; desk_first?: boolean }
   projects: { id: number; name: string; report_due?: string | null }[]
   locations: { id: number; project_id: number; name: string; site_type?: 'site' | 'crusher' | false }[]
   boq_items: {
@@ -61,6 +62,7 @@ export type Masters = {
   overhead_codes?: number[]
   requisitions?: ServerRequest[]
   approvals?: Approval[]
+  desk?: DeskGroup[] // 1.5.0: the work pages of this role (docs/api/sync.md §7)
   // 1.4.0, filled by cm_crusher for crusher managers only
   crushers?: CrusherInfo[]
   currency?: string

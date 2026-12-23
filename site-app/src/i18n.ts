@@ -40,6 +40,7 @@ const ne: Record<string, string> = {
   'Confirm issue': 'निकासी पक्का गर्नुहोस्', 'In stock': 'मौज्दात', 'Arriving here': 'यहाँ आउँदै', 'Send to another store': 'अर्को स्टोरमा पठाउनुहोस्',
   'To store': 'कुन स्टोरमा', 'Quantity sent': 'पठाएको परिमाण', 'Confirm received': 'प्राप्त भयो', Dispatch: 'पठाउनुहोस्', Counted: 'गनिएको',
   'Add to count': 'गणनामा थप्नुहोस्', 'Submit count': 'गणना पठाउनुहोस्',
+  'New': 'नयाँ', 'Search': 'खोज्नुहोस्', 'Loading…': 'खुल्दैछ…', 'Nothing here yet.': 'अहिले केही छैन।', 'Show more': 'थप देखाउनुहोस्', 'Leave without saving?': 'सुरक्षित नगरी जाने?', 'Delete this?': 'यो मेटाउने?', 'Still needed': 'अझै चाहिन्छ', 'Save': 'सुरक्षित गर्नुहोस्', 'Delete': 'मेटाउनुहोस्', 'A file is saved.': 'फाइल सुरक्षित छ।', 'Nothing found.': 'केही भेटिएन।', 'Edit': 'सम्पादन', 'Add a line': 'लाइन थप्नुहोस्', 'Reports': 'प्रतिवेदनहरू', 'From': 'देखि', 'To': 'सम्म', 'Total': 'जम्मा', 'Amounts in': 'रकम', 'Site': 'साइट', 'Record production or a load': 'उत्पादन वा लोड राख्नुहोस्', 'Daily work': 'दैनिक काम', 'BOQ and billing': 'BOQ र बिल', 'Contracts': 'सम्झौता', 'Purchasing': 'खरिद', 'Finance': 'वित्त', 'Labour and payroll': 'कामदार र तलब', 'Equipment': 'उपकरण', 'Quality and documents': 'गुणस्तर र कागजात', 'Audit': 'लेखापरीक्षण',
 }
 let lang: 'en' | 'ne' = 'en'
 export const setLang = (next: 'en' | 'ne') => void (lang = next)

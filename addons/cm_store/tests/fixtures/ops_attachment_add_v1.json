@@ -6,7 +6,7 @@
                 "name": "challan-CH-77310.png", "mimetype": "image/png",
                 "sha256": "@sha256", "data": "@png"}
   }]},
-  "response": {"contract": "1.4.0", "results": [
+  "response": {"contract": "1.5.0", "results": [
     {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000501", "status": "applied", "result": {"id": 71}}
   ]}
 }

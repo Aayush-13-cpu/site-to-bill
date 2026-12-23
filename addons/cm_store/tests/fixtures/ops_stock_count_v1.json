@@ -4,7 +4,7 @@
     "op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000401", "action": "stock.count",
     "payload": {"uuid": "5a0e8a2c-1b1d-4f7e-9c3a-0000000004a1", "store_id": "@store", "lines": [{"product_id": "@rebar", "counted": 96}]}
   }]},
-  "response": {"contract": "1.4.0", "results": [
+  "response": {"contract": "1.5.0", "results": [
     {"op_id": "5a0e8a2c-1b1d-4f7e-9c3a-000000000401", "status": "applied",
      "result": {"state": "submitted", "lines": [{"product_id": 3, "theoretical": 100, "counted": 96, "variance": -4}]}}
   ]}

@@ -40,12 +40,12 @@
     "src": "../addons/cm_theme/static/fonts/mukta-700-latin.woff2"
   },
   "index.html": {
-    "file": "assets/index-0t9tj3fG.js",
+    "file": "assets/index-BYHcvf7L.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
     "css": [
-      "assets/index-CZWUYn76.css"
+      "assets/index-CLkeB-Jz.css"
     ],
     "assets": [
       "assets/inter-400-700-latin-B-_oQOMI.woff2",

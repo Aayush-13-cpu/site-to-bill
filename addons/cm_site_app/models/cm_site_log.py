@@ -114,7 +114,8 @@ class CmSiteLog(models.Model):
         return {
             "contract": CONTRACT_VERSION,
             "user": {"id": user.id, "name": user.name, "can_submit": user.has_group("cm_base.group_site_engineer"),
-                     "site_ids": site_ids, "can_store": user.has_group("cm_base.group_storekeeper")},
+                     "site_ids": site_ids, "can_store": user.has_group("cm_base.group_storekeeper"), "desk_first": self.env["cm.desk"].opens_first()},
+            "desk": self.env["cm.desk"].menu(),
             "projects": [{"id": p.id, "name": p.display_name} for p in projects],
             "locations": [{"id": r["id"], "project_id": r["project_id"][0], "name": r["complete_name"],
                            "site_type": r["site_type"]} for r in locations],

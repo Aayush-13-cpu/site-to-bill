@@ -85,9 +85,9 @@ async function browser() {
       check(`looks as approved: ${name}`, changed <= MAX_CHANGED, `${(changed * 100).toFixed(1)}% of the screen changed`)
     },
     rpc: (model, method, args = [], kwargs = {}) => js(`fetch('/web/dataset/call_kw', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', params: { model: '${model}', method: '${method}', args: ${JSON.stringify(args)}, kwargs: ${JSON.stringify(kwargs)} } }) }).then((r) => r.json()).then((j) => { if (j.error) throw new Error(j.error.data.message); return j.result })`),
-    login: async (login) => {
+    login: async (login, secret = password) => {
       await page.go('/web/login')
-      const name = await js(`fetch('/web/session/authenticate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', params: { db: ${JSON.stringify(db)}, login: '${login}', password: ${JSON.stringify(password)} } }) }).then((r) => r.json()).then((j) => j.result?.name)`)
+      const name = await js(`fetch('/web/session/authenticate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', params: { db: ${JSON.stringify(db)}, login: '${login}', password: ${JSON.stringify(secret)} } }) }).then((r) => r.json()).then((j) => j.result?.name)`)
       if (!name) throw new Error(`login failed for ${login}`)
       await page.go('/cm_site_app/static/app/index.html')
     },
@@ -236,6 +236,65 @@ try {
   check('an office address opens the phone app instead', (await hira.wait(`location.pathname.startsWith('/cm_site_app/')`)) && (await hira.has('Trishuli crusher')), await hira.js('location.href'))
   check('no script errors for the crusher manager', hira.errors.length === 0, hira.errors.join(' | '))
 } catch (e) { check('crusher flow finished', false, e.message); await hira.shot('failure-crusher') } finally { hira.close() }
+
+// Work pages: every role gets its own features on the phone, the administrator gets all of them
+const deskGroups = (p) => p.js(`[...document.querySelectorAll('main section h2')].map((h) => h.innerText.toLowerCase())`)
+const work = async (login, flow, secret) => {
+  const p = await browser()
+  try { await p.login(login, secret); await flow(p); check(`no script errors on the work pages: ${login}`, p.errors.length === 0, p.errors.join(' | ')) }
+  catch (e) { check(`work pages finished: ${login}`, false, `${e.message} | ${await p.js('document.body.innerText').catch(() => '')}`); await p.shot(`failure-work-${login}`) } finally { p.close() }
+}
+await Promise.all([
+  work('hira', async (p) => {
+    const [project] = await p.rpc('project.project', 'search', [[]], { limit: 1 })
+    if (!(await p.rpc('cm.location', 'search', [[['name', '=', 'Trishuli crusher']]])).length) await p.rpc('cm.location', 'create', [[{ name: 'Trishuli crusher', project_id: project, site_type: 'crusher' }]])
+    await p.go('/cm_site_app/static/app/index.html')
+    await p.click('Record production')
+    check('crusher manager: production, loads and stock', await p.has('Grade Stock'), await p.js('document.body.innerText'))
+    check('crusher manager: nothing of finance or payroll', !(await deskGroups(p)).some((g) => /finance|payroll|purchasing|contracts/.test(g)), String(await deskGroups(p)))
+    await p.click('Production'); await p.click('New')
+    await p.has('Raw material')
+    await p.click('Choose…'); await p.click('Trishuli crusher')
+    await p.fill('Raw material', 50)
+    await p.click('Add a line'); await p.fill('Size / grade', '20 mm'); await p.fill('Quantity', 30)
+    await p.click('Save')
+    check('production is saved', await p.has('BATCH/'), await p.js('document.body.innerText'))
+    await p.shot('work-production')
+    await p.click('Confirm')
+    check('production is confirmed', await p.has('Confirmed'), await p.js('document.body.innerText'))
+    await p.js('history.back()')
+    check('the phone Back button goes back one page', await p.wait(`!!document.querySelector('.desk-search')`))
+  }),
+  work('sunita', async (p) => {
+    check('finance starts on the work pages', (await p.has('Vendor Bills')) && (await p.has('Payroll')), await p.js('document.body.innerText'))
+    check('finance: no crusher, audit trail or daily site work', !(await p.js(`/Grade Stock|Audit Trail|Daily Site Logs/.test(document.body.innerText)`)))
+    await p.shot('work-finance')
+    await p.click('Reports')
+    check('finance reads a report', await p.has('Amounts in'))
+    check('no sideways scroll: report', (await p.overflow()) <= 0)
+    await p.js('history.back()'); await p.has('Site Expenses')
+    await p.click('Site Expenses'); await p.click('New'); await p.has('Still needed')
+    check('Save waits for the required boxes', await p.js(`[...document.querySelectorAll('button')].find((b) => b.innerText === 'Save').disabled`))
+    for (const w of [320, 390]) { await p.size(w, 640); check(`no sideways scroll at ${w}px: work form`, (await p.overflow()) <= 0, String(await p.overflow())) }
+  }),
+])
+await Promise.all([
+  work('gopal', async (p) => {
+    check('purchasing starts on the work pages', (await p.has('Purchase Orders')) && (await p.has('Vendors')), await p.js('document.body.innerText'))
+    check('purchasing: no finance, payroll or crusher', !(await p.js(`/Payroll|Journal Entries|Grade Stock/.test(document.body.innerText)`)))
+    await p.go('/odoo'); check('purchasing cannot open the office', await p.wait(`location.pathname.startsWith('/cm_site_app/')`), await p.js('location.href'))
+  }),
+  work('bikash', async (p) => {
+    await p.click('Work')
+    check('project manager: contracts and orders, no payroll', (await p.has('Subcontracts')) && (await p.has('Purchase Orders')) && !(await p.js(`/Payroll|Journal Entries|Audit Trail/.test(document.body.innerText)`)))
+    await p.click('Purchase Orders'); check('project manager opens an order', await p.has('Total'), await p.js('document.body.innerText'))
+  }),
+])
+await work('admin', async (p) => {
+  await p.has('Audit Trail')
+  const all = ['daily work', 'boq and billing', 'contracts', 'purchasing', 'finance', 'labour and payroll', 'crusher', 'equipment', 'quality and documents', 'audit']
+  check('the administrator has every feature', String(await deskGroups(p)) === String(all), String(await deskGroups(p)))
+}, 'admin') // a fresh database: Odoo's own first password
 
 console.log(`${results.filter(Boolean).length} of ${results.length} checks passed`)
 process.exit(results.every(Boolean) ? 0 : 1)

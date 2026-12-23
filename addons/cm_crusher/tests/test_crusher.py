@@ -280,6 +280,24 @@ class TestCrusher(TransactionCase):
         self.assertEqual(next(c for c in masters["crushers"] if c["id"] == self.crusher_loc.id)["total"], 40)
         self.assertNotIn("crushers", Log.with_user(keeper)._cm_sync_masters())
 
+    def test_work_pages_record_production_and_a_load(self):
+        """The crusher manager, and the administrator without any role, record on the phone; a storekeeper has no crusher pages."""
+        manager = new_test_user(self.env, "desk_crusher", groups="cm_base.group_crusher")
+        self.crusher_loc.user_ids = manager
+        keeper = new_test_user(self.env, "desk_keeper", groups="cm_base.group_storekeeper")
+        self.assertNotIn("Crusher", [g["title"] for g in self.env["cm.desk"].with_user(keeper).menu()])
+        for user in (manager, self.env.ref("base.user_admin")):
+            desk = self.env["cm.desk"].with_user(user)
+            pages = {i["title"]: i["ref"] for g in desk.menu() if g["title"] == "Crusher" for i in g["items"]}
+            self.assertEqual(set(pages), {"My Crushers", "Production", "Dispatches", "Grade Stock"})
+            line = {"rows": [{"id": False, "values": {"grade": "Desk 20 mm", "tonnes": 30}}], "removed": []}
+            ref = {**pages["Production"], "kind": "form"}
+            ref["id"] = desk.save(ref, {"location_id": self.crusher_loc.id, "raw_tonnes": 50, "production_line_ids": line})["id"]
+            desk.press(ref, "action_confirm")
+            self.assertEqual(self.env["cm.crusher.batch"].browse(ref["id"]).state, "confirmed")
+            load = desk.press({**pages["My Crushers"], "kind": "form", "id": self.crusher_loc.id}, "action_cm_new_dispatch")["ref"]
+            self.assertEqual((load["model"], load["context"]["default_location_id"]), ("cm.crusher.dispatch", self.crusher_loc.id))
+
 
 class TestNepaliCrusher(TransactionCase):
     """Stock in m³, sold by the tipper load to an outside customer."""

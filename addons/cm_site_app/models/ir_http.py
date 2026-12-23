@@ -4,7 +4,7 @@ from odoo import SUPERUSER_ID, models
 from odoo.http import request
 
 # What the phone app needs besides its own data calls. Every other page belongs to the office.
-PHONE_PATHS = ("/cm/", "/web/login", "/web/session/", "/web/content", "/web/image", "/web/assets/")
+PHONE_PATHS = ("/cm/", "/web/login", "/web/session/", "/web/content", "/web/image", "/web/assets/", "/report/pdf/cm_")
 
 
 class IrHttp(models.AbstractModel):

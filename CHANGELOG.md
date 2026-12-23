@@ -24,7 +24,9 @@
 - **Site engineers, storekeepers, supervisors and quantity surveyors see only assigned projects:** Site Locations > Assigned users, or a
   follower of the project. **After the upgrade they see no project until they are assigned.**
 - Retention released to a subcontractor now needs payment approval, like any other bill.
-- The crusher screen on the phone is for reading. Production and loads are recorded in the office.
+- **Every role has its features in `/site`**, on the new **Work** pages: finance (bills, expenses, loans, payroll, reports), purchasing (requests,
+  quotes, orders, vendors), quantity surveyor (BOQ, measurements, RA bills, contracts), auditor (runs, findings, trail), crusher manager
+  (production, loads, stock), project manager and site engineer. The administrator has all of them there too. These pages need a signal.
 
 **Phone app, crusher and login**
 

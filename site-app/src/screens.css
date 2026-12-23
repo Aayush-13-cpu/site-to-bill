@@ -89,7 +89,7 @@ button.note { cursor: pointer; }
 details summary { font-weight: 700; min-height: 32px; cursor: pointer; }
 details ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 
-.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border-top: 1px solid var(--border); padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }
+.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; max-width: 640px; margin: 0 auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); background: var(--card); border-top: 1px solid var(--border); padding: 6px 0 max(6px, env(safe-area-inset-bottom)); }
 .tabs button { position: relative; display: grid; justify-items: center; gap: 2px; border: 0; background: none; min-height: 56px; align-content: center; font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
 .tabs button.on { color: var(--accent-text); }
 .tabs .dot { position: absolute; top: 2px; left: calc(50% + 8px); min-width: 20px; padding: 0 5px; border-radius: 999px; background: var(--red-text); color: var(--card); font-size: 12px; line-height: 20px; text-align: center; }
@@ -104,3 +104,26 @@ details ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 .stats strong, .money strong, .attention .num { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: -0.03em; }
 /* the site name must fit beside "Offline · will sync" on one line */
 .app .home-head h1, .home-head select.site { font-size: 19px; }
+
+/* ---- Work pages (desk/): lists, forms and tables the server describes ---- */
+.desk-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0; border: 0; border-top: 1px solid var(--border); background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+h2 + .desk-row { border-top: 0; }
+.desk-card { width: 100%; border: 0; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.desk-card .pair { min-height: 26px; }
+.pair > small { flex: none; max-width: 50%; }
+.desk-card .pair > span, .desk-text { text-align: right; overflow-wrap: anywhere; white-space: pre-line; }
+.desk-search { display: flex; align-items: center; gap: 8px; }
+.desk-search input { flex: 1; min-width: 0; }
+.desk-check { display: flex; align-items: center; gap: 12px; min-height: 48px; }
+.desk-check input { width: 24px; height: 24px; min-height: 0; flex: none; }
+.desk-pick { display: flex; gap: 8px; align-items: center; }
+.desk-pick > :first-child { flex: 1; min-width: 0; }
+.desk-choice { min-height: 48px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--ink); font: inherit; text-align: left; overflow-wrap: anywhere; cursor: pointer; }
+.desk-options { max-height: 320px; overflow-y: auto; padding: 0 12px; border: 1px solid var(--border); border-radius: 12px; }
+.desk-lines { display: grid; gap: 10px; }
+.desk-lines .line-foot { flex-wrap: wrap; }
+.desk-table { overflow-x: auto; background: var(--card); border-radius: var(--radius); }
+.desk-table table { border-collapse: collapse; font-size: 14px; min-width: 100%; }
+.desk-table th, .desk-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+.desk-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+.desk-table tfoot td { font-weight: 700; }
