@@ -253,8 +253,8 @@ class TestEquipmentCost(TransactionCase):
         self.assertTrue(entry.cm_cost_missing)
         self.assertFalse(self.env["account.analytic.line"].search([("cm_event_id", "=", entry._cm_event())]))
 
-    def test_pm_adds_personal_machine_with_owner(self):
-        pm = new_test_user(self.env, "fleet_pm", groups="cm_base.group_pm")
+    def test_management_adds_personal_machine_with_owner(self):
+        pm = new_test_user(self.env, "fleet_boss", groups="cm_base.group_management")
         env = self.env(user=pm)
         owner = env["res.partner"].create({"name": "Owner Person"})
         machine = env["maintenance.equipment"].create({"name": "JCB", "ownership_type": "personal", "owner_id": owner.id})
@@ -273,9 +273,9 @@ class TestEquipmentCost(TransactionCase):
 
 class TestRentalIsTheManagers(TransactionCase):
 
-    def test_only_the_project_manager_writes_rentals(self):
+    def test_only_management_writes_rentals(self):
         operator = new_test_user(self.env, "op_no_rental", groups="cm_base.group_operator")
-        manager = new_test_user(self.env, "pm_rental", groups="cm_base.group_pm")
+        manager = new_test_user(self.env, "boss_rental", groups="cm_base.group_management")
         Rental = self.env["cm.equipment.rental"]
         self.assertFalse(Rental.with_user(operator).has_access("create"))
         self.assertTrue(Rental.with_user(operator).has_access("read"))

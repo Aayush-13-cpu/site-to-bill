@@ -13,7 +13,7 @@ class TestLocks(FinanceCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.boss = new_test_user(cls.env, "lock_boss", groups="cm_base.group_pm,cm_ledger.group_accountant,cm_procurement.group_procurement")
+        cls.boss = new_test_user(cls.env, "lock_boss", groups="cm_base.group_management")
         contract = cls.env["cm.contract"].create({"name": "C-1", "project_id": cls.project.id, "partner_id": cls.client.id})
         work, change = {"project_id": cls.project.id}, {"contract_id": contract.id, "name": "X"}
         cls.vals = {

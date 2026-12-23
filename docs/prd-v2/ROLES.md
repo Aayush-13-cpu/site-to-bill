@@ -1,20 +1,24 @@
 # Role matrix (P0)
-Existing groups live in `addons/cm_base/security/cm_security.xml` (+ `cm_audit.group_auditor`). Visibility: a user
-sees projects that are public to employees or that they follow; PM sees all (`cm_location_*_rule`, Odoo project
-rules). PRD C19–20: role-specific home with 5–6 actions; managers approve POs/payments on phone.
+Existing groups live in `addons/cm_base/security/cm_security.xml` (+ `cm_audit.group_auditor`). Visibility
+(23 Dec 2026, owner's decision): a user sees **assigned** projects only. A project manager's are those where they are the Project Manager
+(`project.user_id`); for site roles and QS, those they follow or whose site they are assigned to (`cm.location.user_ids`). Management, finance,
+procurement, auditor and crusher manager work company-wide. One definition: `res.users.cm_limited` + `project.project.cm_is_mine` (`cm_base`),
+used by the global rules in each module's `security/cm_project_rules.xml`. **A new model with a project needs a rule there** (a test checks it).
+**Pages:** only `base.group_system` and `cm_base.group_management` open `/odoo`; everyone else is sent to `/site` (`cm_site_app/models/ir_http.py`). PRD C19–20: role-specific home with 5–6 actions; managers approve POs/payments on phone.
 Approval thresholds and amounts are **business configuration — not set** (PROGRESS.md Q1).
 
 | Role (PRD) | Odoo group | Status | Phone home (actions) | Can approve |
 |---|---|---|---|---|
 | Supervisor / foreman | `cm_base.group_munshi` | done | attendance, equipment status, site log draft | — |
-| Storekeeper | `cm_base.group_storekeeper` (implies munshi; with `cm_store` also `stock.group_stock_user`) | done (P1 Store home) | Receive, Issue, Stock, Transfer, Count; bottom nav Home/Stock/Requests/More (mockup p1) | submits counts; office applies (PM ⇒ `stock.group_stock_manager`, Q1) |
+| Storekeeper | `cm_base.group_storekeeper` (implies munshi; with `cm_store` also `stock.group_stock_user`) | done (P1 Store home) | Receive, Issue, Stock, Transfer, Count; bottom nav Home/Stock/Requests/More (mockup p1) | submits counts; office applies (management ⇒ `stock.group_stock_manager`, Q1) |
 | Site engineer | `cm_base.group_site_engineer` (implies munshi) | done | Daily report, Request material (mockup p4) | submits DPR |
 | Equipment operator / mechanic | `cm_base.group_operator` (implies munshi) | done (P2 roles; phone home still missing — no mockup) | equipment daily log | — |
-| Crusher manager | `cm_base.group_crusher` (implies storekeeper) | own **Crusher** app since 19.0.1.3.0, limited to assigned crushers; `group_pm` no longer implies it (admin has it) | production, dispatch | — |
+| Crusher manager | `cm_base.group_crusher` (implies storekeeper) | own **Crusher** app since 19.0.1.3.0, limited to assigned crushers; `group_pm` does not imply it (admin has it) | production, dispatch | — |
 | Quantity surveyor | `cm_base.group_qs` | done | (office) MB, bills | measurements |
 | Procurement officer | — | missing → B (M04) | (office) quotes, PO | — |
 | Site accountant / finance | — | missing → B (M10) | (office) expense, bills, payments | — |
-| Project manager / owner (management) | `cm_base.group_pm` | done | approvals on phone (M04/M10, B) | DPR, MB, RA, PO*, payment* (*thresholds TBD) |
+| Project manager | `cm_base.group_pm` | done, own projects only | approvals on phone (M04/M10, B) | DPR, MB, RA, PO*, payment*, subcontract, variation (*thresholds TBD) |
+| Management / owner | `cm_base.group_management` (implies PM, crusher and every office role; `base.group_system` implies it, so an administrator needs no role) | done, all projects | same as PM | everything, and only they: payroll, wage rates, estimates, configuration |
 | Auditor | `cm_audit.group_auditor` | done | (office) audit runs | finding closure |
 
 Server rules (CONTRACT.md 4): every sync op runs as the user, so ACL + record rules apply; an offline approval is only

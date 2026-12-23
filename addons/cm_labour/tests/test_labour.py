@@ -21,6 +21,9 @@ class TestLabour(TransactionCase):
         cls.accountant = new_test_user(env, "lab_accountant", groups="cm_ledger.group_accountant")
         cls.pm = new_test_user(env, "lab_pm", groups="cm_base.group_pm")
         cls.project = env["project.project"].create({"name": "Bridge B-7", "privacy_visibility": "employees"})
+        cls.project.user_id = cls.pm
+        cls.project.message_subscribe((cls.munshi | cls.engineer | cls.qs).partner_id.ids)
+        cls.boss = new_test_user(env, "lab_boss", groups="cm_base.group_management")
         code = env["cm.cost.code"].create({"project_id": cls.project.id, "code": "L", "name": "Labour"})
         cls.item = env["cm.boq.item"].create({"project_id": cls.project.id, "code": "1", "name": "Footing", "unit": "cum",
                                               "quantity": 10, "rate": 1, "cost_code_id": code.id})
@@ -34,7 +37,7 @@ class TestLabour(TransactionCase):
     def _rate(self, approve=True, **vals):
         rate = self.env["cm.wage.rate"].with_user(self.accountant).create({"date_from": date(2026, 12, 1), "daily_rate": 1000, "ot_rate": 200, **vals})
         if approve:
-            rate.with_user(self.pm).action_approve()
+            rate.with_user(self.boss).action_approve()
         return rate
 
     def _log(self, *lines, day=D, approve=True):
@@ -79,7 +82,7 @@ class TestLabour(TransactionCase):
         log = self._log({"headcount": 2})
         self.assertEqual((log.state, self._entries(log).state), ("approved", "missing"))
         self.assertIn("No approved wage rate", self._entries(log).problem)
-        rate.with_user(self.pm).action_approve()
+        rate.with_user(self.boss).action_approve()
         self.assertEqual((self._entries(log).state, self._cost()), ("posted", 2000))
 
     def test_most_specific_rate_wins(self):
@@ -114,7 +117,7 @@ class TestLabour(TransactionCase):
         rules = Rule.create([{"name": "Worker share", "side": "worker", "percent": 10, **values},
                              {"name": "Company share", "side": "employer", "percent": 20, **values},
                              {"name": "Not approved", "side": "worker", "percent": 50, **values}])
-        rules[:2].with_user(self.pm).action_approve()
+        rules[:2].with_user(self.boss).action_approve()
         payroll = self._payroll()
         hari, gang = (payroll.line_ids.filtered(lambda l: l.payee == n) for n in ("Hari", "Ram"))
         self.assertEqual((hari.gross, hari.deducted, hari.net), (1000, 100, 900))
@@ -122,7 +125,7 @@ class TestLabour(TransactionCase):
         hari.advance = 300
         with self.assertRaises(AccessError):
             payroll.action_approve()
-        payroll.with_user(self.pm).action_approve()
+        payroll.with_user(self.boss).action_approve()
         with self.assertRaises(UserError):
             hari.advance = 0
         payroll.action_post()
@@ -138,7 +141,7 @@ class TestLabour(TransactionCase):
         self._rate(trade="mason")
         log = self._log({"employee_id": self.hari.id})
         first = self._payroll()
-        first.with_user(self.pm).action_approve()
+        first.with_user(self.boss).action_approve()
         self.assertFalse(self._payroll().line_ids)
         with self.assertRaises(UserError):
             log.with_user(self.pm).action_reset_draft()  # already in an approved payroll
@@ -155,7 +158,7 @@ class TestLabour(TransactionCase):
         self._rate(trade="mason")
         self._log({"employee_id": self.hari.id})
         payroll = self._payroll()
-        payroll.with_user(self.pm).action_approve()
+        payroll.with_user(self.boss).action_approve()
         self.env.company.cm_wage_payable_account_id = False
         with self.assertRaisesRegex(UserError, "Wages payable account"):
             payroll.action_post()

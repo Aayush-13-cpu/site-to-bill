@@ -178,6 +178,7 @@ class TestCrusher(TransactionCase):
         """The generic phone transfer (cm_store stock.transfer) must also empty the crusher's own grade
         tally, not just real stock — it used to leave cm.crusher.grade.stock stale (found in integration)."""
         keeper = new_test_user(self.env, "crusher_keeper", groups="cm_base.group_storekeeper")
+        self.project.message_subscribe(keeper.partner_id.ids)
         crusher_wh = self.env["stock.warehouse"].create(
             {"name": "Crusher store", "code": "CRX", "cm_location_id": self.crusher_loc.id})
         site = self.env["cm.location"].create({"name": "Site Off-Crusher", "project_id": self.project.id})
@@ -198,6 +199,7 @@ class TestCrusher(TransactionCase):
     def test_phone_transfer_between_sites_does_not_touch_crusher_stock(self):
         """A transfer that never touches a crusher store leaves cm.crusher.grade.stock untouched."""
         keeper = new_test_user(self.env, "crusher_keeper2", groups="cm_base.group_storekeeper")
+        self.project.message_subscribe(keeper.partner_id.ids)
         site_a = self.env["cm.location"].create({"name": "Site A2", "project_id": self.project.id})
         site_b = self.env["cm.location"].create({"name": "Site B2", "project_id": self.project.id})
         wh_a = self.env["stock.warehouse"].create({"name": "Store A2", "code": "SA2", "cm_location_id": site_a.id})
@@ -235,6 +237,10 @@ class TestCrusher(TransactionCase):
         Batch = self.env["cm.crusher.batch"]
         self.assertEqual(Batch.with_user(mine).search([("id", "=", batch.id)]), batch)
         self.assertFalse(Batch.with_user(other).search([("id", "=", batch.id)]))
+        admin = new_test_user(self.env, "cr_admin", groups="base.group_system")
+        self.assertEqual(Batch.with_user(admin).search([("id", "=", batch.id)]), batch)  # not theirs, and still open to them
+        self.assertIn(self.crusher_loc.id, [c["id"] for c in self.env["cm.location"].with_user(admin).cm_crusher_home()["crushers"]])
+        self.assertNotIn(self.crusher_loc.id, [c["id"] for c in self.env["cm.location"].with_user(other).cm_crusher_home()["crushers"]])
         menu = self.env.ref("cm_crusher.menu_crusher_root").id
         self.assertIn(menu, self.env["ir.ui.menu"].with_user(mine)._visible_menu_ids())
         self.assertNotIn(menu, self.env["ir.ui.menu"].with_user(pm)._visible_menu_ids())

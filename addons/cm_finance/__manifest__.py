@@ -6,6 +6,6 @@
     "author": "Site-to-Bill",
     "license": "LGPL-3",
     "depends": ["cm_planning", "cm_dashboard"],
-    "data": ["security/cm_finance_security.xml", "security/ir.model.access.csv", "views/cm_finance_views.xml"],
+    "data": ["security/cm_finance_security.xml", "security/ir.model.access.csv", "security/cm_project_rules.xml", "views/cm_finance_views.xml"],
     "assets": {"web.assets_backend": ["cm_finance/static/src/**/*"]},
 }

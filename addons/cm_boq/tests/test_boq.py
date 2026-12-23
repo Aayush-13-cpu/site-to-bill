@@ -15,6 +15,7 @@ class TestBoq(TransactionCase):
         Project = cls.env["project.project"]
         cls.project = Project.create({"name": "Hospital Block", "privacy_visibility": "employees"})
         cls.private_project = Project.create({"name": "Private Dam", "privacy_visibility": "followers"})
+        cls.project.message_subscribe((cls.engineer | cls.qs).partner_id.ids)
         cls.Item = cls.env["cm.boq.item"]
         cls.item = cls.Item.create({
             "project_id": cls.project.id, "code": "2.1", "section": "Concrete Works",

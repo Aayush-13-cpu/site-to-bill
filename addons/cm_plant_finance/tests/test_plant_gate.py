@@ -17,6 +17,7 @@ class TestPlantGate(FinanceCase):
         cls.qs = new_test_user(env, "plant_qs", groups="cm_base.group_qs")
         cls.keeper = new_test_user(env, "plant_keeper", groups="cm_base.group_storekeeper")
         cls.operator = new_test_user(env, "plant_operator", groups="cm_base.group_crusher")
+        cls.project.message_subscribe((cls.qs | cls.keeper).partner_id.ids)
         (cls.store | cls.yard).write({"cm_project_id": False, "cm_is_crusher": False})  # use real cm_store warehouses instead
         cls.site = env["cm.location"].create({"name": "Site B", "project_id": cls.project.id, "site_type": "site"})
         cls.quarry = env["cm.location"].create({"name": "Crusher K", "project_id": cls.project.id, "site_type": "crusher"})
@@ -53,7 +54,7 @@ class TestPlantGate(FinanceCase):
     def test_report_request_crusher_transfer_issue(self):
         """The whole chain through the users who do it. Every cost is posted once."""
         self.env["cm.recipe.line"].create({"boq_item_id": self.item.id, "product_id": self.grit.id, "quantity": 0.5})
-        self.env["cm.crusher.grade.stock"].with_user(self.pm).create({"location_id": self.quarry.id, "grade": "20mm", "product_id": self.grit.id})
+        self.env["cm.crusher.grade.stock"].with_user(self.boss).create({"location_id": self.quarry.id, "grade": "20mm", "product_id": self.grit.id})
         self._batch(40)
         self.assertEqual(self._qty(self.grit, self.crusher_wh), 40)
 
@@ -95,7 +96,7 @@ class TestPlantGate(FinanceCase):
     def test_machine_hours_wait_for_a_cost_code_and_are_never_lost(self):
         self._log().with_user(self.qs).action_approve()
         self.assertFalse(self.costs())
-        waiting = lambda: [a for a in self.env["cm.dashboard"].with_user(self.pm)._cm_alerts() if a["kind"] == "finance" and a["res_id"] == self.project.id]
+        waiting = lambda: [a for a in self.env["cm.dashboard"].with_user(self.boss)._cm_alerts() if a["kind"] == "finance" and a["res_id"] == self.project.id]
         self.assertIn("6 hours", waiting()[0]["meta"])
         with self.assertRaises(UserError):
             self.project.cm_plant_code_id = self.code  # work codes need a work item
@@ -108,7 +109,7 @@ class TestPlantGate(FinanceCase):
         self._batch(grade="10mm")
         load = self._dispatch(5, grade="10mm")
         self.assertNotEqual(load.stock_picking_id.move_ids.product_id, rebar)
-        cubic = self.env["cm.crusher.grade.stock"].with_user(self.pm)
+        cubic = self.env["cm.crusher.grade.stock"].with_user(self.boss)
         with self.assertRaises(UserError), self.cr.savepoint():  # tonnes are never turned into cubic metres by guessing
             cubic.create({"location_id": self.quarry.id, "grade": "GSB", "product_id": self.aggregate.id})
 
@@ -146,5 +147,5 @@ class TestPlantGate(FinanceCase):
     def test_rental_and_permit_dates_reach_the_attention_list(self):
         rental = self.env["cm.equipment.rental"].create({"equipment_id": self.machine.id, "vendor_id": self.vendors[0].id, "rate": 1, "start_date": self.today, "end_date": self.today + timedelta(days=5)})
         self.quarry.permit_expiry = self.today + timedelta(days=20)
-        found = {(a["res_model"], a["res_id"]): a["risk"] for a in self.env["cm.dashboard"].with_user(self.pm)._cm_alerts()}
+        found = {(a["res_model"], a["res_id"]): a["risk"] for a in self.env["cm.dashboard"].with_user(self.boss)._cm_alerts()}
         self.assertEqual((found.get(("cm.equipment.rental", rental.id)), found.get(("cm.location", self.quarry.id))), ("high", "medium"))

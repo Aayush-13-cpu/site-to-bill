@@ -15,6 +15,8 @@ class TestHomeAndInbox(TransactionCase):
         Project = cls.env["project.project"]
         cls.site = Project.create({"name": "Home Site", "privacy_visibility": "employees"})
         cls.private = Project.create({"name": "Private Site", "privacy_visibility": "followers"})
+        cls.site.user_id = cls.pm
+        cls.site.message_subscribe((cls.munshi | cls.qs).partner_id.ids)
         Log = cls.env["cm.site.log"]
         today = fields.Date.today()
         cls.waiting = Log.create({"project_id": cls.site.id, "date": today,
@@ -39,7 +41,11 @@ class TestHomeAndInbox(TransactionCase):
         qs = self._keys(self.qs)
         self.assertIn(f"cm.site.log-{self.waiting.id}", qs)
         self.assertNotIn(f"cm.site.log-{self.hidden.id}", qs, "a project the user cannot see stays hidden")
-        self.assertIn(f"cm.site.log-{self.hidden.id}", self._keys(self.pm), "the manager sees every project")
+        pm = self._keys(self.pm)
+        self.assertIn(f"cm.site.log-{self.waiting.id}", pm)
+        self.assertNotIn(f"cm.site.log-{self.hidden.id}", pm, "the manager sees only their own projects")
+        owner = new_test_user(self.env, "home_owner", groups="cm_base.group_management")
+        self.assertIn(f"cm.site.log-{self.hidden.id}", self._keys(owner), "management sees every project")
         self.assertFalse([k for k in qs if k.startswith("cm.revision")], "only the manager decides revisions")
 
     def test_project_home(self):

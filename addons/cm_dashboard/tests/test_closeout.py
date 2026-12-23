@@ -13,6 +13,8 @@ class TestCloseout(TransactionCase):
         Project = cls.env["project.project"]
         cls.site = Project.create({"name": "Close Site", "privacy_visibility": "employees"})
         cls.private = Project.create({"name": "Close Private", "privacy_visibility": "followers"})
+        cls.site.user_id = cls.pm
+        cls.site.message_subscribe(cls.engineer.partner_id.ids)
         cls.log = cls.env["cm.site.log"].create({"project_id": cls.site.id, "date": fields.Date.today(),
                                                  "labour_ids": [(0, 0, {"trade": "mason", "headcount": 2})]})
         cls.finding = cls.env["cm.audit.finding"].create({"name": "Close finding", "risk": "low", "project_id": cls.site.id})

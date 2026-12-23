@@ -10,6 +10,7 @@
     "data": [
         "security/cm_boq_security.xml",
         "security/ir.model.access.csv",
+        "security/cm_project_rules.xml",
         "views/cm_boq_item_views.xml",
         "views/cm_masters_views.xml",
         "views/project_project_views.xml",

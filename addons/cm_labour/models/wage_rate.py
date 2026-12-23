@@ -15,8 +15,8 @@ class CmApprovedPolicy(models.AbstractModel):
     approved_by_id = fields.Many2one("res.users", readonly=True, copy=False)
 
     def action_approve(self):
-        if not self.env.su and not self.env.user.has_group("cm_base.group_pm"):
-            raise AccessError(_("Only the project manager can approve this."))
+        if not self.env.su and not self.env.user.has_group("cm_base.group_management"):
+            raise AccessError(_("Only management can approve this."))
         self.sudo().write({"state": "approved", "approved_by_id": self.env.uid})
 
     def write(self, vals):

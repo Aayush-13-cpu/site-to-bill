@@ -13,6 +13,7 @@ class TestTender(FinanceCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.qs = new_test_user(cls.env, "ten_qs", groups="cm_base.group_qs")
+        cls.project.message_subscribe(cls.qs.partner_id.ids)
         cls.contract = cls.env["cm.contract"].create({"name": "RD-12/2083", "project_id": cls.project.id, "partner_id": cls.client.id, "amount": 1500000, "completion": date(2027, 6, 1)})
 
     def _estimate(self, **vals):
@@ -28,7 +29,7 @@ class TestTender(FinanceCase):
         with self.assertRaises(AccessError):
             estimate.action_approve()
         self.assertEqual(self.item.budget_rate, 12000)  # a draft changes nothing
-        estimate.with_user(self.pm).action_approve()
+        estimate.with_user(self.boss).action_approve()
         self.assertEqual((self.item.budget_rate, self.item.rate), (7315, 15000))  # the contract rate stays
         with self.assertRaises(UserError):
             line.quantity = 5
@@ -36,7 +37,7 @@ class TestTender(FinanceCase):
     def test_won_bid_opens_project_contract_and_boq(self):
         tender = self.env["cm.tender"].with_user(self.qs).create({"name": "Karnali Bridge", "partner_id": self.client.id, "reference": "EGP-77", "deadline": fields.Datetime.now() + timedelta(days=3)})
         estimate = self._estimate(tender_id=tender.id)
-        estimate.with_user(self.pm).action_approve()
+        estimate.with_user(self.boss).action_approve()
         with self.assertRaises(UserError):
             tender.action_submitted()
         tender.bid_amount = 877800
@@ -52,7 +53,7 @@ class TestTender(FinanceCase):
                                                    "expiry": self.today + timedelta(days=d)}) for n, d in (("PG-1", 5), ("PG-2", 90), ("PG-3", 3)))
         returned.action_release()
         tender = self.env["cm.tender"].create({"name": "T", "partner_id": self.client.id, "deadline": fields.Datetime.now() + timedelta(days=2)})
-        found = {(a["res_model"], a["res_id"]): a["risk"] for a in self.env["cm.dashboard"].with_user(self.pm)._cm_alerts() if a["kind"] == "expiry"}
+        found = {(a["res_model"], a["res_id"]): a["risk"] for a in self.env["cm.dashboard"].with_user(self.boss)._cm_alerts() if a["kind"] == "expiry"}
         self.assertEqual((found.get(("cm.guarantee", soon.id)), found.get(("cm.tender", tender.id))), ("high", "high"))
         self.assertFalse({("cm.guarantee", later.id), ("cm.guarantee", returned.id)} & set(found))
         rows = {r["number"] for r in self.env["cm.finance.report"].run("guarantees")["rows"]}

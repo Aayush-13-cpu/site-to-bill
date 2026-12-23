@@ -24,8 +24,9 @@ class TestStore(TransactionCase):
         cls.keeper = new_test_user(cls.env, "store_a", groups="cm_base.group_storekeeper")
         cls.keeper2 = new_test_user(cls.env, "store_a2", groups="cm_base.group_storekeeper")
         cls.munshi = new_test_user(cls.env, "store_munshi", groups="cm_base.group_munshi")
-        cls.manager = new_test_user(cls.env, "store_pm", groups="cm_base.group_pm")
+        cls.manager = new_test_user(cls.env, "store_pm", groups="cm_base.group_management")
         cls.project = cls.env["project.project"].create({"name": "Road Package 2", "privacy_visibility": "employees"})
+        cls.project.message_subscribe((cls.keeper | cls.keeper2 | cls.munshi).partner_id.ids)
         Loc = cls.env["cm.location"]
         cls.site = Loc.create({"name": "Site A", "project_id": cls.project.id, "user_ids": [(4, cls.keeper.id)]})
         cls.site_b = Loc.create({"name": "Site B", "project_id": cls.project.id})

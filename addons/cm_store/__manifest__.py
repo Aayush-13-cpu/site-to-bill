@@ -6,5 +6,5 @@
     "author": "Site-to-Bill",
     "license": "LGPL-3",
     "depends": ["stock", "cm_site_app"],
-    "data": ["security/cm_store_security.xml", "views/cm_store_views.xml"],
+    "data": ["security/cm_store_security.xml", "security/cm_project_rules.xml", "views/cm_store_views.xml"],
 }

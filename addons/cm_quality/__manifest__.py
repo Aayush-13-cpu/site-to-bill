@@ -8,6 +8,7 @@
     "depends": ["cm_boq", "cm_ledger"],
     "data": [
         "security/ir.model.access.csv",
+        "security/cm_project_rules.xml",
         "data/sequences.xml",
         "views/cm_quality_views.xml",
     ],

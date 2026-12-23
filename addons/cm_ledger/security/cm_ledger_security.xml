@@ -11,7 +11,11 @@
     <record id="cm_base.group_qs" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('base.group_allow_export'))]"/>
     </record>
+    <!-- (3, ...) takes the right away from databases installed before the roles were split. -->
     <record id="cm_base.group_pm" model="res.groups">
+        <field name="implied_ids" eval="[(3, ref('group_accountant')), (3, ref('account.group_account_manager'))]"/>
+    </record>
+    <record id="cm_base.group_management" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('group_accountant')), (4, ref('account.group_account_manager'))]"/>
     </record>
 </odoo>

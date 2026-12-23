@@ -14,6 +14,8 @@ Promise: *Record once. Know daily. Bill faster.* Source concept: `Construction_S
     `cm_plant_finance`. Quality and documents: `cm_quality`, `cm_documents`.
   - Money: `cm_ledger` (the only way to post a project cost: `env["cm.cost.ledger"].post`), `cm_billing` (MB, RA/IPC bills),
     `cm_finance` (invoices, subcontracts, loans, reports), `cm_tender` (tenders, estimates, contracts, variations).
+- **Roles:** only admin and `cm_base.group_management` open `/odoo`; all others get `/site`. Limited users see assigned projects only: a new model with a
+  project needs a rule in its module's `security/cm_project_rules.xml`. Never add company-wide rights to `group_pm`. See `docs/prd-v2/ROLES.md`.
 - New approval models inherit `cm.draft.mixin`, their lines `cm.line.lock.mixin`; otherwise the API can skip the approval.
 - Servers, backup, restore: `docs/OPERATIONS.md` (`docker-compose.prod.yml` + `deploy/Caddyfile`).
 - **BS dates (A2, done):** `cm_base/bikram_sambat.py` + `cm_base/static/bs_calendar.json` (majority of 3 open-source

@@ -24,7 +24,7 @@ const ne: Record<string, string> = {
   'Budget left': 'बाँकी बजेट', 'Not set': 'तोकिएको छैन', Quotes: 'कोटेसन', 'Why not?': 'किन अस्वीकृत?',
   'Nothing is waiting for you.': 'तपाईंका लागि केही बाँकी छैन।', 'waiting for your approval': 'तपाईंको स्वीकृति पर्खँदै', 'Project manager': 'आयोजना प्रबन्धक',
   'Site engineer': 'साइट इन्जिनियर', Supervisor: 'सुपरभाइजर', 'Enter a site expense': 'साइट खर्च राख्नुहोस्', 'Open the store': 'स्टोर खोल्नुहोस्',
-  'Crusher manager': 'क्रसर प्रबन्धक', Crusher: 'क्रसर', 'Record production or a load': 'उत्पादन वा लोड राख्नुहोस्', 'Add a crusher': 'क्रसर थप्नुहोस्',
+  'Crusher manager': 'क्रसर प्रबन्धक', Crusher: 'क्रसर',
   'In the yard': 'यार्डमा', 'Made today': 'आज उत्पादन', 'Sent today': 'आज पठाएको', 'To collect': 'उठाउन बाँकी',
   Sending: 'पठाउने', 'Send and update now': 'अहिले पठाउनुहोस्', 'Site expense': 'साइट खर्च', 'Cash paid': 'नगद भुक्तानी', 'Bill received': 'बिल प्राप्त',
   Advance: 'पेश्की', 'What for': 'केका लागि', 'Or a site overhead': 'वा साइटको साझा खर्च', 'Send to finance': 'लेखामा पठाउनुहोस्', Store: 'स्टोर',

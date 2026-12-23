@@ -15,11 +15,12 @@ class TestBilling(TransactionCase):
         cls.qs = new_test_user(cls.env, "bill_qs", groups="cm_base.group_qs")
         cls.pm = new_test_user(cls.env, "bill_pm", groups="cm_base.group_pm")
         cls.project = cls.env["project.project"].create({
-            "name": "Bill Site", "privacy_visibility": "employees",
+            "name": "Bill Site", "user_id": cls.pm.id, "privacy_visibility": "employees",
             "cm_retention_pct": 5, "cm_tds_pct": 1.5, "cm_vat_pct": 13,
             "cm_advance_amount": 100000, "cm_advance_recovery_pct": 10, "cm_billing_terms_confirmed": True,
         })
         cls.loc = cls.env["cm.location"].create({"name": "Block A", "project_id": cls.project.id})
+        cls.project.message_subscribe((cls.engineer | cls.qs).partner_id.ids)
         Boq = cls.env["cm.boq.item"]
         cls.concrete = Boq.create({"project_id": cls.project.id, "code": "2.1", "name": "M20 concrete",
                                    "unit": "cum", "quantity": 100, "rate": 15000})

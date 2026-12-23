@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_account_move" model="ir.rule">
+        <field name="name">Account move: own projects only</field>
+        <field name="model_id" ref="account.model_account_move"/>
+        <field name="domain_force">[] if not user.cm_limited else [('line_ids.cm_project_id.cm_is_mine', '=', True), ('line_ids', 'not any', [('cm_project_id', '!=', False), ('cm_project_id.cm_is_mine', '=', False)])]</field>
+    </record>
+    <record id="rule_own_account_move_line" model="ir.rule">
+        <field name="name">Account move line: own projects only</field>
+        <field name="model_id" ref="account.model_account_move_line"/>
+        <field name="domain_force">[] if not user.cm_limited else [('move_id.line_ids.cm_project_id.cm_is_mine', '=', True), ('move_id.line_ids', 'not any', [('cm_project_id', '!=', False), ('cm_project_id.cm_is_mine', '=', False)])]</field>
+    </record>
+    <record id="rule_own_account_analytic_line" model="ir.rule">
+        <field name="name">Account analytic line: own projects only</field>
+        <field name="model_id" ref="analytic.model_account_analytic_line"/>
+        <field name="domain_force">[] if not user.cm_limited else [('cm_project_id.cm_is_mine', '=', True)]</field>
+    </record>
+</odoo>

@@ -22,6 +22,8 @@ class TestSiteLog(TransactionCase):
         Project = cls.env["project.project"]
         cls.project = Project.create({"name": "Hospital", "privacy_visibility": "employees"})
         cls.other = Project.create({"name": "Private Dam", "privacy_visibility": "followers"})
+        cls.project.user_id = cls.pm
+        cls.project.message_subscribe((cls.munshi | cls.engineer | cls.qs).partner_id.ids)
         Location = cls.env["cm.location"]
         cls.block_b = Location.create({"name": "Block B", "project_id": cls.project.id})
         cls.other_loc = Location.create({"name": "Intake", "project_id": cls.other.id})
@@ -205,6 +207,8 @@ class TestSiteLog(TransactionCase):
         })
         self.assertNotIn(hidden, self.env["cm.site.log"].with_user(self.munshi).search([]))
         self.assertFalse(self.env["cm.site.log.work"].with_user(self.munshi).search([("log_id", "=", hidden.id)]))
+        self.assertNotIn(hidden, self.env["cm.site.log"].with_user(self.pm).search([]))
+        self.other.user_id = self.pm  # the office makes them its project manager
         self.assertIn(hidden, self.env["cm.site.log"].with_user(self.pm).search([]))
 
     # The slide-16 example + printable DPR -----------------------------------

@@ -14,7 +14,11 @@
         <field name="implied_ids" eval="[(4, ref('cm_base.group_munshi'))]"/>
     </record>
 
+    <!-- (3, ...) takes the right away from databases installed before the roles were split. -->
     <record id="cm_base.group_pm" model="res.groups">
+        <field name="implied_ids" eval="[(3, ref('group_auditor'))]"/>
+    </record>
+    <record id="cm_base.group_management" model="res.groups">
         <field name="implied_ids" eval="[(4, ref('group_auditor'))]"/>
     </record>
 

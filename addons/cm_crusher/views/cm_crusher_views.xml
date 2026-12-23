@@ -216,8 +216,8 @@
                     <group>
                         <group>
                             <field name="project_id"/>
-                            <field name="user_ids" widget="many2many_tags" groups="cm_base.group_pm"/>
-                            <field name="user_ids" widget="many2many_tags" readonly="1" groups="!cm_base.group_pm"/>
+                            <field name="user_ids" widget="many2many_tags" groups="cm_base.group_management"/>
+                            <field name="user_ids" widget="many2many_tags" readonly="1" groups="!cm_base.group_management"/>
                             <field name="crusher_unit"/>
                             <field name="crusher_stock_tonnes"/>
                         </group>
@@ -279,7 +279,7 @@
         <field name="name">Crushers</field>
         <field name="res_model">cm.location</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('site_type', '=', 'crusher'), '|', ('user_ids', '=', False), ('user_ids', 'in', uid)]</field>
+        <field name="domain">[('cm_my_crusher', '=', True)]</field>
         <field name="context">{'default_site_type': 'crusher', 'default_crusher_unit': 'm3'}</field>
     </record>
     <record id="action_cm_crusher_list_view" model="ir.actions.act_window.view">

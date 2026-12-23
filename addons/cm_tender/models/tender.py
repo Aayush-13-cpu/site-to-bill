@@ -41,6 +41,7 @@ class CmTender(models.Model):
                 raise UserError(_("Only a submitted bid can be won."))
             # sudo: a QS records the result; creating projects is otherwise the manager's right.
             project = self.env["project.project"].sudo().create({"name": rec.name, "partner_id": rec.partner_id.id, "company_id": rec.company_id.id})
+            project.message_subscribe(self.env.user.partner_id.ids)  # whoever won it may go on with it
             rec.write({"state": "won", "project_id": project.id})
             self.env["cm.contract"].create({"name": rec.reference or rec.name, "project_id": project.id, "partner_id": rec.partner_id.id, "amount": rec.bid_amount, "tender_id": rec.id})
             rec.estimate_ids.filtered(lambda e: e.state == "approved")[:1]._cm_apply(project)

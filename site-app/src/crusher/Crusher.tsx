@@ -1,14 +1,13 @@
-import { Box, LogOut, Mountain, Truck } from 'lucide-react'
+import { Box, LogOut, Mountain } from 'lucide-react'
 import { formatBs } from '../bs'
 import { shortDate } from '../engineer/logic'
 import { t } from '../i18n'
 import type { Masters } from '../store'
 import { Pill, SyncState } from '../ui'
 
-const OFFICE_URL = '/odoo/action-cm_crusher.action_cm_crusher_home'
 const num = (v: number) => v.toLocaleString('en-IN', { maximumFractionDigits: 2 })
 
-/** A crusher manager's home (M07). The figures work offline; production and loads are recorded on the crusher page, which needs a signal. */
+/** A crusher manager's home (M07). Read only: production and loads are recorded in the office, which only the administrator opens. */
 export function Crusher({ masters: m, day, sync, online, syncNow, onStore }: {
   masters: Masters; day: string; sync: SyncState; online: boolean; syncNow: () => void; onStore?: () => void
 }) {
@@ -20,10 +19,8 @@ export function Crusher({ masters: m, day, sync, online, syncNow, onStore }: {
         <Pill state={sync} onClick={syncNow} />
       </header>
       <main>
-        {!crushers.length && <div className="card empty"><Mountain size={40} aria-hidden /><p>No crusher is assigned to you yet. Ask the office to assign you, or add your crusher.</p></div>}
-        {online
-          ? <a className="btn primary wide" href={OFFICE_URL}><Truck size={20} aria-hidden /> {t(crushers.length ? 'Record production or a load' : 'Add a crusher')}</a>
-          : <p className="hint">Recording production and loads needs a signal. The figures below are from the last update.</p>}
+        {!crushers.length && <div className="card empty"><Mountain size={40} aria-hidden /><p>No crusher is assigned to you yet. Ask the office to assign you.</p></div>}
+        {!online && <p className="hint">The figures below are from the last update.</p>}
         {crushers.map((c) => (
           <section key={c.id} className="card" aria-label={c.name}>
             <h2>{c.name}</h2>

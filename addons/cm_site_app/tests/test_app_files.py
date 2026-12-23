@@ -32,3 +32,16 @@ class TestAppFiles(HttpCase):
         self.assertTrue(self.url_open("/web/login?redirect=/site").url.endswith(APP + "index.html"))
         plain = self.url_open("/web/login", allow_redirects=False)
         self.assertEqual((plain.status_code, plain.headers["Location"].endswith("/odoo")), (303, True))
+
+    def test_only_management_opens_the_office(self):
+        office = ("/", "/odoo", "/web", "/odoo/action-project.open_view_project_all", "/odoo/settings", "/my")
+        for role in ("cm_base.group_munshi", "cm_base.group_storekeeper", "cm_base.group_site_engineer", "cm_base.group_crusher",
+                     "cm_base.group_qs", "cm_base.group_pm"):
+            login = role.split("_")[-1] + "_gate"
+            new_test_user(self.env, login, groups=role)
+            self.authenticate(login, login)
+            for path in office:
+                self.assertTrue(self.url_open(path).url.endswith(APP + "index.html"), f"{role} {path}")
+        new_test_user(self.env, "owner_gate", groups="cm_base.group_management")
+        self.authenticate("owner_gate", "owner_gate")
+        self.assertIn("/odoo", self.url_open("/odoo").url)

@@ -122,7 +122,7 @@ class TestReports(FinanceCase):
         plan = self.env["cm.material.plan"].search([("project_id", "=", self.project.id), ("product_id", "=", self.cement.id)])
         plan.write({"daily_use": 100, "lead_days": 7})
         self.env["cm.cost.ledger"].post({"event_id": "t:3", "project_id": self.project.id, "boq_item_id": self.item.id, "date": self.today, "cost_type": "labour", "amount": 2000000, "name": "x"})
-        data = self.env["cm.dashboard"].with_user(self.pm).get_overview()
+        data = self.env["cm.dashboard"].with_user(self.boss).get_overview()
         found = {(a["kind"], a["res_id"]) for a in data["attention"]}
         self.assertLessEqual({("mismatch", bill.id), ("stock", self.project.id), ("budget", self.item.id)}, found)
         self.assertEqual([a["risk"] for a in data["attention"]], sorted((a["risk"] for a in data["attention"]), key=["high", "medium", "low"].index))

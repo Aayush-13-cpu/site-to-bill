@@ -1,5 +1,5 @@
 from odoo import _, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 
 
 class CmLocation(models.Model):
@@ -28,7 +28,21 @@ class CmLocation(models.Model):
     # Site assignment (M01-15). A store belongs to a site, so this is also who works in that site's stores.
     user_ids = fields.Many2many("res.users", string="Assigned users")
 
+    def _cm_check_assigner(self, vals_list):
+        """Being assigned to a site opens its project, so only the office assigns. A crusher manager may add their own crusher."""
+        if self.env.su or self.env.user.has_group("cm_base.group_management"):
+            return
+        own = [(6, 0, [self.env.uid])] if self.env.user.has_group("cm_base.group_crusher") else None
+        if any(vals.get("user_ids") and vals["user_ids"] != own for vals in vals_list):
+            raise AccessError(_("Only the administrator assigns people to a site."))
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        self._cm_check_assigner(vals_list)
+        return super().create(vals_list)
+
     def write(self, vals):
+        self._cm_check_assigner([vals])
         # Record rules are checked before write, so moving rows would let a user drop them into a hidden project.
         if "project_id" in vals and any(loc.project_id.id != vals["project_id"] for loc in self):
             raise UserError(_("A location cannot be moved to another project."))

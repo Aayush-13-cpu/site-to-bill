@@ -14,6 +14,21 @@ from the new icon while you still have internet, and log in again if it asks. Af
 
 Do not clear the browser's data while something is waiting. Use **नेपाली / English** under More to change the language.
 
+## Who opens what
+
+| Login | Opens |
+|---|---|
+| Administrator (sees and does everything, no role needed), or someone they gave the role **Management / Owner** | The office pages (`/odoo`) and the phone app |
+| Everyone else | Only `/site`, on the page for their role. An office address sends them back there |
+
+Jobs below that start with **Construction >**, **Procurement >** or **Crusher >** are office pages, so the administrator or management does them.
+
+**Give people their projects.** Until then they see none.
+
+- **Project manager:** open the project and choose them as **Project Manager**. They see that project only.
+- **Site engineer, storekeeper, supervisor, quantity surveyor:** Site Locations > the site > **Assigned users**, or add them as a follower of the project.
+- **Finance, purchasing, auditor and crusher manager** work for the whole company, so they are not limited to a project.
+
 ## Admin: start a project
 
 1. **Once:** Construction > Configuration > **Company Details**, then **Finance Setup**.
@@ -48,7 +63,7 @@ office, open **Construction > Overview > Ask for a revision**, choose the report
 **On the phone,** open **Approvals**. Each card shows the quantity, the price and the budget left. Approve, or reject with a reason. Approvals
 made offline are sent later, and the office checks them again at that moment.
 
-**In the office,** start at **Construction > Overview**. "Needs attention" lists what is late, over budget, expiring or does not match.
+**In the office** (administrator and management), start at **Construction > Overview**. "Needs attention" lists what is late, over budget, expiring or does not match.
 Click a line to open it.
 
 **Revisions.** Approved records are locked. Anyone can ask to change one with **Ask for a revision** on the Overview, giving the reason.
@@ -67,15 +82,16 @@ logs, measurement entries and submitted bills. A certified bill stays final: cor
 ## Crusher manager
 
 The office gives you the role **Crusher Manager** and assigns you to your crusher (Site Locations > the crusher > Assigned users). You see
-only your own crusher, in the **Crusher** app. A project manager does not have this app.
+only your own crusher. Your phone shows its stock, today's production and loads, also without a signal.
+
+The administrator records the rest in the office, in the **Crusher** app:
 
 1. **Crusher > My Crushers:** open your crusher to see stock by grade, production, dispatches and the permit. You can edit its name, permit,
    royalty and the material of each grade, add grades, and add a new crusher. Only the office changes who manages it.
 2. **Record production:** enter the raw material, the grades produced and the running hours, then confirm.
 3. **Dispatch** on a grade, or **Dispatch truck:** enter the truck and the tonnes. The site store receives the same load.
-4. **On the phone** the app opens on your crusher: stock, today's production and loads. You can see it without a signal; recording needs one.
 
-## Equipment (project manager)
+## Equipment (management)
 
 1. **Construction > Equipment > Machines > New:** choose **Owned by company**, **Personally owned** (and by whom) or **Rental**.
 2. For a rental, open the **Rental** tab and add the vendor, rate, basis and start date. A per-hour rate is charged to the site when

@@ -13,6 +13,8 @@ class TestCmBase(TransactionCase):
         Project = cls.env["project.project"]
         cls.open_project = Project.create({"name": "Open Site", "privacy_visibility": "employees"})
         cls.private_project = Project.create({"name": "Private Site", "privacy_visibility": "followers"})
+        cls.open_project.user_id = cls.pm
+        cls.open_project.message_subscribe((cls.munshi | cls.engineer).partner_id.ids)
         Location = cls.env["cm.location"]
         cls.block = Location.create({"name": "Block B", "project_id": cls.open_project.id})
         cls.floor = Location.create(
@@ -24,7 +26,11 @@ class TestCmBase(TransactionCase):
     def test_role_hierarchy(self):
         for group in ("qs", "site_engineer", "storekeeper", "operator", "munshi"):
             self.assertTrue(self.pm.has_group(f"cm_base.group_{group}"), group)
-        self.assertTrue(self.pm.has_group("project.group_project_manager"))
+        self.assertFalse(self.pm.has_group("project.group_project_manager"))  # it opens every project
+        admin = new_test_user(self.env, "cm_admin", groups="base.group_system")
+        for group in ("management", "pm", "crusher", "storekeeper", "qs"):
+            self.assertTrue(admin.has_group(f"cm_base.group_{group}"), "an administrator needs no role")
+        self.assertFalse(admin.cm_limited)
         self.assertFalse(self.pm.has_group("cm_base.group_crusher"))  # the crusher has its own managers
         self.assertTrue(self.engineer.has_group("cm_base.group_munshi"))
         self.assertFalse(self.engineer.has_group("cm_base.group_qs"))
@@ -76,7 +82,30 @@ class TestCmBase(TransactionCase):
         self.assertNotIn(self.private_loc, Location.with_user(self.munshi).search([]))
         self.private_project.message_subscribe(partner_ids=self.munshi.partner_id.ids)
         self.assertIn(self.private_loc, Location.with_user(self.munshi).search([]))
-        self.assertIn(self.private_loc, Location.with_user(self.pm).search([]))
+        self.assertNotIn(self.private_loc, Location.with_user(self.pm).search([]))
+
+    def test_only_the_office_assigns_projects(self):
+        Project, all_projects = self.env["project.project"], self.open_project | self.private_project
+        seen = lambda user: Project.with_user(user).search([("id", "in", all_projects.ids)])
+        self.assertEqual(seen(self.pm), self.open_project)
+        self.private_project.message_subscribe(self.pm.partner_id.ids)
+        self.assertEqual(seen(self.pm), self.open_project, "following a project is not managing it")
+        with self.assertRaises(AccessError):
+            self.private_project.with_user(self.pm).read(["name"])
+        with self.assertRaises(AccessError):
+            self.open_project.with_user(self.pm).write({"user_id": self.engineer.id})
+        self.open_project.user_id = False
+        self.assertFalse(seen(self.pm), "a removed manager loses the project at once")
+        new = new_test_user(self.env, "cm_new", groups="cm_base.group_site_engineer")
+        self.assertFalse(seen(new), "a new user sees nothing until assigned")
+        for user in (self.engineer, self.pm):
+            with self.assertRaises(AccessError):
+                self.block.with_user(user).write({"user_ids": [(4, new.id)]})
+        self.block.user_ids = new
+        self.assertEqual(seen(new), self.open_project)
+        owner = new_test_user(self.env, "cm_owner", groups="cm_base.group_management")
+        self.assertEqual(seen(owner), all_projects)
+        self.assertEqual([p.with_user(new).cm_is_mine for p in (self.open_project, )], [True])
 
     def test_access_rights(self):
         Location = self.env["cm.location"]

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_cm_boq_item" model="ir.rule">
+        <field name="name">Boq item: own projects only</field>
+        <field name="model_id" ref="model_cm_boq_item"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_cost_code" model="ir.rule">
+        <field name="name">Cost code: own projects only</field>
+        <field name="model_id" ref="model_cm_cost_code"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_recipe_line" model="ir.rule">
+        <field name="name">Recipe line: own projects only</field>
+        <field name="model_id" ref="model_cm_recipe_line"/>
+        <field name="domain_force">[] if not user.cm_limited else [('boq_item_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_boq_import" model="ir.rule">
+        <field name="name">Boq import: own projects only</field>
+        <field name="model_id" ref="model_cm_boq_import"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_boq_import_line" model="ir.rule">
+        <field name="name">Boq import line: own projects only</field>
+        <field name="model_id" ref="model_cm_boq_import_line"/>
+        <field name="domain_force">[] if not user.cm_limited else ['|', ('import_id', 'not any', [('project_id', '!=', False)]), ('import_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+</odoo>

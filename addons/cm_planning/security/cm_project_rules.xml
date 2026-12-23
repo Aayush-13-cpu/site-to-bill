@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_cm_activity" model="ir.rule">
+        <field name="name">Activity: own projects only</field>
+        <field name="model_id" ref="model_cm_activity"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+</odoo>

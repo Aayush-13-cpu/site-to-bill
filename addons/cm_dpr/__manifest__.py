@@ -9,6 +9,7 @@
     "data": [
         "security/cm_dpr_security.xml",
         "security/ir.model.access.csv",
+        "security/cm_project_rules.xml",
         "report/site_log_report.xml",
         "report/eot_pack_report.xml",
         "views/cm_site_log_views.xml",

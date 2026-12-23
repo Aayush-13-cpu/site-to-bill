@@ -78,16 +78,21 @@ class CmFinanceReport(models.AbstractModel):
     # Screens ----------------------------------------------------------------
     @api.model
     def menu(self):
-        finance = self.env.user.has_group("cm_ledger.group_accountant")
-        return [{"name": name, "title": title, "period": period} for name, (title, period, private) in REPORTS.items() if finance or not private]
+        return [{"name": name, "title": title, "period": period} for name, (title, period, _private) in REPORTS.items() if self._cm_may_open(name)]
+
+    @api.model
+    def _cm_may_open(self, name):
+        user = self.env.user
+        return (self.env.su or not REPORTS[name][2] or user.has_group("cm_ledger.group_accountant")
+                or name == "monthly" and user.has_group("cm_base.group_pm"))  # one row per project, own projects only
 
     @api.model
     def run(self, name, date_from=None, date_to=None):
         if name not in REPORTS:
             raise UserError(_("Unknown report."))
-        title, period, private = REPORTS[name]
-        if private and not self.env.su and not self.env.user.has_group("cm_ledger.group_accountant"):
-            raise AccessError(_("Only finance and managers can open this report."))
+        title, period, _private = REPORTS[name]
+        if not self._cm_may_open(name):
+            raise AccessError(_("Only finance and management can open this report."))
         today = fields.Date.context_today(self)
         year = fiscal_year(today)
         first, last = {"today": (today, today), "week": (today - timedelta(days=6), today), "month": (today.replace(day=1), today),

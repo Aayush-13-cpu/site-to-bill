@@ -6,6 +6,6 @@
     "author": "Site-to-Bill",
     "license": "LGPL-3",
     "depends": ["cm_procurement", "cm_labour", "cm_site_app"],
-    "data": ["security/cm_planning_security.xml", "security/ir.model.access.csv", "views/cm_planning_views.xml"],
+    "data": ["security/cm_planning_security.xml", "security/ir.model.access.csv", "security/cm_project_rules.xml", "views/cm_planning_views.xml"],
     "assets": {"web.assets_backend": ["cm_planning/static/src/**/*"]},
 }

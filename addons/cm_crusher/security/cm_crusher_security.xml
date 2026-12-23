@@ -19,4 +19,22 @@
         <field name="domain_force">['|', ('location_id.user_ids', '=', False), ('location_id.user_ids', 'in', user.id)]</field>
         <field name="groups" eval="[(4, ref('cm_base.group_crusher'))]"/>
     </record>
+    <record id="rule_batch_management" model="ir.rule">
+        <field name="name">Crusher batch: management, all crushers</field>
+        <field name="model_id" ref="model_cm_crusher_batch"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_management'))]"/>
+    </record>
+    <record id="rule_dispatch_management" model="ir.rule">
+        <field name="name">Crusher dispatch: management, all crushers</field>
+        <field name="model_id" ref="model_cm_crusher_dispatch"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_management'))]"/>
+    </record>
+    <record id="rule_grade_stock_management" model="ir.rule">
+        <field name="name">Crusher grade stock: management, all crushers</field>
+        <field name="model_id" ref="model_cm_crusher_grade_stock"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[(4, ref('cm_base.group_management'))]"/>
+    </record>
 </odoo>

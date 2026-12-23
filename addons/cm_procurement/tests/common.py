@@ -17,6 +17,9 @@ class ProcurementCase(TransactionCase):
         cls.pm = new_test_user(env, "pr_pm", groups="cm_base.group_pm")
         cls.today = fields.Date.context_today(env.user)
         cls.project = env["project.project"].create({"name": "Bridge B-7", "privacy_visibility": "employees"})
+        cls.project.user_id = cls.pm
+        cls.project.message_subscribe(cls.engineer.partner_id.ids)
+        cls.boss = new_test_user(env, "pr_boss", groups="cm_base.group_management")
         cls.code = env["cm.cost.code"].create({"project_id": cls.project.id, "code": "BR-P2", "name": "Pier P2"})
         cls.item = env["cm.boq.item"].create({"project_id": cls.project.id, "code": "2.1", "name": "Pier P2 footing", "unit": "cum",
                                               "quantity": 100, "rate": 15000, "budget_rate": 12000, "cost_code_id": cls.code.id})

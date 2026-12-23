@@ -17,6 +17,7 @@ class TestToday(TransactionCase):
         cls.qs = new_test_user(env, "today_qs", groups="cm_base.group_qs")
         cls.project = env["project.project"].create({"name": "Today Site", "privacy_visibility": "employees"})
         cls.hidden = env["project.project"].create({"name": "Hidden Site", "privacy_visibility": "followers"})
+        cls.project.message_subscribe((cls.munshi | cls.engineer | cls.qs).partner_id.ids)
         cls.hari, cls.sita = env["hr.employee"].create([{"name": "Hari", "cm_trade": "mason"}, {"name": "Sita"}])
         cls.Log = env["cm.site.log"].with_user(cls.munshi)
 

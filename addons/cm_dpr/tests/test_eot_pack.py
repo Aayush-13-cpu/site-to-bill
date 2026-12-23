@@ -21,6 +21,8 @@ class TestEotPack(TransactionCase):
         Project = cls.env["project.project"]
         cls.project = Project.create({"name": "EOT Site", "privacy_visibility": "employees"})
         cls.other = Project.create({"name": "Other Site", "privacy_visibility": "employees"})
+        cls.project.message_subscribe(cls.engineer.partner_id.ids)
+        cls.other.message_subscribe(cls.engineer.partner_id.ids)
         cls.loc = cls.env["cm.location"].create({"name": "Block A", "project_id": cls.project.id})
         cls.photo = cls.env["ir.attachment"].create({"name": "flooded.png", "datas": PNG, "mimetype": "image/png"})
 

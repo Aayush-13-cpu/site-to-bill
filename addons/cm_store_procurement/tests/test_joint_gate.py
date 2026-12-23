@@ -13,6 +13,7 @@ class TestJointGate(ProcurementCase):
         super().setUpClass()
         env = cls.env
         cls.keeper = new_test_user(env, "gate_keeper", groups="cm_base.group_storekeeper")
+        cls.project.message_subscribe(cls.keeper.partner_id.ids)
         (cls.store | cls.yard).write({"cm_project_id": False, "cm_is_crusher": False})  # use real cm_store warehouses instead
         site = env["cm.location"].create({"name": "Site B", "project_id": cls.project.id, "site_type": "site"})
         quarry = env["cm.location"].create({"name": "Crusher", "project_id": cls.project.id, "site_type": "crusher"})

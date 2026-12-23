@@ -9,6 +9,7 @@
     "data": [
         "security/cm_documents_security.xml",
         "security/ir.model.access.csv",
+        "security/cm_project_rules.xml",
         "views/cm_document_views.xml",
         "views/cm_document_new_version_wizard_views.xml",
     ],

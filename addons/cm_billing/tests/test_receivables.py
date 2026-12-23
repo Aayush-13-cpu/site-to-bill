@@ -20,6 +20,7 @@ class TestReceivables(TransactionCase):
             "cm_retention_pct": 5, "cm_tds_pct": 0, "cm_vat_pct": 0, "cm_payment_days": 42,
             "cm_billing_terms_confirmed": True,
         })
+        cls.project.message_subscribe(cls.qs.partner_id.ids)
         cls.loc = cls.env["cm.location"].create({"name": "Block A", "project_id": cls.project.id})
         cls.item = cls.env["cm.boq.item"].create({"project_id": cls.project.id, "code": "1", "name": "Slab",
                                                  "unit": "cum", "quantity": 100, "rate": 1000})

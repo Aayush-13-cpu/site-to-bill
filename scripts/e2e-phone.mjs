@@ -228,12 +228,12 @@ try {
   check('no sideways scroll: crusher', (await hira.overflow()) <= 0)
   await hira.shot('crusher-home')
   await hira.online(false); await hira.go(app)
-  check('the crusher home opens offline', (await hira.has('Trishuli crusher')) && (await hira.has('needs a signal')))
+  check('the crusher home opens offline', (await hira.has('Trishuli crusher')) && (await hira.has('from the last update')))
   await hira.online(true)
   await hira.go('/web/login')
-  check('no login form while logged in', await hira.wait(`location.pathname.startsWith('/odoo')`), await hira.js('location.href'))
+  check('no login form while logged in', await hira.wait(`location.pathname.startsWith('/cm_site_app/')`), await hira.js('location.href'))
   await hira.go('/odoo/action-cm_crusher.action_cm_crusher_home')
-  check('the button opens the crusher page', await hira.has('Record production'), await hira.js('document.body.innerText'))
+  check('an office address opens the phone app instead', (await hira.wait(`location.pathname.startsWith('/cm_site_app/')`)) && (await hira.has('Trishuli crusher')), await hira.js('location.href'))
   check('no script errors for the crusher manager', hira.errors.length === 0, hira.errors.join(' | '))
 } catch (e) { check('crusher flow finished', false, e.message); await hira.shot('failure-crusher') } finally { hira.close() }
 

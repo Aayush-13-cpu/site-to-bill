@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_cm_site_assignment" model="ir.rule">
+        <field name="name">Site assignment: own projects only</field>
+        <field name="model_id" ref="model_cm_site_assignment"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_site_log" model="ir.rule">
+        <field name="name">Site log: own projects only</field>
+        <field name="model_id" ref="model_cm_site_log"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_site_log_work" model="ir.rule">
+        <field name="name">Site log work: own projects only</field>
+        <field name="model_id" ref="model_cm_site_log_work"/>
+        <field name="domain_force">[] if not user.cm_limited else [('log_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_site_log_labour" model="ir.rule">
+        <field name="name">Site log labour: own projects only</field>
+        <field name="model_id" ref="model_cm_site_log_labour"/>
+        <field name="domain_force">[] if not user.cm_limited else [('log_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_site_log_material" model="ir.rule">
+        <field name="name">Site log material: own projects only</field>
+        <field name="model_id" ref="model_cm_site_log_material"/>
+        <field name="domain_force">[] if not user.cm_limited else [('log_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_site_log_equipment" model="ir.rule">
+        <field name="name">Site log equipment: own projects only</field>
+        <field name="model_id" ref="model_cm_site_log_equipment"/>
+        <field name="domain_force">[] if not user.cm_limited else [('log_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_site_log_delay" model="ir.rule">
+        <field name="name">Site log delay: own projects only</field>
+        <field name="model_id" ref="model_cm_site_log_delay"/>
+        <field name="domain_force">[] if not user.cm_limited else [('log_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+</odoo>

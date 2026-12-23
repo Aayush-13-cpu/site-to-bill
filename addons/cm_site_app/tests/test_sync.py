@@ -17,6 +17,7 @@ class SyncCommon(TransactionCase):
         Project = cls.env["project.project"]
         cls.project = Project.create({"name": "Hospital", "privacy_visibility": "employees"})
         cls.private = Project.create({"name": "Private Dam", "privacy_visibility": "followers"})
+        cls.project.message_subscribe((cls.munshi | cls.engineer).partner_id.ids)
         cls.loc = cls.env["cm.location"].create({"name": "Block B", "project_id": cls.project.id})
         cls.item = cls.env["cm.boq.item"].create({"project_id": cls.project.id, "code": "2.1",
                                                   "name": "M20 concrete", "unit": "cum", "quantity": 120, "rate": 1})

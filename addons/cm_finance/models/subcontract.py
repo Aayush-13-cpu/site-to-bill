@@ -77,7 +77,7 @@ class CmSubcontract(models.Model):
                                  "cm_cost_type": "subcontract", "cm_subcontract_measure_ids": [(6, 0, mine.ids)]}))
         retention = self.currency_id.round(work * self.retention_pct / 100)
         if retention:
-            lines.append((0, 0, {"name": _("Retention %s%%", f"{self.retention_pct:g}"), "quantity": 1, "price_unit": -retention, "tax_ids": [(5,)],
+            lines.append((0, 0, {"name": _("Retention %s%%", f"{self.retention_pct:g}"), "quantity": 1, "price_unit": -retention, "tax_ids": [(5,)], "cm_project_id": self.project_id.id,
                                  "account_id": company.cm_sub_retention_account_id.id}))
         # sudo: a QS prepares the bill from measurements but has no general access to accounting.
         move = self.env["account.move"].sudo().create({"move_type": "in_invoice", "partner_id": self.partner_id.id, "company_id": company.id,
@@ -92,7 +92,7 @@ class CmSubcontract(models.Model):
             raise UserError(_("No retention is held."))
         return self.env["account.move"].sudo().create({
             "move_type": "in_invoice", "partner_id": self.partner_id.id, "cm_subcontract_id": self.id, "invoice_date": fields.Date.context_today(self),
-            "invoice_line_ids": [(0, 0, {"name": _("Retention released"), "quantity": 1, "price_unit": self.retention_held, "tax_ids": [(5,)],
+            "invoice_line_ids": [(0, 0, {"name": _("Retention released"), "quantity": 1, "price_unit": self.retention_held, "tax_ids": [(5,)], "cm_project_id": self.project_id.id,
                                          "account_id": self.company_id.cm_sub_retention_account_id.id})]})
 
 

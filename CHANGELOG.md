@@ -15,6 +15,17 @@
 - The first visit saves the whole app on the phone (before, some files were saved only on the second visit), and typing `/site` with no signal
   opens it. Install steps for Android and iPhone are in the quick guide.
 
+**Roles: everybody sees only their own work** (read this before you upgrade)
+
+- **Only the administrator opens the office pages (`/odoo`).** They see and do everything, without needing a role. Every other login goes to its own page in `/site`, also when somebody types an
+  office address. The administrator can give an owner the new role **Management / Owner**, which opens the office too.
+- **A project manager sees only the projects where the administrator chose them as Project Manager.** They still approve requests, orders and
+  payments there. They no longer have payroll, wage rates, loans, journal entries, the audit trail or the configuration.
+- **Site engineers, storekeepers, supervisors and quantity surveyors see only assigned projects:** Site Locations > Assigned users, or a
+  follower of the project. **After the upgrade they see no project until they are assigned.**
+- Retention released to a subcontractor now needs payment approval, like any other bill.
+- The crusher screen on the phone is for reading. Production and loads are recorded in the office.
+
 **Phone app, crusher and login**
 
 - A crusher manager's phone opens on their crusher (stock, production, loads, money to collect). Before, it said that no store was set up and

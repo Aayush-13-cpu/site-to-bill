@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- No group: these narrow every other rule. cm_limited and cm_is_mine are defined in cm_base. -->
+    <record id="rule_own_cm_contract" model="ir.rule">
+        <field name="name">Contract: own projects only</field>
+        <field name="model_id" ref="model_cm_contract"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_variation" model="ir.rule">
+        <field name="name">Variation: own projects only</field>
+        <field name="model_id" ref="model_cm_variation"/>
+        <field name="domain_force">[] if not user.cm_limited else [('contract_id.project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('contract_id', 'not any', [('project_id', '!=', False)]), ('contract_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_claim" model="ir.rule">
+        <field name="name">Claim: own projects only</field>
+        <field name="model_id" ref="model_cm_claim"/>
+        <field name="domain_force">[] if not user.cm_limited else [('contract_id.project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('contract_id', 'not any', [('project_id', '!=', False)]), ('contract_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_guarantee" model="ir.rule">
+        <field name="name">Guarantee: own projects only</field>
+        <field name="model_id" ref="model_cm_guarantee"/>
+        <field name="domain_force">[] if not user.cm_limited else [('contract_id.project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('contract_id', 'not any', [('project_id', '!=', False)]), ('contract_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_tender" model="ir.rule">
+        <field name="name">Tender: own projects only</field>
+        <field name="model_id" ref="model_cm_tender"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_estimate" model="ir.rule">
+        <field name="name">Estimate: own projects only</field>
+        <field name="model_id" ref="model_cm_estimate"/>
+        <field name="domain_force">[] if not user.cm_limited else [('project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('project_id', '=', False), ('project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_estimate_line" model="ir.rule">
+        <field name="name">Estimate line: own projects only</field>
+        <field name="model_id" ref="model_cm_estimate_line"/>
+        <field name="domain_force">[] if not user.cm_limited else [('estimate_id.project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('estimate_id', 'not any', [('project_id', '!=', False)]), ('estimate_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+    <record id="rule_own_cm_estimate_cost" model="ir.rule">
+        <field name="name">Estimate cost: own projects only</field>
+        <field name="model_id" ref="model_cm_estimate_cost"/>
+        <field name="domain_force">[] if not user.cm_limited else [('line_id.estimate_id.project_id.cm_is_mine', '=', True)] if user.has_group('cm_base.group_pm') else ['|', ('line_id', 'not any', [('estimate_id.project_id', '!=', False)]), ('line_id.estimate_id.project_id.cm_is_mine', '=', True)]</field>
+    </record>
+</odoo>
