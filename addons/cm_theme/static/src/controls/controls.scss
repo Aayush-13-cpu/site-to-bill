@@ -1,0 +1,76 @@
+// Save, Discard and Actions (controls.xml), and the settings pages. Colours: tokens of theme.scss, so dark mode follows.
+.o_web_client {
+    .btn { font-weight: 600; }
+    .btn-primary { color: #FFFFFF; } // also in dark mode, where Odoo turns white round
+    .btn-secondary:not(.dropdown-item) {
+        background-color: var(--cm-card); color: var(--cm-ink); border: 1px solid var(--cm-border);
+        &:hover, &:focus, &.show { background-color: var(--cm-muted-bg); color: var(--cm-ink); border-color: var(--cm-border); }
+    }
+    .btn:focus-visible { outline: 3px solid var(--cm-accent); outline-offset: 2px; box-shadow: none; }
+}
+.cm_save_bar { gap: 8px; margin-left: 12px; .btn { min-width: 76px; } }
+.o_control_panel .cm_actions_btn { margin-left: 8px; padding: 4px 10px; font-size: 0.85rem; line-height: 1.4; }
+
+// ---- Our settings pages: <form class="cm_settings_form">, every titled group is a card ----
+.o_form_view.cm_settings_form {
+    .o_form_sheet_bg { background: transparent; }
+    .o_form_sheet_bg .o_form_sheet { max-width: 1040px; background: transparent; border: 0 !important; box-shadow: none; padding-top: 8px; }
+    .cm_settings_head {
+        display: flex; align-items: center; gap: 16px; margin-bottom: 20px;
+        h1 { margin: 0; font-size: 1.45rem; font-weight: 600; }
+        p { margin: 4px 0 0; color: var(--cm-muted); }
+        > div:last-child { flex: 1; min-width: 0; }
+        .o_field_image { flex: none; width: 72px; margin: 0; img { width: 72px; height: 72px; object-fit: contain; border: 1px solid var(--cm-border); border-radius: var(--cm-radius); background: var(--cm-card); } }
+    }
+    // cards flow in two columns, so a short card leaves no hole beside a long one
+    .o_form_sheet > .o_group { display: block; margin: 0; @media (min-width: 992px) { columns: 2; column-gap: 16px; } }
+    .o_group > .o_inner_group {
+        width: 100%; max-width: none; margin: 0 0 16px !important; padding: 16px 20px; break-inside: avoid;
+        background: var(--cm-card); border: 1px solid var(--cm-border); border-radius: var(--cm-radius);
+    }
+    .o_inner_group .o_horizontal_separator {
+        margin: 0 0 8px !important; padding: 0 0 10px; font-size: 0.95rem; font-weight: 600; letter-spacing: 0; color: var(--cm-ink);
+    }
+    .o_field_widget:not(.o_field_boolean):not(.o_field_image):not(.o_readonly_modifier) {
+        .o_input {
+            min-height: 38px; padding: 7px 10px; border: 1px solid var(--cm-border) !important; border-radius: 8px; background-color: var(--cm-card);
+            &:hover { border-color: var(--cm-muted) !important; }
+            &:focus, &:focus-within { border-color: var(--cm-accent) !important; box-shadow: 0 0 0 1px var(--cm-accent); }
+        }
+        .o_input .o_input { min-height: 0; padding: 0; border: 0 !important; box-shadow: none; }
+    }
+    .o_dropdown_button, .o_datepicker_button { top: 50% !important; transform: translateY(-50%); }
+    .o_cell { padding-top: 4px; padding-bottom: 4px; }
+    .o_wrap_label { padding-top: 11px; }
+}
+
+// ---- Odoo's own Settings: the same cards, tabs like the sidebar ----
+.o_form_view.o_base_settings_view .o_form_renderer {
+    --settings__tab-bg: var(--cm-card);
+    --settings__tab-bg--active: var(--cm-muted-bg);
+    --settings__tab-color: var(--cm-ink);
+    --settings__title-bg: transparent;
+    .o_setting_container {
+        .settings_tab {
+            gap: 2px; padding: 12px 8px; border-right: 1px solid var(--cm-border);
+            .tab { align-items: center; height: 40px; padding: 0 16px 0 10px; border-radius: 8px; line-height: 1.2; &:hover { background: var(--cm-muted-bg); color: var(--cm-ink); } }
+            .tab .icon { height: 23px; }
+            .selected { box-shadow: none; color: var(--cm-accent); font-weight: 600; &:hover { color: var(--cm-accent); } }
+        }
+        .settings {
+            background-color: var(--cm-bg);
+            > .app_settings_block {
+                max-width: 1080px; padding: 8px 24px 32px;
+                h2 { padding: 20px 0 10px; font-size: 1rem; font-weight: 600; }
+                h3 { padding: 0 0 10px; color: var(--cm-muted); }
+                .o_settings_container {
+                    max-width: none; margin: 0 0 8px !important; padding: 8px 12px;
+                    background: var(--cm-card); border: 1px solid var(--cm-border); border-radius: var(--cm-radius);
+                }
+                .o_setting_box { margin-top: 12px !important; margin-bottom: 12px !important; .o_setting_right_pane { border-left: 0; } .o_form_label { color: var(--cm-ink); font-weight: 600; } }
+            }
+            .settingSearchHeader { background-color: transparent; }
+        }
+    }
+}
+.o-settings-form-view .o_control_panel_breadcrumbs { gap: 12px !important; .o_breadcrumb { order: -1; } }

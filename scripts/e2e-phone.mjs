@@ -294,6 +294,16 @@ await work('admin', async (p) => {
   await p.has('Audit Trail')
   const all = ['daily work', 'boq and billing', 'contracts', 'purchasing', 'finance', 'labour and payroll', 'crusher', 'equipment', 'quality and documents', 'audit']
   check('the administrator has every feature', String(await deskGroups(p)) === String(all), String(await deskGroups(p)))
+  // office forms: Save and Discard are buttons with words (cm_theme/static/src/controls)
+  await p.size(1440, 900)
+  const [action] = await p.rpc('ir.model.data', 'search_read', [[['module', '=', 'cm_base'], ['name', '=', 'cm_company_action']], ['res_id']])
+  const street = '.o_field_widget[name=street] input', saved = async () => (await p.rpc('res.company', 'read', [[1], ['street']]))[0].street
+  const type = (v) => p.wait(`(() => { const e = document.querySelector('${street}'); if (!e) return false; e.focus(); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(e, '${v}'); e.dispatchEvent(new Event('input', { bubbles: true })); return true })()`)
+  await p.go(`/odoo/action-${action.res_id}`)
+  await type('thrown away'); await p.click('Discard'); await sleep(800)
+  check('office: Discard keeps the old value', (await saved()) !== 'thrown away')
+  await type('New Road'); await p.click('Save'); await sleep(1200)
+  check('office: Save stores the value', (await saved()) === 'New Road', String(await saved()))
 }, 'admin') // a fresh database: Odoo's own first password
 
 console.log(`${results.filter(Boolean).length} of ${results.length} checks passed`)

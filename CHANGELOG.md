@@ -10,6 +10,11 @@
 - **Company Details** under Configuration.
 - **Upgrade:** the server now uses its own image. Run `docker compose build` before the usual upgrade command.
 
+**New look for Save and Settings**
+
+- Forms in the office have real **Save** and **Discard** buttons instead of a cloud and a cross, and the gear is an **Actions** button.
+- Company Details, Finance Setup and Settings are laid out as cards. On the phone, **Save** stays in view at the bottom and More is one tidy settings page.
+
 **Phone app, offline**
 
 - The first visit saves the whole app on the phone (before, some files were saved only on the second visit), and typing `/site` with no signal

@@ -165,7 +165,9 @@ function Record({ page, open, swap, onBack }: { page: Page; open: (p: Page) => v
           </section>
         ))}
         {form?.editable && (dirty || !form.wizard && !form.id) && missing.length > 0 && <p className="hint warn">{t('Still needed')}: {missing.join(', ')}</p>}
-        {form?.editable && !form.wizard && (dirty || !form.id) && <button className="btn primary wide" disabled={busy || missing.length > 0} onClick={save}>{t('Save')}</button>}
+        {form?.editable && !form.wizard && (dirty || !form.id) && <div className="save-bar">
+          <button className="btn secondary" disabled={busy} onClick={() => (form.id ? setEdits({}) : leave())}>{t('Discard')}</button>
+          <button className="btn primary" disabled={busy || missing.length > 0} onClick={save}>{t(busy ? 'Saving…' : 'Save')}</button></div>}
         {form?.buttons.map((b) => <button key={b.name} className={`btn wide ${b.primary && !dirty || form.wizard ? 'primary' : 'secondary'}`} disabled={busy || dirty && missing.length > 0} onClick={() => press(b)}>{b.label}</button>)}
         {form?.prints.map((p) => <a key={p.url} className="btn secondary wide" href={p.url}><FileText size={20} aria-hidden /> {p.label}</a>)}
         {form?.deletable && <button className="btn plain wide" disabled={busy} onClick={remove}><Trash2 size={18} aria-hidden /> {t('Delete')}</button>}
