@@ -1,0 +1,24 @@
+import json
+
+from odoo.tests import HttpCase, tagged
+
+APP = "/cm_site_app/static/app/"
+
+
+@tagged("post_install", "-at_install")
+class TestAppFiles(HttpCase):
+    """What a phone downloads on its first visit to work offline."""
+
+    def test_short_address_and_its_worker(self):
+        self.assertTrue(self.url_open("/site").url.endswith(APP + "index.html"))
+        worker = self.url_open("/site-sw.js")
+        self.assertEqual(worker.status_code, 200)
+        self.assertIn("text/javascript", worker.headers["Content-Type"])
+        self.assertIn(APP + "index.html", worker.text)
+
+    def test_every_listed_file_is_served(self):
+        files = json.loads(self.url_open(APP + "assets.json").text)
+        names = {n for f in files.values() for n in [f["file"], *f.get("css", []), *f.get("assets", [])]}
+        self.assertTrue(any(n.endswith(".js") for n in names) and any(n.endswith(".css") for n in names))
+        for name in names:
+            self.assertEqual(self.url_open(APP + name).status_code, 200, name)

@@ -106,6 +106,10 @@ try {
 
   // Report, online first so the service worker has the app
   await asha.wait(`navigator.serviceWorker?.controller || navigator.serviceWorker?.ready.then(() => true)`)
+  check('the first visit saves every app file', await asha.js(`(async () => {
+    const files = Object.values(await (await fetch('./assets.json')).json()).flatMap((f) => [f.file, ...(f.css ?? []), ...(f.assets ?? [])])
+    return files.length > 2 && (await Promise.all(['index.html', ...files].map((f) => caches.match('./' + f)))).every(Boolean)
+  })()`))
   await asha.go('/cm_site_app/static/app/index.html')
   await asha.has('Daily report')
   await asha.online(false)

@@ -1,0 +1,63 @@
+{
+  "../addons/cm_theme/static/fonts/inter-400-700-latin.woff2": {
+    "file": "assets/inter-400-700-latin-B-_oQOMI.woff2",
+    "src": "../addons/cm_theme/static/fonts/inter-400-700-latin.woff2"
+  },
+  "../addons/cm_theme/static/fonts/jetbrains-mono-400-700-latin.woff2": {
+    "file": "assets/jetbrains-mono-400-700-latin-6fWv1k7M.woff2",
+    "src": "../addons/cm_theme/static/fonts/jetbrains-mono-400-700-latin.woff2"
+  },
+  "../addons/cm_theme/static/fonts/mukta-400-devanagari.woff2": {
+    "file": "assets/mukta-400-devanagari-DFIcfn-0.woff2",
+    "src": "../addons/cm_theme/static/fonts/mukta-400-devanagari.woff2"
+  },
+  "../addons/cm_theme/static/fonts/mukta-400-latin.woff2": {
+    "file": "assets/mukta-400-latin-DXND9OdD.woff2",
+    "src": "../addons/cm_theme/static/fonts/mukta-400-latin.woff2"
+  },
+  "../addons/cm_theme/static/fonts/mukta-500-devanagari.woff2": {
+    "file": "assets/mukta-500-devanagari-Q2XMlft4.woff2",
+    "src": "../addons/cm_theme/static/fonts/mukta-500-devanagari.woff2"
+  },
+  "../addons/cm_theme/static/fonts/mukta-500-latin.woff2": {
+    "file": "assets/mukta-500-latin-9gFvN3k4.woff2",
+    "src": "../addons/cm_theme/static/fonts/mukta-500-latin.woff2"
+  },
+  "../addons/cm_theme/static/fonts/mukta-600-devanagari.woff2": {
+    "file": "assets/mukta-600-devanagari-ZwIvxXFD.woff2",
+    "src": "../addons/cm_theme/static/fonts/mukta-600-devanagari.woff2"
+  },
+  "../addons/cm_theme/static/fonts/mukta-600-latin.woff2": {
+    "file": "assets/mukta-600-latin-5TtPlXMC.woff2",
+    "src": "../addons/cm_theme/static/fonts/mukta-600-latin.woff2"
+  },
+  "../addons/cm_theme/static/fonts/mukta-700-devanagari.woff2": {
+    "file": "assets/mukta-700-devanagari-D240QxyY.woff2",
+    "src": "../addons/cm_theme/static/fonts/mukta-700-devanagari.woff2"
+  },
+  "../addons/cm_theme/static/fonts/mukta-700-latin.woff2": {
+    "file": "assets/mukta-700-latin-CI4CvK0O.woff2",
+    "src": "../addons/cm_theme/static/fonts/mukta-700-latin.woff2"
+  },
+  "index.html": {
+    "file": "assets/index-B2_6PL1p.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "css": [
+      "assets/index-CZWUYn76.css"
+    ],
+    "assets": [
+      "assets/inter-400-700-latin-B-_oQOMI.woff2",
+      "assets/jetbrains-mono-400-700-latin-6fWv1k7M.woff2",
+      "assets/mukta-400-devanagari-DFIcfn-0.woff2",
+      "assets/mukta-400-latin-DXND9OdD.woff2",
+      "assets/mukta-500-devanagari-Q2XMlft4.woff2",
+      "assets/mukta-500-latin-9gFvN3k4.woff2",
+      "assets/mukta-600-devanagari-ZwIvxXFD.woff2",
+      "assets/mukta-600-latin-5TtPlXMC.woff2",
+      "assets/mukta-700-devanagari-D240QxyY.woff2",
+      "assets/mukta-700-latin-CI4CvK0O.woff2"
+    ]
+  }
+}

@@ -3,11 +3,25 @@ from odoo.http import request
 
 # Contract: docs/api/sync.md. Logic lives in cm.site.log._cm_sync_* and runs as the logged-in user.
 
+APP_URL = "/cm_site_app/static/app/index.html"
+# Opens the saved app when /site is typed with no signal. Served from the root because a worker only controls its own folder.
+SITE_WORKER = """self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode === 'navigate' && new URL(event.request.url).pathname === '/site') {
+    event.respondWith(Response.redirect('%s'))
+  }
+})
+""" % APP_URL
+
 
 class SiteApp(http.Controller):
     @http.route("/site", type="http", auth="public", sitemap=False)
     def site(self, **kwargs):
-        return request.redirect("/cm_site_app/static/app/index.html")
+        return request.redirect(APP_URL)
+
+    @http.route("/site-sw.js", type="http", auth="public", sitemap=False)
+    def site_worker(self):
+        return request.make_response(SITE_WORKER, [("Content-Type", "text/javascript"), ("Cache-Control", "no-cache")])
 
     @http.route("/cm/api/v1/masters", type="jsonrpc", auth="user")
     def masters(self):

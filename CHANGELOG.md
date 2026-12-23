@@ -10,6 +10,11 @@
 - **Company Details** under Configuration.
 - **Upgrade:** the server now uses its own image. Run `docker compose build` before the usual upgrade command.
 
+**Phone app, offline**
+
+- The first visit saves the whole app on the phone (before, some files were saved only on the second visit), and typing `/site` with no signal
+  opens it. Install steps for Android and iPhone are in the quick guide.
+
 **Changed**
 
 - **Crusher** is its own app for crusher managers (the role was Crusher Supervisor), with one page per crusher. A manager sees only the
