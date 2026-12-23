@@ -10,7 +10,7 @@
 small { color: var(--muted); font-size: 14px; }
 .hint.danger { color: var(--red-text); }
 
-.home-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 20px 20px 14px; }
+.home-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 20px 20px 14px; }
 .home-head > div { min-width: 0; }
 .home-head p { margin: 0; color: var(--muted); font-size: 14px; }
 .home-head .bs { font-size: 13px; }
