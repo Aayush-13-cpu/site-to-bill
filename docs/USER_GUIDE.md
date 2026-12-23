@@ -73,6 +73,7 @@ only your own crusher, in the **Crusher** app. A project manager does not have t
    royalty and the material of each grade, add grades, and add a new crusher. Only the office changes who manages it.
 2. **Record production:** enter the raw material, the grades produced and the running hours, then confirm.
 3. **Dispatch** on a grade, or **Dispatch truck:** enter the truck and the tonnes. The site store receives the same load.
+4. **On the phone** the app opens on your crusher: stock, today's production and loads. You can see it without a signal; recording needs one.
 
 ## Equipment (project manager)
 

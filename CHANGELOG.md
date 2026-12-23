@@ -15,6 +15,12 @@
 - The first visit saves the whole app on the phone (before, some files were saved only on the second visit), and typing `/site` with no signal
   opens it. Install steps for Android and iPhone are in the quick guide.
 
+**Phone app, crusher and login**
+
+- A crusher manager's phone opens on their crusher (stock, production, loads, money to collect). Before, it said that no store was set up and
+  offered the site log.
+- The login screen no longer comes back while you are logged in. Installed before this version? Remove the icon once and add it again.
+
 **Changed**
 
 - **Crusher** is its own app for crusher managers (the role was Crusher Supervisor), with one page per crusher. A manager sees only the

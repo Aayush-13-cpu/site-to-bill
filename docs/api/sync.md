@@ -1,4 +1,4 @@
-# Site App Sync API (v1) — contract 1.3.0
+# Site App Sync API (v1) — contract 1.4.0
 
 Contract between the offline site app (`site-app/`) and Odoo (`addons/cm_site_app`).
 Change this file first, then both sides. All calls are Odoo JSON-RPC (`type="jsonrpc"`), same origin, Odoo session cookie.
@@ -14,7 +14,7 @@ Session expired → JSON-RPC error `code: 100`. The app keeps queuing and asks t
 Params: none. Result:
 ```json
 {
-  "contract": "1.3.0",
+  "contract": "1.4.0",
   "user": {"id": 7, "name": "Hari", "can_submit": true, "site_ids": [5]},
   "projects":  [{"id": 2, "name": "Hospital Block B"}],
   "locations": [{"id": 5, "project_id": 2, "name": "Block B", "site_type": "site"},
@@ -101,13 +101,17 @@ Added in **1.3.0** by `cm_planning` (backward compatible: new optional keys):
 - `requisitions`: open and recent material requests with their lines and routes. `approvals`: what waits for this manager, else `[]`.
 - Daily log (§2): optional `weather` (`clear`, `cloudy`, `rain`); labour lines accept `employee_id`, `subcontractor_id`, `boq_item_id`, `hours`.
 
+Added in **1.4.0** by `cm_crusher` (backward compatible: new optional keys, only for users with the role Crusher Manager):
+- `crushers`: `[{id, name, unit, stock: [{id, grade, qty}], total, made_today, made_week, sent_today, trips_today, drafts, to_collect, to_collect_count,
+  permit_days}]`, the user's own crushers (`permit_days` is `null` without a permit date). `currency`: the company's symbol. The phone opens the crusher home.
+
 ## 4. `POST /cm/api/v1/ops/push`  → generic, idempotent operation outbox (since 1.0.0)
 The phone writes every confirmed entry as an **operation** to its IndexedDB outbox (`site-app/src/outbox.ts`) *before*
 showing local success, then sends pending ops in write order. New entities (receipt, issue, transfer, count, equipment
 log, crusher production/dispatch, request …) are added as new `action`s here; no new routes.
 
 Params: `{"ops": [{"op_id": "uuid", "action": "site_log.upsert", "payload": {...}}, …]}` (max 100, sent in order).
-Result: `{"contract": "1.3.0", "results": [{"op_id": "…", "status": "…", "result": {...}?, "error": {"code", "message"}?}]}`
+Result: `{"contract": "1.4.0", "results": [{"op_id": "…", "status": "…", "result": {...}?, "error": {"code", "message"}?}]}`
 
 | status | meaning | phone does |
 |---|---|---|

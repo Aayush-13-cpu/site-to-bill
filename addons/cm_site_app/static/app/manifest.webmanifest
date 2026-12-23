@@ -3,7 +3,7 @@
   "short_name": "Site Log",
   "description": "Daily site log that works offline",
   "start_url": "./index.html",
-  "scope": "./",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#F3F1EC",
   "theme_color": "#B34B00",

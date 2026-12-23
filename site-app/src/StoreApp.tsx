@@ -22,8 +22,8 @@ const LOGIN_URL = '/web/login?redirect=/site'
 const LOGOUT_URL = '/web/session/logout?redirect=/site'
 type Screen = 'home' | 'stock' | 'requests' | 'more' | 'receive' | 'issue' | 'transfer' | 'count'
 
-export function StoreApp({ masters, onMasters, openLog }: {
-  masters: Masters; onMasters: (m: Masters) => void; openLog: () => void
+export function StoreApp({ masters, onMasters, otherLabel, openOther }: {
+  masters: Masters; onMasters: (m: Masters) => void; otherLabel: string; openOther: () => void
 }) {
   const uid = masters.user.id
   const [screen, setScreen] = useState<Screen>('home')
@@ -107,7 +107,7 @@ export function StoreApp({ masters, onMasters, openLog }: {
     return (
       <div className="app"><main><div className="card empty"><Box size={40} aria-hidden />
         <p>No store is set up for your projects yet. The office links a store to your site in Inventory → Warehouses.</p>
-        <button className="btn secondary" onClick={openLog}>Open daily site log</button></div></main></div>
+        <button className="btn secondary" onClick={openOther}>{tr(otherLabel)}</button></div></main></div>
     )
   }
   const pending = ops.filter((o) => o.status === 'pending')
@@ -156,7 +156,7 @@ export function StoreApp({ masters, onMasters, openLog }: {
               <p className="muted">Last successful sync: {lastSync ? new Date(lastSync).toLocaleString() : 'not yet'}.
                 {' '}{pending.length} waiting to send, {attention.length} need attention.</p>
               <button className="btn secondary wide" onClick={sync} disabled={!online}><RefreshCw size={20} aria-hidden /> {tr('Sync now')}</button>
-              <button className="btn secondary wide" onClick={openLog}><ClipboardCheck size={20} aria-hidden /> {tr('Daily site log')}</button>
+              <button className="btn secondary wide" onClick={openOther}><ClipboardCheck size={20} aria-hidden /> {tr(otherLabel)}</button>
               <a className="btn secondary wide" href={LOGOUT_URL}><LogOut size={20} aria-hidden /> {tr('Log out')} {masters.user.name}</a>
               <p className="muted">Logging out keeps entries that are not sent yet on this phone.</p>
             </div>
